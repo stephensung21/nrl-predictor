@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Tippers:** a circle of mates who follow the NRL, plus anyone they share the link with. They mostly use a phone: tipping on Tuesday or Wednesday night after team lists come out, and checking results and the ladder through the weekend.
+- **Tippers:** a circle of mates who follow the NRL, plus anyone they share the link with. Design for the mates first: they know the comp and come back every week. They mostly use a phone: tipping on Tuesday or Wednesday night after team lists come out, and checking results and the ladder through the weekend.
 - **The owner** (admin), who also tips. They manage invites and tippers, see each round's margin game and watch the pipeline's runs.
 - **Signed-out visitors** can read everything about the Model and the round. Tips, votes, picks, ladders and groups need an account.
 - There is no public marketing. The site is kept out of search engines; people arrive by a shared link.
@@ -73,7 +73,7 @@ The opponent in this comp is a real, tested model, not a pundit. It tips every r
 - `noindex` on every page and a `robots.txt` that blocks crawlers.
 - The site stores only email addresses, display names, favourite teams, auto-tip choices, tips, picks, votes and groups. Users can delete their account, which removes their profile, tips, picks and votes. Google names and photos are not kept.
 - Pages are fast on a phone: the targets and the work behind them are in [PLAN_PERF.md](docs/PLAN_PERF.md).
-- Light and dark themes, following the device unless the account setting says otherwise.
+- Light and dark themes. Light is the default and is designed first (decided 19 December 2026); dark stays a full theme, chosen in the account settings, where "follow my device" is also an option. Today's site still follows the device by default.
 
 ## Brand Commitments
 
