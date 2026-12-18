@@ -1,6 +1,6 @@
 # NRL Predictor: Weekly Automation and Website Plan
 
-This plan extends [PLAN.md](PLAN.md). The visual and UX design is in [DESIGN_BRIEF.md](DESIGN_BRIEF.md). The website's working name is **rugbyleague-tipper**. It covers two things:
+This plan extends [PLAN.md](PLAN.md). What each page must do is in [PRODUCT.md](../PRODUCT.md); the first design's brief and system (DESIGN_BRIEF.md, DESIGN.md) were retired in December 2026 and are in git history. The website's working name is **rugbyleague-tipper**. It covers two things:
 
 1. **Weekly automation:** run the model on a fixed schedule each week. Fetch team lists, stats, results and odds, rebuild the features, and publish new predicted scores, winners and margins.
 2. **A personal website** with five sections:

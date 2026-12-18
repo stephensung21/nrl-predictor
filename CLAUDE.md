@@ -46,15 +46,20 @@ Website (`cd web`): `npm run dev` (runs on sample data with no env vars), `npm t
 ## Conventions
 
 - Every modelling change is judged on the 2023–2025 backtest and logged as a numbered item in `docs/IMPROVEMENTS.md` (adopted or rejected, with its result). Experiments write reports to `reports/experiments/` via `python src/experiments.py --only <name>`.
-- Design context for the site: `PRODUCT.md`, `DESIGN.md` and `docs/DESIGN_BRIEF.md`; `.impeccable/` holds the impeccable design skill's config and per-page surface notes. Plans and history: `docs/PLAN_WEB.md` (pipeline and site), `docs/MODELLING_PLAN.md`.
+- Design context for the site: `PRODUCT.md` (what every page must do, rules, voice, accessibility). A full redesign is under way on the `redesign` branch: there is no `DESIGN.md` until its direction is chosen, and the look now in `web/` is being replaced. `.impeccable/` holds the impeccable design skill's config. Plans and history: `docs/PLAN_WEB.md` (pipeline and site), `docs/MODELLING_PLAN.md`.
 - Module docstrings explain each file's role and usage in detail. Read them before changing a script.
 
 ## Website Redesign Pipeline
-When redesigning pages in this repo, follow this sequence:
-1. Read `PRODUCT.md`, `DESIGN.md` and `design-system/MASTER.md` first. `DESIGN.md` is the design system of record (colours, type, components, used by impeccable and `.impeccable/`); where anything conflicts with it, `DESIGN.md` wins.
-2. If `design-system/MASTER.md` does not exist, generate and persist it via `ui-ux-pro-max` (`--design-system --persist`), seeded from `DESIGN.md`'s tokens and `PRODUCT.md`. It adds `ui-ux-pro-max`'s UX, accessibility and stack guidance; it must not introduce a new palette, typeface or component style.
-3. Use the `design-taste-frontend` skill (taste-skill) for visual direction, layout composition, and headless browser consistency checks (`1440px`, `768px`, `390px`) before moving to the next page.
-4. Run `/impeccable polish` and verify zero violations against Impeccable's 62-rule check before completing a task.
+Full redesign, in this order. Features, routes, data and tipping rules stay; the look and layout are open.
+1. Read `PRODUCT.md`. Its page table is the list of what must survive.
+2. `/hallmark redesign web`: record every link, form and handler first (`sloplint --before`), then mock Home and Tips on a phone in three directions for the owner to choose from.
+3. `/impeccable document`: write `DESIGN.md` from the chosen pages. From then on `DESIGN.md` is the design system of record and wins every conflict.
+4. `ui-ux-pro-max` (`--design-system --persist`): write `design-system/MASTER.md`, seeded from `DESIGN.md`, for UX, accessibility and stack guidance only. It must not introduce a new palette, typeface or component style.
+5. `/hallmark redesign <page>` for the other pages, one at a time, checked at `1440px`, `768px` and `390px` in both themes. Use `dataviz` for charts.
+6. `/unslop:unslop` audit, then `/impeccable polish` with zero detector violations.
+7. `sloplint --kept` must pass (nothing lost), with `npm test`, `npm run lint` and `npm run build`.
+
+Hallmark leads the look; don't mix in another skill's direction. `design-taste-frontend` is for marketing sites, so it isn't used here.
 
 The design skills are not in the repo (`.agents/`, `.claude/skills/` and `skills-lock.json` are gitignored). On a fresh machine, install them first, then restart Claude Code or run `/reload-plugins`:
 
@@ -63,5 +68,8 @@ claude plugin marketplace add pbakaus/impeccable
 claude plugin install impeccable@impeccable
 claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
 claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill
-npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend -y   # project-local
+claude plugin marketplace add heydamir/unslop
+claude plugin install unslop@heydamir
+npx skills add https://github.com/nutlope/hallmark --skill hallmark --agent claude-code -y   # project-local
+npm i -g puppeteer-core   # Hallmark's browser checks
 ```

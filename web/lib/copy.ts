@@ -1,5 +1,5 @@
 // Template copy for the four places the site is allowed to talk trash
-// (DESIGN_BRIEF.md): the ladder, the round recap, the home tipping strip,
+// (PRODUCT.md): the ladder, the round recap, the home tipping strip,
 // and empty and error states. Picks are deterministic per round, so a page
 // doesn't change its jokes on every refresh.
 
