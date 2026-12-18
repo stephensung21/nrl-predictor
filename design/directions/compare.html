@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Full Credit redesign directions</title>
+<meta name="claude:search" content="Three design directions for the Home and Tips screens of Full Credit, an NRL tipping comp, named Hum, Piste and Newsprint. The phone-sized mock-ups work: tap teams to tip, step the margin, auto pick. One at a time on a phone, side by side on a wide screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light; --ground: #e4e4e2; --bar: #ffffff; --ink: #161616; --line: #b9b9b6; --face: system-ui, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; overflow-x: clip; }
+body { display: flex; flex-direction: column; margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.4 var(--face); }
+.bar { display: flex; flex: none; background: var(--bar); border-bottom: 1px solid var(--line); }
+.bar > div { display: flex; flex: 1; }
+.bar > .pages { display: none; }
+button { flex: 1; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button:hover { background: var(--ground); }
+button:active { background: var(--line); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bar); }
+main { display: grid; flex: 1; min-height: 0; }
+section { display: none; min-height: 0; }
+section.on { display: block; }
+h2, section p { display: none; }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (min-width: 64rem) {
+  .bar { justify-content: center; }
+  .bar > .dirs { display: none; }
+  .bar > .pages { display: flex; gap: 4px; max-width: 16rem; padding: 4px; }
+  main { grid-template-columns: repeat(3, minmax(0, 390px)); gap: 32px; justify-content: center; padding: 20px 24px 24px; }
+  section, section.on { display: flex; flex-direction: column; }
+  h2 { display: block; margin: 0; font-size: 1.15rem; }
+  section p { display: block; min-height: 3.2em; margin: 2px 0 12px; font-size: 0.9375rem; }
+  iframe { flex: 1; min-height: 0; border: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="dirs" role="group" aria-label="Direction">
+    <button aria-pressed="true" data-dir="hum">A Hum</button>
+    <button aria-pressed="false" data-dir="piste">B Piste</button>
+    <button aria-pressed="false" data-dir="newsprint">C Newsprint</button>
+  </div>
+  <div class="pages" role="group" aria-label="Page">
+    <button aria-pressed="true" data-page="home">Home</button>
+    <button aria-pressed="false" data-page="tips">Tips</button>
+  </div>
+</div>
+<main>
+  <section id="hum" class="on"><h2>A. Hum</h2><p>Torn paper and chunky keys. A team turns its club colours when you tip it.</p><iframe src="hum/home.html" title="Hum"></iframe></section>
+  <section id="piste"><h2>B. Piste</h2><p>A race board. Big figures and one cobalt blue. Your pick floods its half.</p><iframe src="piste/home.html" title="Piste"></iframe></section>
+  <section id="newsprint"><h2>C. Newsprint</h2><p>The weekend paper. You circle your winners on the form guide in red pen.</p><iframe src="newsprint/home.html" title="Newsprint"></iframe></section>
+</main>
+<script>
+{
+  const press = (group, on) => group.forEach((b) => b.setAttribute("aria-pressed", String(b === on)));
+  const dirs = [...document.querySelectorAll("[data-dir]")];
+  const pages = [...document.querySelectorAll("[data-page]")];
+  const sections = [...document.querySelectorAll("section")];
+  for (const b of dirs) b.onclick = () => {
+    press(dirs, b);
+    sections.forEach((s) => s.classList.toggle("on", s.id === b.dataset.dir));
+  };
+  for (const b of pages) b.onclick = () => {
+    press(pages, b);
+    sections.forEach((s) => { s.querySelector("iframe").src = s.id + "/" + b.dataset.page + ".html"; });
+  };
+}
+</script>
+</body>
+</html>

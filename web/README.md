@@ -1,6 +1,6 @@
 # Full Credit (website)
 
-The Next.js site from [PLAN_WEB.md](../docs/PLAN_WEB.md) §3, built to [PRODUCT.md](../PRODUCT.md). A redesign is under way.
+The Next.js site from [PLAN_WEB.md](../docs/PLAN_WEB.md) §3, built to [PRODUCT.md](../PRODUCT.md). A redesign to [DESIGN.md](../DESIGN.md) is under way.
 
 ```
 npm install

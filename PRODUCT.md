@@ -83,7 +83,7 @@ The opponent in this comp is a real, tested model, not a pundit. It tips every r
 - **Footer on every page:** "Tipping comp and predictor for the boys. I'm not responsible if you lose money."
 - **Odds** are shown plainly, with no gambling message. Bookmaker names are plain text, with no logos, colours or links.
 
-**Visual direction is open.** The earlier look was retired in December 2026 for a full redesign. The colours, type and components now in `web/` are what is being replaced, not a system to follow.
+**Visual direction:** Hum, chosen on 19 December 2026 and recorded in [DESIGN.md](DESIGN.md). The colours, type and components still in `web/` are the old look being replaced, not a system to follow.
 
 ## Evidence on Hand
 

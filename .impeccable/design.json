@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T23:47:56+00:00",
+  "title": "Design System: Full Credit",
+  "extensions": {
+    "colorMeta": {
+      "pear": {
+        "role": "primary",
+        "displayName": "Pear",
+        "canonical": "oklch(87% 0.175 96)",
+        "night": "oklch(84% 0.155 96)",
+        "tonalRamp": [
+          "oklch(15.0% 0.079 96)",
+          "oklch(26.4% 0.123 96)",
+          "oklch(37.9% 0.154 96)",
+          "oklch(49.3% 0.171 96)",
+          "oklch(60.7% 0.175 96)",
+          "oklch(72.1% 0.165 96)",
+          "oklch(83.6% 0.141 96)",
+          "oklch(95.0% 0.104 96)"
+        ]
+      },
+      "link-blue": {
+        "role": "secondary",
+        "displayName": "Biro Blue",
+        "canonical": "oklch(50% 0.17 250)",
+        "night": "oklch(78% 0.11 250)",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 250)",
+          "oklch(26.4% 0.120 250)",
+          "oklch(37.9% 0.149 250)",
+          "oklch(49.3% 0.166 250)",
+          "oklch(60.7% 0.170 250)",
+          "oklch(72.1% 0.160 250)",
+          "oklch(83.6% 0.137 250)",
+          "oklch(95.0% 0.101 250)"
+        ]
+      },
+      "mint": {
+        "role": "tertiary",
+        "displayName": "Mint",
+        "canonical": "oklch(82% 0.15 152)",
+        "night": "oklch(78% 0.13 152)",
+        "tonalRamp": [
+          "oklch(15.0% 0.068 152)",
+          "oklch(26.4% 0.106 152)",
+          "oklch(37.9% 0.132 152)",
+          "oklch(49.3% 0.147 152)",
+          "oklch(60.7% 0.150 152)",
+          "oklch(72.1% 0.141 152)",
+          "oklch(83.6% 0.121 152)",
+          "oklch(95.0% 0.089 152)"
+        ]
+      },
+      "mint-deep": {
+        "role": "tertiary",
+        "displayName": "Deep Mint",
+        "canonical": "oklch(48% 0.12 155)",
+        "night": "oklch(80% 0.13 155)",
+        "tonalRamp": [
+          "oklch(15.0% 0.054 155)",
+          "oklch(26.4% 0.084 155)",
+          "oklch(37.9% 0.106 155)",
+          "oklch(49.3% 0.117 155)",
+          "oklch(60.7% 0.120 155)",
+          "oklch(72.1% 0.113 155)",
+          "oklch(83.6% 0.097 155)",
+          "oklch(95.0% 0.071 155)"
+        ]
+      },
+      "coral": {
+        "role": "tertiary",
+        "displayName": "Coral",
+        "canonical": "oklch(70% 0.2 22)",
+        "night": "oklch(74% 0.15 22)",
+        "tonalRamp": [
+          "oklch(15.0% 0.090 22)",
+          "oklch(26.4% 0.141 22)",
+          "oklch(37.9% 0.176 22)",
+          "oklch(49.3% 0.195 22)",
+          "oklch(60.7% 0.200 22)",
+          "oklch(72.1% 0.188 22)",
+          "oklch(83.6% 0.161 22)",
+          "oklch(95.0% 0.119 22)"
+        ]
+      },
+      "miss": {
+        "role": "tertiary",
+        "displayName": "Miss Red",
+        "canonical": "oklch(52% 0.19 27)",
+        "night": "oklch(76% 0.14 27)",
+        "tonalRamp": [
+          "oklch(15.0% 0.086 27)",
+          "oklch(26.4% 0.134 27)",
+          "oklch(37.9% 0.167 27)",
+          "oklch(49.3% 0.186 27)",
+          "oklch(60.7% 0.190 27)",
+          "oklch(72.1% 0.179 27)",
+          "oklch(83.6% 0.153 27)",
+          "oklch(95.0% 0.113 27)"
+        ]
+      },
+      "sugar": {
+        "role": "tertiary",
+        "displayName": "Sugar Paper",
+        "canonical": "oklch(89% 0.035 236)",
+        "night": "oklch(31% 0.045 236)",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 236)",
+          "oklch(26.4% 0.025 236)",
+          "oklch(37.9% 0.031 236)",
+          "oklch(49.3% 0.034 236)",
+          "oklch(60.7% 0.035 236)",
+          "oklch(72.1% 0.033 236)",
+          "oklch(83.6% 0.028 236)",
+          "oklch(95.0% 0.021 236)"
+        ]
+      },
+      "hill": {
+        "role": "tertiary",
+        "displayName": "Pale Hill",
+        "canonical": "oklch(91.5% 0.045 135)",
+        "night": "oklch(28% 0.04 135)",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 135)",
+          "oklch(26.4% 0.032 135)",
+          "oklch(37.9% 0.040 135)",
+          "oklch(49.3% 0.044 135)",
+          "oklch(60.7% 0.045 135)",
+          "oklch(72.1% 0.042 135)",
+          "oklch(83.6% 0.036 135)",
+          "oklch(95.0% 0.027 135)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cream Paper",
+        "canonical": "oklch(97% 0.012 95)",
+        "night": "oklch(18.5% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 95)",
+          "oklch(26.4% 0.008 95)",
+          "oklch(37.9% 0.011 95)",
+          "oklch(49.3% 0.012 95)",
+          "oklch(60.7% 0.012 95)",
+          "oklch(72.1% 0.011 95)",
+          "oklch(83.6% 0.010 95)",
+          "oklch(95.0% 0.007 95)"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Cream Paper, hover",
+        "canonical": "oklch(94.5% 0.018 95)",
+        "night": "oklch(23% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 95)",
+          "oklch(26.4% 0.013 95)",
+          "oklch(37.9% 0.016 95)",
+          "oklch(49.3% 0.018 95)",
+          "oklch(60.7% 0.018 95)",
+          "oklch(72.1% 0.017 95)",
+          "oklch(83.6% 0.015 95)",
+          "oklch(95.0% 0.011 95)"
+        ]
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Cream Paper, pressed",
+        "canonical": "oklch(91% 0.022 95)",
+        "night": "oklch(28% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 95)",
+          "oklch(26.4% 0.015 95)",
+          "oklch(37.9% 0.019 95)",
+          "oklch(49.3% 0.022 95)",
+          "oklch(60.7% 0.022 95)",
+          "oklch(72.1% 0.021 95)",
+          "oklch(83.6% 0.018 95)",
+          "oklch(95.0% 0.013 95)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "oklch(98.8% 0.007 95)",
+        "night": "oklch(27% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 95)",
+          "oklch(26.4% 0.005 95)",
+          "oklch(37.9% 0.006 95)",
+          "oklch(49.3% 0.007 95)",
+          "oklch(60.7% 0.007 95)",
+          "oklch(72.1% 0.007 95)",
+          "oklch(83.6% 0.006 95)",
+          "oklch(95.0% 0.004 95)"
+        ]
+      },
+      "card-edge": {
+        "role": "neutral",
+        "displayName": "Cut Edge",
+        "canonical": "oklch(83% 0.04 88)",
+        "night": "oklch(43% 0.035 88)",
+        "tonalRamp": [
+          "oklch(15.0% 0.018 88)",
+          "oklch(26.4% 0.028 88)",
+          "oklch(37.9% 0.035 88)",
+          "oklch(49.3% 0.039 88)",
+          "oklch(60.7% 0.040 88)",
+          "oklch(72.1% 0.038 88)",
+          "oklch(83.6% 0.032 88)",
+          "oklch(95.0% 0.024 88)"
+        ]
+      },
+      "fringe": {
+        "role": "neutral",
+        "displayName": "Torn Fibre",
+        "canonical": "oklch(99.2% 0.006 95)",
+        "night": "oklch(90% 0.012 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 95)",
+          "oklch(26.4% 0.004 95)",
+          "oklch(37.9% 0.005 95)",
+          "oklch(49.3% 0.006 95)",
+          "oklch(60.7% 0.006 95)",
+          "oklch(72.1% 0.006 95)",
+          "oklch(83.6% 0.005 95)",
+          "oklch(95.0% 0.004 95)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Pencil Rule",
+        "canonical": "oklch(87% 0.016 95)",
+        "night": "oklch(36% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 95)",
+          "oklch(26.4% 0.011 95)",
+          "oklch(37.9% 0.014 95)",
+          "oklch(49.3% 0.016 95)",
+          "oklch(60.7% 0.016 95)",
+          "oklch(72.1% 0.015 95)",
+          "oklch(83.6% 0.013 95)",
+          "oklch(95.0% 0.009 95)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Blue-black Ink",
+        "canonical": "oklch(20% 0.014 255)",
+        "night": "oklch(95% 0.012 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 255)",
+          "oklch(26.4% 0.010 255)",
+          "oklch(37.9% 0.012 255)",
+          "oklch(49.3% 0.014 255)",
+          "oklch(60.7% 0.014 255)",
+          "oklch(72.1% 0.013 255)",
+          "oklch(83.6% 0.011 255)",
+          "oklch(95.0% 0.008 255)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Second Ink",
+        "canonical": "oklch(29% 0.014 255)",
+        "night": "oklch(86% 0.012 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 255)",
+          "oklch(26.4% 0.010 255)",
+          "oklch(37.9% 0.012 255)",
+          "oklch(49.3% 0.014 255)",
+          "oklch(60.7% 0.014 255)",
+          "oklch(72.1% 0.013 255)",
+          "oklch(83.6% 0.011 255)",
+          "oklch(95.0% 0.008 255)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(47% 0.014 255)",
+        "night": "oklch(73% 0.014 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 255)",
+          "oklch(26.4% 0.010 255)",
+          "oklch(37.9% 0.012 255)",
+          "oklch(49.3% 0.014 255)",
+          "oklch(60.7% 0.014 255)",
+          "oklch(72.1% 0.013 255)",
+          "oklch(83.6% 0.011 255)",
+          "oklch(95.0% 0.008 255)"
+        ]
+      },
+      "press": {
+        "role": "neutral",
+        "displayName": "Press Ink",
+        "canonical": "oklch(20% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 255)",
+          "oklch(26.4% 0.010 255)",
+          "oklch(37.9% 0.012 255)",
+          "oklch(49.3% 0.014 255)",
+          "oklch(60.7% 0.014 255)",
+          "oklch(72.1% 0.013 255)",
+          "oklch(83.6% 0.011 255)",
+          "oklch(95.0% 0.008 255)"
+        ]
+      },
+      "press-edge": {
+        "role": "neutral",
+        "displayName": "Press Ink, edge",
+        "canonical": "oklch(47% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 255)",
+          "oklch(26.4% 0.010 255)",
+          "oklch(37.9% 0.012 255)",
+          "oklch(49.3% 0.014 255)",
+          "oklch(60.7% 0.014 255)",
+          "oklch(72.1% 0.013 255)",
+          "oklch(83.6% 0.011 255)",
+          "oklch(95.0% 0.008 255)"
+        ]
+      },
+      "press-text": {
+        "role": "neutral",
+        "displayName": "Press Text",
+        "canonical": "oklch(97% 0.012 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 95)",
+          "oklch(26.4% 0.008 95)",
+          "oklch(37.9% 0.011 95)",
+          "oklch(49.3% 0.012 95)",
+          "oklch(60.7% 0.012 95)",
+          "oklch(72.1% 0.011 95)",
+          "oklch(83.6% 0.010 95)",
+          "oklch(95.0% 0.007 95)"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Torn Band",
+        "canonical": "oklch(20% 0.014 255)",
+        "night": "oklch(25% 0.014 255)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 255)",
+          "oklch(26.4% 0.010 255)",
+          "oklch(37.9% 0.012 255)",
+          "oklch(49.3% 0.014 255)",
+          "oklch(60.7% 0.014 255)",
+          "oklch(72.1% 0.013 255)",
+          "oklch(83.6% 0.011 255)",
+          "oklch(95.0% 0.008 255)"
+        ]
+      },
+      "band-text": {
+        "role": "neutral",
+        "displayName": "Band Text",
+        "canonical": "oklch(97% 0.012 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 95)",
+          "oklch(26.4% 0.008 95)",
+          "oklch(37.9% 0.011 95)",
+          "oklch(49.3% 0.012 95)",
+          "oklch(60.7% 0.012 95)",
+          "oklch(72.1% 0.011 95)",
+          "oklch(83.6% 0.010 95)",
+          "oklch(95.0% 0.007 95)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one line on the pear sheet."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything read."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, units and tab names."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper",
+        "value": "drop-shadow(0 0 0.6px light-dark(oklch(20% 0.014 255 / 0.32), oklch(8% 0.01 255 / 0.32))) drop-shadow(1.5px 2.5px 1.5px light-dark(oklch(20% 0.014 255 / 0.1), oklch(8% 0.01 255 / 0.1))) drop-shadow(6px 14px 16px light-dark(oklch(20% 0.014 255 / 0.13), oklch(8% 0.01 255 / 0.13)))",
+        "purpose": "A filter, for torn sheets only. Light falls from the top left."
+      },
+      {
+        "name": "key-edge",
+        "value": "inset 0 0 0 1px var(--color-rule), 0 5px 0 0 var(--color-edge)",
+        "purpose": "The solid cut edge under a card key. 7px on hover, 1px pressed."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Keys and switches, 120ms and 220ms."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Colour and opacity changes, 120ms and 220ms."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "48rem"
+      }
+    ],
+    "textures": [
+      {
+        "name": "grain",
+        "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .97 0 0 0 0 .92 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3Crect width='180' height='180' filter='url(%23h)'/%3E%3C/svg%3E\")",
+        "purpose": "Laid over paper, card, pear and a tipped team's colour."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Press key",
+      "kind": "button",
+      "refersTo": "key-press",
+      "description": "The one main action on a page. Sits on the pear sheet.",
+      "html": "<button class=\"ds-press\">Tip 4 games</button>",
+      "css": ".ds-press{--e:5px;display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-bottom:5px;padding:0 20px;border:0;border-radius:16px;font:600 1rem/1 Chillax,ui-rounded,sans-serif;cursor:pointer;transition:translate 120ms cubic-bezier(0.22,1,0.36,1),box-shadow 120ms cubic-bezier(0.22,1,0.36,1);min-height:54px;background:var(--color-press, oklch(20% 0.014 255));color:var(--color-press-ink, oklch(97% 0.012 95));box-shadow:0 var(--e) 0 0 var(--color-press-edge, oklch(47% 0.014 255))}.ds-press:hover{--e:7px;translate:0 -2px}.ds-press:active{--e:1px;translate:0 4px}.ds-press:focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}"
+    },
+    {
+      "name": "Card key",
+      "kind": "button",
+      "refersTo": "key-card",
+      "description": "Every other button.",
+      "html": "<button class=\"ds-key\">Pick</button>",
+      "css": ".ds-key{--e:5px;display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-bottom:5px;padding:0 20px;border:0;border-radius:16px;font:600 1rem/1 Chillax,ui-rounded,sans-serif;cursor:pointer;transition:translate 120ms cubic-bezier(0.22,1,0.36,1),box-shadow 120ms cubic-bezier(0.22,1,0.36,1);background:var(--color-card, oklch(98.8% 0.007 95));color:var(--color-ink, oklch(20% 0.014 255));box-shadow:inset 0 0 0 1px var(--color-rule, oklch(87% 0.016 95)),0 var(--e) 0 0 var(--color-edge, oklch(83% 0.04 88))}.ds-key:hover{--e:7px;translate:0 -2px}.ds-key:active{--e:1px;translate:0 4px}.ds-key:focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}"
+    },
+    {
+      "name": "Team key",
+      "kind": "custom",
+      "refersTo": "team-key",
+      "description": "The signature. Plain card until tipped, then the club's two colours with a tick.",
+      "html": "<div class=\"ds-duel\"><button class=\"ds-team\" aria-pressed=\"true\"><i></i>Roosters</button><button class=\"ds-team\" aria-pressed=\"false\"><i></i>Roosters</button></div>",
+      "css": ".ds-duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ds-team{--e:5px;--p:#22457f;--s:#e31e26;--on:#fff;display:flex;align-items:center;gap:12px;min-height:64px;padding:0 12px;border:0;border-radius:16px;background:var(--color-card, oklch(98.8% 0.007 95));color:var(--color-ink, oklch(20% 0.014 255));font:600 1.0625rem/1.1 Chillax,ui-rounded,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--color-rule, oklch(87% 0.016 95)),0 var(--e) 0 0 var(--color-edge, oklch(83% 0.04 88));transition:translate 120ms cubic-bezier(0.22,1,0.36,1),box-shadow 120ms cubic-bezier(0.22,1,0.36,1)}.ds-team i{flex:none;width:10px;height:34px;border-radius:4px;background:linear-gradient(var(--p) 62%,var(--s) 62%);box-shadow:0 0 0 1px var(--color-rule, oklch(87% 0.016 95))}.ds-team:hover{--e:7px;translate:0 -2px}.ds-team:active{--e:1px;translate:0 4px}.ds-team:focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}.ds-team[aria-pressed=true]{--e:6px;background:var(--p);color:var(--on);box-shadow:0 var(--e) 0 0 var(--s),0 var(--e) 0 1px var(--color-ink-2, oklch(29% 0.014 255))}.ds-team[aria-pressed=true] i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--on);box-shadow:none}.ds-team[aria-pressed=true] i::after{content:'';width:10px;height:5px;margin-top:-4px;border:solid var(--p);border-width:0 0 3px 3px;rotate:-45deg}"
+    },
+    {
+      "name": "Group pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Switches the view: which group, which filter.",
+      "html": "<div class=\"ds-pills\"><a class=\"ds-pill\">Global</a><a class=\"ds-pill\" aria-current=\"true\">The boys</a></div>",
+      "css": ".ds-pills{display:flex;gap:8px}.ds-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--color-card, oklch(98.8% 0.007 95));box-shadow:inset 0 0 0 1px var(--color-rule, oklch(87% 0.016 95));color:var(--color-ink, oklch(20% 0.014 255));font:500 1rem/1 Chillax,ui-rounded,sans-serif;cursor:pointer}.ds-pill:hover{background:var(--color-paper-2, oklch(94.5% 0.018 95))}.ds-pill:focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}.ds-pill[aria-current]{background:var(--color-ink, oklch(20% 0.014 255));box-shadow:none;color:var(--color-paper, oklch(97% 0.012 95))}"
+    },
+    {
+      "name": "Team tile",
+      "kind": "chip",
+      "refersTo": "tile",
+      "description": "A club's three-letter code in its colours. Never a logo.",
+      "html": "<span class=\"ds-tile\">SYD</span>",
+      "css": ".ds-tile{display:inline-grid;place-items:center;width:46px;height:30px;padding-bottom:4px;box-sizing:border-box;border-radius:8px;background:#22457f;color:#fff;box-shadow:inset 0 -4px 0 #e31e26;font:600 0.8125rem/1 Chillax,ui-rounded,sans-serif}"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "A setting that applies at once.",
+      "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Show the Model's pick\"><i></i></button>",
+      "css": ".ds-switch{position:relative;width:56px;height:44px;padding:0;border:0;background:none;cursor:pointer}.ds-switch::before{content:'';position:absolute;inset:7px 0;border-radius:999px;background:var(--color-muted, oklch(47% 0.014 255))}.ds-switch i{position:absolute;top:11px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--color-card, oklch(98.8% 0.007 95))}.ds-switch[aria-checked=true]::before{background:var(--color-mint-deep, oklch(48% 0.12 155))}.ds-switch[aria-checked=true] i{transform:translateX(26px)}.ds-switch:hover::before{background:var(--color-ink-2, oklch(29% 0.014 255))}.ds-switch:focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}"
+    },
+    {
+      "name": "Margin stepper",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A number with a thumb-sized step either side, on sugar paper.",
+      "html": "<div class=\"ds-step\"><button aria-label=\"One less\">&minus;</button><input value=\"10\" inputmode=\"numeric\" aria-label=\"Margin\"><button aria-label=\"One more\">+</button></div>",
+      "css": ".ds-step{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:24px;background:var(--color-sugar, oklch(89% 0.035 236))}.ds-step button{width:44px;height:44px;border:0;border-radius:14px;background:var(--color-card, oklch(98.8% 0.007 95));color:var(--color-ink, oklch(20% 0.014 255));font:600 1.2rem/1 Chillax,ui-rounded,sans-serif;cursor:pointer}.ds-step button:hover{background:var(--color-paper-2, oklch(94.5% 0.018 95))}.ds-step input{box-sizing:border-box;width:60px;height:48px;padding:0;border:1px solid var(--color-muted, oklch(47% 0.014 255));border-radius:14px;background:var(--color-card, oklch(98.8% 0.007 95));color:var(--color-ink, oklch(20% 0.014 255));font:600 1.44rem/1 Chillax,ui-rounded,sans-serif;text-align:center}.ds-step :focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}"
+    },
+    {
+      "name": "Tab bar",
+      "kind": "nav",
+      "refersTo": "tab-current",
+      "description": "Five places. Fixed to the bottom on a phone.",
+      "html": "<nav class=\"ds-tabs\"><a aria-current=\"page\">Home</a><a>Tips</a><a>Ladder</a></nav>",
+      "css": ".ds-tabs{display:flex;gap:2px;padding:8px;background:var(--color-card, oklch(98.8% 0.007 95));box-shadow:0 -1px 0 var(--color-rule, oklch(87% 0.016 95))}.ds-tabs a{flex:1;display:grid;place-items:center;min-height:54px;border-radius:16px;color:var(--color-ink-2, oklch(29% 0.014 255));font:500 0.8125rem/1 Chillax,ui-rounded,sans-serif;cursor:pointer}.ds-tabs a:hover{background:var(--color-paper-2, oklch(94.5% 0.018 95))}.ds-tabs a:focus-visible{outline:2px solid var(--color-focus, oklch(50% 0.17 250));outline-offset:2px;}.ds-tabs a[aria-current]{background:var(--color-ink, oklch(20% 0.014 255));color:var(--color-paper, oklch(97% 0.012 95))}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kitchen Table Comp",
+    "overview": "Picture the comp before websites: a sheet of paper on the kitchen table, scissors, a pack of coloured card, and everyone's tips stuck on it. Full Credit is that sheet. Paper has grain and torn edges. Buttons are thick card that goes down when you press it. One bright yellow sheet says what you still have to do.\n\nIt is cheerful and it is for grown-ups. The type is round, but the numbers are big, the words are plain and nothing bounces for fun. Clubs bring most of the colour, so the page itself stays cream and ink until somebody tips.\n\nLight is the default and is designed first. Dark is the same table at night: blue-black paper, pale ink, the same yellow sheet. It is a full theme, not an inversion.",
+    "keyCharacteristics": [
+      "One pear-yellow sheet a page, holding the thing to do next.",
+      "Card keys with a solid edge that press down.",
+      "A team's key takes its club's two colours when it is tipped.",
+      "Torn edges on full-width paper, round corners on everything else.",
+      "One typeface in two weights."
+    ],
+    "rules": [
+      {
+        "name": "The One Pear Rule",
+        "body": "One pear sheet a page, for the next thing to do. A page with nothing to do has no pear sheet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Club Colour Rule",
+        "body": "A large fill of club colour means \"this team is tipped\". Before that, a club shows only as a small stub or tile.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "Right, wrong, live, tipped, in and out each carry a word or a symbol as well as a colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pear Ring Rule",
+        "body": "The blue focus ring can't be seen on pear or on the dark band. On pear the ring is Press Ink, and on the band it is Band Text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Heads, buttons, tabs and labels are all in sentence case. Capitals are for three-letter club codes only, and letters are never spaced out.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lined-up Figures Rule",
+        "body": "Numbers in a column use tabular figures and sit on the right.",
+        "section": "typography"
+      },
+      {
+        "name": "The Press Rule",
+        "body": "Only things you can press have a thick edge. A panel, a tile or a row never does.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "At night, depth comes from lighter card. Shadows get darker and nothing glows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Torn or Round Rule",
+        "body": "An edge is torn or it is round. Square corners appear only where a torn sheet meets its own sides.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** put the next thing to do on the pear sheet, as one line, one sentence and one key.",
+      "**Do** set every colour from a token with a day and a night value, and check text at 4.5:1 in both.",
+      "**Do** show a club by name or code with both of its colours.",
+      "**Do** say what a key will do: \"Tip 4 games\", \"Vote\", \"Pick\".",
+      "**Do** keep team keys 64px tall and everything else you can tap at least 44px.",
+      "**Do** give pear and the band their own focus ring."
+    ],
+    "donts": [
+      "**Don't** put two pear sheets on a page, or use pear for text.",
+      "**Don't** fill a large area with a club's colour unless that team is tipped.",
+      "**Don't** use capitals or spaced letters for labels.",
+      "**Don't** put a thick edge on something that can't be pressed.",
+      "**Don't** put a card inside a card.",
+      "**Don't** bring back the old look: dark green, lime and condensed capitals.",
+      "**Don't** blend two accents in a gradient, or use pure white paper or pure black at night.",
+      "**Don't** use club logos, emoji or drawn characters."
+    ]
+  }
+}
