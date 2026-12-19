@@ -47,7 +47,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   if (!ok) {
     return (
       <section className="pt-12">
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">This page is for whoever runs the comp.</h1>
+        <h1 className="font-display text-[36px] leading-[0.92] font-bold">This page is for whoever runs the comp.</h1>
         <Link href="/" className="mt-6 inline-block text-[15px] font-semibold text-ink underline decoration-line">
           Back to the round
         </Link>
@@ -61,7 +61,7 @@ export function Section({ id, title, meta, children }: { id: string; title: stri
   return (
     <section aria-labelledby={id} className="mt-9">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-2">
-        <h2 id={id} className="font-display text-[24px] leading-none font-bold uppercase">
+        <h2 id={id} className="font-display text-[24px] leading-none font-bold">
           {title}
         </h2>
         {meta && <p className="text-[13px] text-ink-3">{meta}</p>}
@@ -233,7 +233,7 @@ export function Tippers() {
               {t.favTeam && <TeamBadge name={t.favTeam} size="sm" />}
               <span className="min-w-0 flex-1">
                 <span className="font-semibold text-ink">{t.name}</span>
-                {t.isYou && <span className="ml-1.5 text-[11px] font-bold tracking-[0.06em] text-lime-fg uppercase">You</span>}
+                {t.isYou && <span className="ml-1.5 text-[11px] font-bold text-lime-fg">You</span>}
                 <span className="block text-[12px] text-ink-3">Joined {sydney(t.joined, "day")}</span>
               </span>
               <span className={`shrink-0 text-right text-[13px] ${t.missing ? "font-semibold text-ink" : "text-ink-3"}`}>
@@ -403,7 +403,7 @@ export function Runs() {
                 {JOB[r.job]} {r.round != null && <span className="font-normal text-ink-3">· Round {r.round}</span>}
               </span>
               <span
-                className={`shrink-0 text-[12px] font-bold tracking-[0.06em] uppercase ${
+                className={`shrink-0 text-[12px] font-bold ${
                   r.status === "failed" ? "text-miss" : r.status === "running" ? "text-live" : "text-ink-3"
                 }`}
               >

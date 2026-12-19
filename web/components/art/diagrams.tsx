@@ -54,7 +54,7 @@ export function FlowDiagram({ inputs, centre, outputs, label }: { inputs: Node[]
       <div className="flex items-center justify-center gap-3 rounded-lg bg-raised px-4 py-3">
         <Pictogram name="model" size={32} className="text-ink" />
         <span>
-          <span className="block font-display text-[22px] leading-none font-bold text-ink uppercase">{centre.title}</span>
+          <span className="block font-display text-[22px] leading-none font-bold text-ink">{centre.title}</span>
           {centre.note && <span className="block text-[12px] leading-snug text-ink-3">{centre.note}</span>}
         </span>
       </div>

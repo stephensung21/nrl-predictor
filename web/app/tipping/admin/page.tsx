@@ -11,7 +11,7 @@ export default function AdminPage() {
     <main>
       <AdminGate>
         <div className="pt-4">
-          <h1 className="font-display text-[26px] leading-none font-bold uppercase">Admin</h1>
+          <h1 className="font-display text-[26px] leading-none font-bold">Admin</h1>
           <p className="mt-1.5 text-[13px] text-ink-3">{tippingLive ? "Times in Sydney" : `Round ${round10.round} · tipping open · times in Sydney`}</p>
         </div>
 

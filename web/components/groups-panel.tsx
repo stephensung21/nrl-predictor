@@ -57,7 +57,7 @@ export function GroupsPanel() {
     return (
       <section className="pt-12">
         <Spot name={out ? "whistle" : "huddle"} className="mb-5" />
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">{out ? "Sign in for groups." : "Join the comp first."}</h1>
+        <h1 className="font-display text-[36px] leading-[0.92] font-bold">{out ? "Sign in for groups." : "Join the comp first."}</h1>
         <p className="mt-4 max-w-[38ch] text-[16px] leading-relaxed text-ink-2">
           A group is a ladder of your own mates, alongside the global one. {out ? "Sign in to start one or see yours." : "Three quick things and you’re in."}
         </p>
@@ -71,7 +71,7 @@ export function GroupsPanel() {
   const { you, groups } = state;
   return (
     <section>
-      <h1 className="pt-4 pb-3 font-display text-[26px] leading-none font-bold uppercase">Groups</h1>
+      <h1 className="pt-4 pb-3 font-display text-[26px] leading-none font-bold">Groups</h1>
       {groups.length === 0 && <Spot name="huddle" className="mb-4" />}
       <RuleStrip
         label="How groups work"
@@ -120,7 +120,7 @@ function StartGroup({ first, onStart }: { first: boolean; onStart: (name: string
         setName("");
       }}
     >
-      <h2 className="font-display text-[24px] leading-none font-bold uppercase">{first ? "Start a group" : "Start another"}</h2>
+      <h2 className="font-display text-[24px] leading-none font-bold">{first ? "Start a group" : "Start another"}</h2>
       <label htmlFor="group-name" className="mt-4 block text-[13px] font-semibold text-ink-2">
         Its name
       </label>
@@ -167,7 +167,7 @@ function GroupRow({ group, you, act }: { group: Group; you: string; act: (fn: ()
   return (
     <li className="border-b border-line-soft py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="font-display text-[22px] leading-none font-bold uppercase">{group.name}</h2>
+        <h2 className="font-display text-[22px] leading-none font-bold">{group.name}</h2>
         <p className="text-[13px] text-ink-3">
           {group.members.length} {group.members.length === 1 ? "tipper" : "tippers"}
           {owner ? " · you run it" : ""}

@@ -23,7 +23,7 @@ python pipeline/publish.py --dry-run            # count rows without connecting
 
 `tests/test_publish.py` needs a Postgres: `TEST_DATABASE_URL` if set, otherwise PGlite via node, which needs `npm ci` in `web/` first. It skips if neither is available.
 
-Website (`cd web`): `npm run dev` (runs on sample data with no env vars), `npm test` (vitest; DB tests start PGlite and apply every migration in `supabase/migrations/`), `npm run lint`, `npm run build`. Single test: `npx vitest run tests/tipping.test.ts`.
+Website (`cd web`): `npm run dev` (runs on sample data with no env vars; it and `npm run build` first fetch the Chillax font files, which are gitignored because their licence keeps them out of a public repo), `npm test` (vitest; DB tests start PGlite and apply every migration in `supabase/migrations/`), `npm run lint`, `npm run build`. Single test: `npx vitest run tests/tipping.test.ts`.
 
 ## Architecture
 
@@ -46,11 +46,11 @@ Website (`cd web`): `npm run dev` (runs on sample data with no env vars), `npm t
 ## Conventions
 
 - Every modelling change is judged on the 2023–2025 backtest and logged as a numbered item in `docs/IMPROVEMENTS.md` (adopted or rejected, with its result). Experiments write reports to `reports/experiments/` via `python src/experiments.py --only <name>`.
-- Design context for the site: `PRODUCT.md` (what every page must do, rules, voice, accessibility). `DESIGN.md` (the look: Hum, chosen 19 December 2026; its reference pages are `design/directions/hum/`). A full redesign is under way on the `redesign` branch, and the old look still in `web/` is being replaced. `.impeccable/` holds the impeccable design skill's config. Plans and history: `docs/PLAN_WEB.md` (pipeline and site), `docs/MODELLING_PLAN.md`.
+- Design context for the site: `PRODUCT.md` (what every page must do, rules, voice, accessibility). `DESIGN.md` (the look: Hum, chosen 19 December 2026; its reference pages are `design/directions/hum/`). `design-system/MASTER.md` (accessibility, mobile and stack guide; sets no look of its own). A full redesign is under way on the `redesign` branch: the shared parts, Home and Tips are in Hum, and the other pages show its colours and font on their old layout until their turn. `.impeccable/` holds the impeccable design skill's config. Plans and history: `docs/PLAN_WEB.md` (pipeline and site), `docs/MODELLING_PLAN.md`.
 - Module docstrings explain each file's role and usage in detail. Read them before changing a script.
 
 ## Website Redesign Pipeline
-Full redesign, in this order (steps 1 to 3 are done). Features, routes, data and tipping rules stay; the look is `DESIGN.md`, and each page's layout is open within it.
+Full redesign, in this order (steps 1 to 4 are done, and in step 5 the shared parts, Home and Tips). Features, routes, data and tipping rules stay; the look is `DESIGN.md`, and each page's layout is open within it.
 1. Read `PRODUCT.md`. Its page table is the list of what must survive.
 2. `/hallmark redesign web`: record every link, form and handler first (`sloplint --before`), then mock Home and Tips on a phone in three directions for the owner to choose from.
 3. `/impeccable document`: write `DESIGN.md` from the chosen pages. From then on `DESIGN.md` is the design system of record and wins every conflict.

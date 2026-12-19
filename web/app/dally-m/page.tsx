@@ -39,7 +39,7 @@ export default async function DallyMPage({ searchParams }: Props) {
   return (
     <main>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4 pb-3">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">
+        <h1 className="font-display text-[26px] leading-none font-bold">
           Dally M{votes?.groups?.current ? <span className="text-ink-3"> · {votes.groups.current.name}</span> : null}
         </h1>
         {src.seasons.length > 1 && (
@@ -100,7 +100,7 @@ function YourVotes({
 }: { season: number; now: string; open?: { round: number; closes: string }; players: RoundPlayer[]; votes: DallyMVotes | null; nextRound: number }) {
   return (
     <section aria-labelledby="your-votes" className="mt-6">
-      <h2 id="your-votes" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="your-votes" className="font-display text-[24px] leading-none font-bold">
         {open ? `Your votes · Round ${open.round}` : "Your votes"}
       </h2>
       {!open ? (
@@ -141,7 +141,7 @@ function Revealed({
   return (
     <section aria-labelledby="revealed" className="mt-8">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <h2 id="revealed" className="font-display text-[24px] leading-none font-bold uppercase">
+        <h2 id="revealed" className="font-display text-[24px] leading-none font-bold">
           Round {round} revealed
         </h2>
         {rounds.length > 1 && (
@@ -204,7 +204,7 @@ function Leaderboard({ season, tallies, all, query }: { season: number; tallies:
   const rows = all ? ranked : ranked.slice(0, TOP_BOARD);
   return (
     <section aria-labelledby="leaderboard" className="mt-8">
-      <h2 id="leaderboard" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="leaderboard" className="font-display text-[24px] leading-none font-bold">
         {season} leaderboard
       </h2>
       <p className="mt-2 text-[13px] leading-snug text-ink-3">Votes from closed rounds. Level on votes, more 3s, then more 2s, goes higher.</p>

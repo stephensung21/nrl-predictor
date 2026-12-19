@@ -24,7 +24,7 @@ export default async function OddsPage({ searchParams }: Props) {
   return (
     <main className={WIDE}>
       <div className="pt-4">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">Model vs market</h1>
+        <h1 className="font-display text-[26px] leading-none font-bold">Model vs market</h1>
         <p className="mt-2 max-w-[60ch] text-[13px] leading-snug text-ink-2">
           This Model ignores the bookies&rsquo; prices, so it&rsquo;s independent of them. The Round page uses the Model with odds.
         </p>
@@ -92,7 +92,7 @@ function RoundTab({ q, src }: { q: Record<string, string | undefined>; src: Odds
     <section aria-label={name(round)} className={coming ? "mt-10" : undefined}>
       <div className="flex items-center justify-between gap-3 pt-4">
         <div>
-          <h2 className="font-display text-[24px] leading-none font-bold uppercase">{name(round)}</h2>
+          <h2 className="font-display text-[24px] leading-none font-bold">{name(round)}</h2>
           <p className="mt-1 text-[13px] text-ink-3">{graded ? "Opening and closing prices, and results" : "Opening prices. Closing prices land at kickoff."}</p>
         </div>
         <nav aria-label="Rounds" className="flex gap-2">
@@ -148,7 +148,7 @@ function ComingGames({ edges }: { edges: Edge[] }) {
   const best = ranked[0];
   return (
     <section aria-labelledby="coming" className="pt-4">
-      <h2 id="coming" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="coming" className="font-display text-[24px] leading-none font-bold">
         {rounds.length === 1 ? `Round ${rounds[0]}` : "Coming up"}: prices
       </h2>
       <p className="mt-1 max-w-[60ch] text-[13px] leading-snug text-ink-3">
@@ -206,7 +206,7 @@ function SeasonTab({ src }: { src: OddsSource }) {
 
   return (
     <section aria-label={`${src.season} season`} className="pt-4">
-      <h2 className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 className="font-display text-[24px] leading-none font-bold">
         {src.season} {src.live ? "season" : "test season"}
       </h2>
       <p className="mt-1 text-[13px] text-ink-3">

@@ -73,7 +73,7 @@ The opponent in this comp is a real, tested model, not a pundit. It tips every r
 - `noindex` on every page and a `robots.txt` that blocks crawlers.
 - The site stores only email addresses, display names, favourite teams, auto-tip choices, tips, picks, votes and groups. Users can delete their account, which removes their profile, tips, picks and votes. Google names and photos are not kept.
 - Pages are fast on a phone: the targets and the work behind them are in [PLAN_PERF.md](docs/PLAN_PERF.md).
-- Light and dark themes. Light is the default and is designed first (decided 19 December 2026); dark stays a full theme, chosen in the account settings, where "follow my device" is also an option. Today's site still follows the device by default.
+- Light and dark themes. Light is the default and is designed first (decided 19 December 2026); dark stays a full theme, chosen in the account settings, where "follow my device" is also an option.
 
 ## Brand Commitments
 

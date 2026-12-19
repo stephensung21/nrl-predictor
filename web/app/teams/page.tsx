@@ -54,7 +54,7 @@ export default async function TeamsPage({ searchParams }: Props) {
     <main className={WIDE}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4">
         <div>
-          <h1 className="font-display text-[26px] leading-none font-bold uppercase">Teams</h1>
+          <h1 className="font-display text-[26px] leading-none font-bold">Teams</h1>
           <p className="mt-1.5 text-[13px] text-ink-3">
             {current ? `Elo ratings after ${lastLabel}, ${season}` : `${season}, final Elo ratings after ${lastLabel}`}
           </p>
@@ -136,7 +136,7 @@ export default async function TeamsPage({ searchParams }: Props) {
                       <TeamBadge name={r.team} size="sm" />
                       <span className="flex min-w-0 flex-col md:flex-row md:items-center md:gap-2">
                         <span className={`whitespace-nowrap ${picked ? "font-semibold" : ""}`}>{r.team}</span>
-                        {r.team === yours && <span className="text-[11px] font-bold tracking-[0.06em] text-lime-fg uppercase">Yours</span>}
+                        {r.team === yours && <span className="text-[11px] font-bold text-lime-fg">Yours</span>}
                       </span>
                     </Link>
                   </td>
@@ -219,7 +219,7 @@ export default async function TeamsPage({ searchParams }: Props) {
       </div>
 
       <section id="team" aria-labelledby="team-view" className="mt-10 scroll-mt-20 md:max-w-[40rem]">
-        <h2 id="team-view" className="flex items-center gap-2.5 font-display text-[24px] leading-none font-bold uppercase">
+        <h2 id="team-view" className="flex items-center gap-2.5 font-display text-[24px] leading-none font-bold">
           <TeamBadge name={pickedTeam} size="md" />
           {tv.points.length ? `${pickedTeam} since ${tv.points[0].season}` : pickedTeam}
         </h2>

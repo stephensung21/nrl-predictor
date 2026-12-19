@@ -50,7 +50,7 @@ export default async function PlayersPage({ searchParams }: Props) {
   return (
     <main>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4 pb-3">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">Players</h1>
+        <h1 className="font-display text-[26px] leading-none font-bold">Players</h1>
         <QuerySelect
           label="Season"
           param="season"
@@ -105,7 +105,7 @@ function Rankings({
   return (
     <section aria-labelledby="rankings" className="mt-5">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <h2 id="rankings" className="font-display text-[24px] leading-none font-bold uppercase">
+        <h2 id="rankings" className="font-display text-[24px] leading-none font-bold">
           Power rankings
         </h2>
         <QuerySelect
@@ -197,7 +197,7 @@ function Stats({ player, players, query }: { player: PlayerSeason; players: Play
       <div className="mt-6 flex items-center gap-3">
         <PlayerPhoto src={player.image} team={player.team} size="lg" />
         <div className="min-w-0">
-          <h2 id="player-name" className="font-display text-[30px] leading-none font-bold uppercase">
+          <h2 id="player-name" className="font-display text-[30px] leading-none font-bold">
             {player.name}
           </h2>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[14px] text-ink-2">
@@ -220,7 +220,7 @@ function Stats({ player, players, query }: { player: PlayerSeason; players: Play
       <div className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
         {statGroups(player).map((g) => (
           <section key={g.title} aria-labelledby={`stats-${g.title}`}>
-            <h3 id={`stats-${g.title}`} className="font-display text-[20px] leading-none font-bold uppercase">
+            <h3 id={`stats-${g.title}`} className="font-display text-[20px] leading-none font-bold">
               {g.title}
             </h3>
             <dl className="mt-2 border-t border-line-soft">

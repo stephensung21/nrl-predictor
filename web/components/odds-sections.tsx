@@ -269,7 +269,7 @@ function EdgeSide({ e, side }: { e: Edge; side: "home" | "away" }) {
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
 const Tag = ({ children }: { children: ReactNode }) => (
-  <span className="mr-1.5 rounded-sm border border-line px-1.5 py-[3px] align-[1px] text-[10px] leading-none font-semibold tracking-[0.06em] text-ink-3 uppercase">
+  <span className="mr-1.5 rounded-sm border border-line px-1.5 py-[3px] align-[1px] text-[10px] leading-none font-semibold text-ink-3">
     {children}
   </span>
 );

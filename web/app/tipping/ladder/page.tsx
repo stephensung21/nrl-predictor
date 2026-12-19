@@ -95,7 +95,7 @@ function Ladder({ view, youId, groups }: { view: LadderView; youId: string; grou
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4 pb-3">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">
+        <h1 className="font-display text-[26px] leading-none font-bold">
           Ladder{groups.current ? <span className="text-ink-3"> · {groups.current.name}</span> : null}
         </h1>
         <p className="text-[13px] font-medium text-ink-3">
@@ -167,7 +167,7 @@ function FormTag({ form }: { form?: "hot" | "cold" }) {
   if (!form) return null;
   return (
     <span
-      className={`ml-1.5 text-[11px] font-bold tracking-[0.06em] uppercase ${form === "hot" ? "text-lime-fg" : "text-miss"}`}
+      className={`ml-1.5 text-[11px] font-bold ${form === "hot" ? "text-lime-fg" : "text-miss"}`}
     >
       {form === "hot" ? "Hot" : "Cold"}
       <span className="sr-only">: {form === "hot" ? "best" : "worst"} of the last three rounds</span>
@@ -248,7 +248,7 @@ function LadderTable({
                   {e.tipper.favTeam && <TeamBadge name={e.tipper.favTeam} size="sm" />}
                   <span className="min-w-0">
                     <span className="text-[15px] font-semibold text-ink">{e.tipper.name}</span>
-                    {you && <span className="ml-1.5 text-[11px] font-bold tracking-[0.06em] text-lime-fg uppercase">You</span>}
+                    {you && <span className="ml-1.5 text-[11px] font-bold text-lime-fg">You</span>}
                     <FormTag form={form.get(e.tipper.id)} />
                     {tag && <span className="block text-[12px] leading-tight text-ink-3">{tag}</span>}
                   </span>
@@ -290,7 +290,7 @@ function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) 
 
   return (
     <section aria-labelledby="by-round" className="mt-10">
-      <h2 id="by-round" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="by-round" className="font-display text-[24px] leading-none font-bold">
         Round by round
       </h2>
       <p className="mt-1.5 text-[13px] text-ink-3">
@@ -388,7 +388,7 @@ function Stats({ stats }: { stats: LadderView["stats"] }) {
   ];
   return (
     <section aria-labelledby="season-stats" className="mt-10">
-      <h2 id="season-stats" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="season-stats" className="font-display text-[24px] leading-none font-bold">
         Bragging rights
       </h2>
       <dl className="mt-3 grid grid-cols-3 gap-2">

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Lock, Minus, Plus, X } from "lucide-react";
+import { Check, Minus, Plus, X } from "lucide-react";
 import type { GameStatus } from "@/lib/round";
-import { team, type TeamName } from "@/lib/teams";
+import { teamVars, type TeamName } from "@/lib/teams";
 import { DEFAULT_MARGIN } from "@/lib/rules";
 import { createTipStore, LockedError } from "@/lib/tip-store";
-import { LocalTime } from "./local-time";
-import { ModelBadge, TeamBadge } from "./team-badge";
+import { formatTime, LocalTime } from "./local-time";
 
 export type TipGame = {
   matchId: string;
@@ -68,6 +67,18 @@ export function TipList({
   const [saves, setSaves] = useState<Record<string, Save>>({});
   const [showHint, setShowHint] = useState(true);
   const timers = useRef<Record<string, number>>({});
+  // Days as LocalTime shows its times: Sydney's on the server, the viewer's own once mounted.
+  const [zone, setZone] = useState<string | undefined>("Australia/Sydney");
+  useEffect(() => setZone(undefined), []);
+  const days = useMemo(() => {
+    const out: { day: string; games: TipGame[] }[] = [];
+    for (const g of games) {
+      const day = formatTime(g.kickoff, "longDay", zone);
+      if (out.at(-1)?.day === day) out.at(-1)!.games.push(g);
+      else out.push({ day, games: [g] });
+    }
+    return out;
+  }, [games, zone]);
 
   useEffect(() => {
     store.load(season, round).then((saved) => {
@@ -142,102 +153,91 @@ export function TipList({
 
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4 pb-1">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">{title ?? `Round ${round}`} tips</h1>
-        <p className="text-[13px] font-medium text-ink-3">
-          <span className={tipped < games.length ? "font-semibold text-ink" : ""}>
-            <span className="font-score">{tipped}</span> of <span className="font-score">{games.length}</span> tipped
+      <div className="pt-4">
+        <h1 className="headline">{title ?? `Round ${round}`} tips</h1>
+        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-ink-2">
+          <span className="font-semibold text-ink">
+            {tipped} of {games.length} tipped
           </span>
           {nextLock && (
-            <>
-              <span className="mx-1.5">·</span>
+            <span>
               Next lockout <LocalTime iso={nextLock.kickoff} />
-            </>
+            </span>
           )}
         </p>
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-3 border-y border-line-soft py-2.5">
-        <span id="hint-label" className="flex items-center gap-2 text-[14px] text-ink-2">
-          <ModelBadge size="sm" />
-          Show the Model&rsquo;s pick
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={showHint}
-          aria-labelledby="hint-label"
-          onClick={toggleHint}
-          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${showHint ? "bg-ink-2 hover:bg-ink-3" : "bg-raised-2 ring-1 ring-line ring-inset hover:ring-ink-3"}`}
-        >
-          <span
-            className={`absolute top-1 left-1 size-5 rounded-full bg-ground transition-transform duration-200 ease-[var(--ease-out-expo)] ${showHint ? "translate-x-5" : ""}`}
-          />
-        </button>
+      <div className="panel mt-4 px-4 py-2">
+        <div className="flex min-h-[52px] items-center justify-between gap-3 font-semibold">
+          <span id="hint-label">Show the Model&rsquo;s pick</span>
+          <button type="button" role="switch" aria-checked={showHint} aria-labelledby="hint-label" onClick={toggleHint} className="switch">
+            <span />
+          </button>
+        </div>
+        {(untipped.length > 0 || saves.autoPick) && (
+          <div className="border-t border-rule pt-3 pb-2">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+              {untipped.length > 0 && (
+                <span id="auto-pick-label">
+                  Tip the {untipped.length} untipped {untipped.length === 1 ? "game" : "games"} with
+                </span>
+              )}
+              <SaveNote save={saves.autoPick} />
+            </p>
+            {untipped.length > 0 && (
+              <div role="group" aria-labelledby="auto-pick-label" className="mt-2 flex flex-wrap gap-2">
+                {AUTO_PICKS.map((o) => (
+                  <button key={o.value} type="button" onClick={() => autoPick(o.pick)} className="key key-small grow">
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {(untipped.length > 0 || saves.autoPick) && (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line-soft py-2.5">
-          <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] text-ink-2">
-            {untipped.length > 0 && (
-              <span id="auto-pick-label">
-                Tip the <span className="font-score">{untipped.length}</span> untipped {untipped.length === 1 ? "game" : "games"} with
-              </span>
-            )}
-            <SaveNote save={saves.autoPick} />
-          </span>
-          {untipped.length > 0 && (
-            <div role="group" aria-labelledby="auto-pick-label" className="flex flex-wrap gap-2">
-              {AUTO_PICKS.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  onClick={() => autoPick(o.pick)}
-                  className="min-h-11 rounded-full px-3.5 text-[13px] font-semibold text-ink-2 ring-1 ring-line ring-inset hover:bg-raised hover:text-ink"
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      <ul className="divide-y divide-line-soft">
-        {games.map((g) => (
-          <TipRow
-            key={g.matchId}
-            game={g}
-            tip={tips[g.matchId]}
-            save={saves[g.matchId]}
-            locked={locked.has(g.matchId)}
-            showHint={showHint}
-            onPick={(t) => pick(g, t)}
-          >
-            {g.featured && (
-              <MarginInput
+      {days.map(({ day, games }) => (
+        <section key={day} aria-label={day} className="mt-10">
+          <h2 className="title-s">{day}</h2>
+          <ul>
+            {games.map((g) => (
+              <TipRow
+                key={g.matchId}
                 game={g}
                 tip={tips[g.matchId]}
-                margin={margin}
+                save={saves[g.matchId]}
                 locked={locked.has(g.matchId)}
-                save={saves.margin}
-                onChange={changeMargin}
-              />
-            )}
-          </TipRow>
-        ))}
-      </ul>
+                showHint={showHint}
+                onPick={(t) => pick(g, t)}
+              >
+                {g.featured && (
+                  <MarginInput
+                    game={g}
+                    tip={tips[g.matchId]}
+                    margin={margin}
+                    locked={locked.has(g.matchId)}
+                    save={saves.margin}
+                    onChange={changeMargin}
+                  />
+                )}
+              </TipRow>
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }
 
 function SaveNote({ save }: { save?: Save }) {
   const text = { saving: "Saving…", saved: "Saved", error: "Couldn’t save. Tap again.", locked: "Locked at kickoff" };
+  const tone = save === "error" || save === "locked" ? "text-miss" : save === "saved" ? "text-mint-deep" : "text-muted";
   return (
-    <span aria-live="polite" className={`text-[12px] font-semibold ${save === "error" || save === "locked" ? "text-miss" : "text-ink-3"}`}>
+    <span aria-live="polite" className={`shrink-0 text-[0.9375rem] font-semibold ${tone}`}>
       {save && (
         <span className="inline-flex items-center gap-1">
-          {save === "saved" && <Check className="size-3.5" strokeWidth={2.5} aria-hidden />}
+          {save === "saved" && <Check className="size-4" strokeWidth={3} aria-hidden />}
           {text[save]}
         </span>
       )}
@@ -264,89 +264,71 @@ function TipRow({
 }) {
   const final = g.status === "final";
   const right = final && tip ? g.winners!.includes(tip) : undefined;
+  const tally = g.tally?.filter((x) => x.count > 0) ?? [];
 
   return (
-    <li className="py-3.5">
-      <div className="flex items-center justify-between gap-3 text-[13px] text-ink-3">
-        <span className="flex min-w-0 items-center truncate whitespace-nowrap">
-          {g.featured && <span className="font-semibold text-ink-2">Margin game<span className="mx-1.5 font-normal text-ink-3">·</span></span>}
-          {locked ? (
-            <span className="flex items-center gap-1">
-              <Lock className="size-3.5" aria-hidden />
-              {final ? "Full time" : g.status === "live" ? "Live" : g.status === "postponed" ? "Postponed" : "Locked"}
-            </span>
+    <li className="mt-4 pb-2">
+      <div className="flex min-h-[30px] items-center justify-between gap-3 text-[0.9375rem] text-ink-2">
+        <span className="flex min-w-0 items-center gap-2">
+          {g.status === "live" ? (
+            <span className="tile tile-live">Live</span>
           ) : (
-            <LocalTime iso={g.kickoff} />
+            <span className="shrink-0 font-semibold text-ink">
+              {!locked ? <LocalTime iso={g.kickoff} format="time" /> : final ? "Full time" : g.status === "postponed" ? "Postponed" : "Locked"}
+            </span>
           )}
-          <span className="mx-1.5">·</span>
-          {g.venue}
+          <span className="truncate">{g.venue}</span>
         </span>
-        <SaveNote save={save} />
+        {right === undefined ? (
+          <SaveNote save={save} />
+        ) : (
+          <span className={`flex shrink-0 items-center gap-1 font-semibold ${right ? "text-mint-deep" : "text-miss"}`}>
+            {right ? <Check className="size-4" strokeWidth={3} aria-hidden /> : <X className="size-4" strokeWidth={3} aria-hidden />}
+            {right ? "Right" : "Wrong"}
+          </span>
+        )}
       </div>
+      {g.featured && <p className="text-[0.9375rem] font-semibold">Margin game</p>}
 
-      <div role="group" aria-label={`${g.home} v ${g.away}`} className="mt-2 grid grid-cols-2 gap-2">
+      <div role="group" aria-label={`${g.home} v ${g.away}`} className="duel mt-2 mb-3">
         {([g.home, g.away] as const).map((t, i) => {
           const chosen = tip === t;
           const won = final && g.winners!.includes(t);
           return (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={chosen}
-              disabled={locked}
-              onClick={() => onPick(t)}
-              className={`flex min-h-14 items-center gap-2.5 rounded-lg px-3 text-left text-[15px] font-semibold transition-[background-color,box-shadow] ${
-                chosen
-                  ? locked
-                    ? right === false
-                      ? "bg-miss-wash text-ink ring-1 ring-miss/60 ring-inset"
-                      : "bg-lime-wash text-ink ring-1 ring-lime-fg/50 ring-inset"
-                    : "bg-lime-wash text-ink ring-2 ring-lime-fg ring-inset"
-                  : locked
-                    ? "text-ink-3 ring-1 ring-line-soft ring-inset"
-                    : "text-ink-2 ring-1 ring-line ring-inset hover:bg-raised hover:text-ink"
-              } ${i === 1 ? "flex-row-reverse text-right" : ""}`}
-            >
-              <TeamBadge name={t} size="md" dim={locked && !chosen} />
-              <span
-                className={`min-w-0 flex-1 leading-tight ${chosen && right === false ? "line-through decoration-miss decoration-2" : ""}`}
-              >
-                {t}
-                {final && <span className="ml-1.5 font-score text-[17px] text-ink-3">{g.score![i]}</span>}
+            <button key={t} type="button" aria-pressed={chosen} disabled={locked} onClick={() => onPick(t)} className="side" style={teamVars(t)}>
+              <span className="stub">
+                {chosen && (right === false ? <X className="size-4" strokeWidth={3.5} aria-hidden /> : <Check className="size-4" strokeWidth={3.5} aria-hidden />)}
               </span>
-              {chosen && !locked && <Check className="tick-pop size-5 shrink-0 text-lime-fg" strokeWidth={3} aria-hidden />}
-              {chosen && right === true && <Check className="size-5 shrink-0 text-lime-fg" strokeWidth={3} aria-label="Right" />}
-              {chosen && right === false && <X className="size-5 shrink-0 text-miss" strokeWidth={3} aria-label="Wrong" />}
-              {won && !chosen && <span className="sr-only">(won)</span>}
+              <span className="min-w-0 flex-1">
+                {t}
+                {final && (
+                  <span className={`mt-0.5 block text-[1.44rem] leading-none ${won && !chosen ? "text-ink" : ""}`}>
+                    {g.score![i]}
+                    {won && <span className="sr-only"> (won)</span>}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-ink-3">
-        {showHint ? (
-          <span>
-            Model: <span className="font-semibold text-ink-2">{g.modelTip}</span>{" "}
-            <span className="font-score text-[14px] text-ink-2">{g.modelPct}%</span>
-          </span>
-        ) : (
-          <span />
-        )}
-        {g.tally && (
-          <span>
-            {g.tally
-              .filter((x) => x.count > 0)
-              .map((x) => `${x.count} of ${g.tippers} on ${team(x.team).code}`)
-              .join(" · ")}
-          </span>
-        )}
-        {locked && !tip && g.autoTeam && (
-          <span className="text-ink-2">
-            {g.autoLate ? "Before you joined. Counts as: " : "Not tipped. Auto-tip: "}
-            <span className="font-semibold">{g.autoTeam}</span>
-          </span>
-        )}
-      </div>
+      {showHint && (
+        <p className={`support ${g.modelTip === g.away ? "text-right" : ""}`}>
+          The Model: {g.modelTip} {g.modelPct}%
+        </p>
+      )}
+      {tally.length > 0 && (
+        <p className="support">
+          {tally.map((x) => `${x.count} on ${x.team}`).join(", ")}, out of {g.tippers}.
+        </p>
+      )}
+      {locked && !tip && g.autoTeam && (
+        <p className="support">
+          {g.autoLate ? "Before you joined. Counts as: " : "Not tipped. Auto-tip: "}
+          <span className="font-semibold text-ink">{g.autoTeam}</span>
+        </p>
+      )}
 
       {children}
     </li>
@@ -381,12 +363,11 @@ function MarginInput({
   const value = margin ?? DEFAULT_MARGIN;
   const step = (d: number) => onChange(Math.min(99, Math.max(1, value + d)));
   const disabled = locked || !tip;
-  const btn = "grid size-11 place-items-center rounded-full ring-1 ring-line ring-inset text-ink-2 hover:text-ink disabled:text-ink-3/40 disabled:hover:text-ink-3/40";
 
   return (
-    <div className="mt-3 rounded-lg bg-raised px-3 py-3">
+    <div className="margin mt-3 px-4 py-3">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="margin" className="text-[14px] font-semibold text-ink">
+        <label htmlFor="margin" className="font-semibold">
           {tip ? (
             <>
               {tip} by<span className="sr-only"> how many points</span>
@@ -396,8 +377,8 @@ function MarginInput({
           )}
         </label>
         <div className="flex items-center gap-2">
-          <button type="button" className={btn} disabled={disabled || value <= 1} onClick={() => step(-1)} aria-label="One point less">
-            <Minus className="size-4" aria-hidden />
+          <button type="button" className="step" disabled={disabled || value <= 1} onClick={() => step(-1)} aria-label="One point less">
+            <Minus className="size-5" aria-hidden />
           </button>
           <input
             id="margin"
@@ -411,14 +392,14 @@ function MarginInput({
               const n = Number(e.target.value);
               if (Number.isInteger(n) && n >= 1 && n <= 99) onChange(n);
             }}
-            className="h-11 w-14 rounded-md bg-ground text-center font-score text-[24px] font-bold text-ink ring-1 ring-line ring-inset [appearance:textfield] focus:ring-2 focus:ring-lime-fg focus:outline-none disabled:text-ink-3 [&::-webkit-inner-spin-button]:appearance-none"
+            className="field w-[60px] text-center text-[1.44rem] font-semibold"
           />
-          <button type="button" className={btn} disabled={disabled || value >= 99} onClick={() => step(1)} aria-label="One point more">
-            <Plus className="size-4" aria-hidden />
+          <button type="button" className="step" disabled={disabled || value >= 99} onClick={() => step(1)} aria-label="One point more">
+            <Plus className="size-5" aria-hidden />
           </button>
         </div>
       </div>
-      <p className="mt-1.5 flex items-center justify-between gap-3 text-[12px] text-ink-3">
+      <p className="support mt-1 flex items-baseline justify-between gap-3">
         <span>
           {game.status === "final" && tip
             ? marginResult(game, tip, value)

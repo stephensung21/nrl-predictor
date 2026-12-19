@@ -90,7 +90,7 @@ function ModelRecordView({
   return (
     <>
       <div className="pt-4">
-        <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold uppercase">
+        <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold">
           <ModelBadge size="md" />
           The Model
         </h1>
@@ -129,7 +129,7 @@ function ModelRecordView({
       )}
 
       <section aria-labelledby="rounds" className="mt-8">
-        <h2 id="rounds" className="font-display text-[24px] leading-none font-bold uppercase">
+        <h2 id="rounds" className="font-display text-[24px] leading-none font-bold">
           Round by round
         </h2>
         <p className="mt-1.5 text-[13px] text-ink-3">Each lamp is one game, in kickoff order. Lit: it tipped the winner.</p>
@@ -190,7 +190,7 @@ function ModelRecordView({
       <Calls title="Worst misses" note="Wrong when it was most sure." calls={r.worst} hasPage={hasPage} empty="It hasn't missed yet." />
 
       <section aria-labelledby="tested" className="mt-10">
-        <h2 id="tested" className="font-display text-[24px] leading-none font-bold uppercase">
+        <h2 id="tested" className="font-display text-[24px] leading-none font-bold">
           How it was tested
         </h2>
         <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">
@@ -237,7 +237,7 @@ function Calls({
 }) {
   return (
     <section aria-label={title} className="mt-8">
-      <h2 className="font-display text-[24px] leading-none font-bold uppercase">{title}</h2>
+      <h2 className="font-display text-[24px] leading-none font-bold">{title}</h2>
       <p className="mt-1.5 text-[13px] text-ink-3">{note}</p>
       {calls.length === 0 ? (
         <p className="mt-3 text-[14px] text-ink-2">{empty}</p>

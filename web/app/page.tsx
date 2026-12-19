@@ -5,13 +5,11 @@ import {
   ModelRecordStrip,
   RecapPanel,
   RoundHeading,
-  TippingStrip,
 } from "@/components/home-sections";
 import { SampleBar, type SampleState } from "@/components/sample-bar";
 import { ladderBefore } from "@/lib/ladder";
-import { buildRound } from "@/lib/round";
+import { buildRound, type RoundView as Round } from "@/lib/round";
 import type { RoundComp } from "@/lib/comp";
-import { GroupSwitcher } from "@/components/group-switcher";
 import { Dashboard } from "@/components/dashboard";
 import { todos } from "@/lib/dashboard";
 import { dashboardComps } from "@/lib/dashboard-data";
@@ -40,7 +38,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     const comp = live.kind === "round" ? await viewerRoundComp(live.round) : null;
     // A signed-in tipper in a comp season gets their week at a glance; anyone else the round.
     if (live.kind === "round" && comp) return <LiveDashboard live={live} comp={comp} />;
-    return <LiveHomePage live={live} comp={comp} />;
+    return <LiveHomePage live={live} />;
   }
   const state: SampleState = STATES.includes(params.state as SampleState) ? (params.state as SampleState) : "open";
   const signedIn = params.as !== "guest";
@@ -56,50 +54,34 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     );
   }
 
-  const nowIso = SAMPLE_NOW[state];
   if (signedIn) return <SampleDashboard state={state} group={params.group} />;
-  const view = buildRound({
-    data: round10,
-    now: new Date(nowIso),
-    tips,
-    tippers,
-    ladderBefore: ladderBefore(round10.round),
-    youId: signedIn ? YOU_ID : undefined,
-    yourTipLimit: state === "open" ? YOUR_EARLY_TIP_COUNT : undefined,
-  });
-  const tipsBy = (id: string) => view.games.map((g) => tips.find((t) => t.tipperId === id && t.matchId === g.match.id)?.team);
-
-  if (view.phase === "recap") {
-    return (
-      <main>
-        <RecapPanel view={view} signedIn={signedIn} youId={YOU_ID} tipsBy={tipsBy} nextRound={NEXT_ROUND} />
-        <h2 className="mt-9 mb-1 font-display text-[24px] leading-none font-bold uppercase">Results</h2>
-        <ul className="divide-y divide-line-soft">
-          {view.games.map((g) => (
-            <GameRow key={g.match.id} game={g} />
-          ))}
-        </ul>
-        <ModelRecordStrip record={modelRecord} />
-        <SampleBar state={state} signedIn={signedIn} />
-      </main>
-    );
-  }
-
-  const others = view.games.filter((g) => !g.featured);
+  const view = buildRound({ data: round10, now: new Date(SAMPLE_NOW[state]), tips: [], tippers, ladderBefore: ladderBefore(round10.round) });
   return (
     <main>
-      <RoundHeading view={view} />
-      {signedIn && <TippingStrip view={view} nowIso={nowIso} youId={YOU_ID} />}
-      <FeaturedGame game={view.featured} yourMargin={view.featured.yourTip ? margins.find((m) => m.tipperId === YOU_ID)?.margin : undefined} />
-      <h2 className="sr-only">Other games</h2>
-      <ul className="mt-2 divide-y divide-line-soft">
-        {others.map((g) => (
+      <RoundView view={view} nextRound={NEXT_ROUND} />
+      <ModelRecordStrip record={modelRecord} />
+      <SampleBar state={state} signedIn={false} />
+    </main>
+  );
+}
+
+/** The round as anyone sees it: the Model's calls on every game, then the results. */
+function RoundView({ view, nextRound, recap }: { view: Round; nextRound?: typeof NEXT_ROUND; recap?: string | null }) {
+  const over = view.phase === "recap";
+  const games = over ? view.games : view.games.filter((g) => !g.featured);
+  return (
+    <>
+      {over ? <RecapPanel view={view} signedIn={false} tipsBy={() => []} nextRound={nextRound} /> : <RoundHeading view={view} />}
+      {over && recap && <p className="mt-4 max-w-[65ch] text-ink-2">{recap}</p>}
+      {!over && <FeaturedGame game={view.featured} />}
+      <h2 className="title mt-10">{over ? "Results" : "Other games"}</h2>
+      <ul className="mt-2 divide-y divide-rule">
+        {games.map((g) => (
           <GameRow key={g.match.id} game={g} />
         ))}
       </ul>
-      <ModelRecordStrip record={modelRecord} />
-      <SampleBar state={state} signedIn={signedIn} />
-    </main>
+      <WeatherCredit games={games} />
+    </>
   );
 }
 
@@ -143,9 +125,8 @@ async function SampleDashboard({ state, group }: { state: "open" | "live" | "rec
   );
 }
 
-/** The home page from the database. For a signed-in tipper in a comp season, their tips, the tipping
- * strip and, once the round is over, the round's scores; otherwise the round as anyone sees it. */
-function LiveHomePage({ live, comp }: { live: LiveHome; comp: RoundComp | null }) {
+/** The home page from the database for anyone without a dashboard: signed out, not in the comp, or the off-season. */
+function LiveHomePage({ live }: { live: LiveHome }) {
   if (live.kind === "offseason") {
     return (
       <main>
@@ -154,47 +135,10 @@ function LiveHomePage({ live, comp }: { live: LiveHome; comp: RoundComp | null }
       </main>
     );
   }
-  const now = new Date();
-  const view = buildRound({
-    data: live.round, now, tips: comp?.tips ?? [], tippers: comp?.tippers ?? [], ladderBefore: comp?.ladderBefore ?? [],
-    youId: comp?.youId,
-  });
-  const others = view.games.filter((g) => !g.featured);
-  const done = view.games.every((g) => g.status === "final");
-  const recap = live.recap && <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{live.recap}</p>;
-
-  if (comp && view.phase === "recap") {
-    const tipsBy = (id: string) => view.games.map((g) => comp.tips.find((t) => t.tipperId === id && t.matchId === g.match.id)?.team);
-    return (
-      <main>
-        {comp.groups && <GroupSwitcher choice={comp.groups} />}
-        <RecapPanel view={view} signedIn youId={comp.youId} tipsBy={tipsBy} />
-        {recap}
-        <h2 className="mt-9 mb-1 font-display text-[24px] leading-none font-bold uppercase">Results</h2>
-        <ul className="divide-y divide-line-soft">
-          {view.games.map((g) => (
-            <GameRow key={g.match.id} game={g} />
-          ))}
-        </ul>
-        <WeatherCredit games={view.games} />
-        {live.record && <ModelRecordStrip record={live.record} />}
-      </main>
-    );
-  }
-
+  const view = buildRound({ data: live.round, now: new Date(), tips: [], tippers: [], ladderBefore: [] });
   return (
     <main>
-      <RoundHeading view={view} />
-      {comp && <TippingStrip view={view} nowIso={now.toISOString()} youId={comp.youId} />}
-      {done && recap}
-      <FeaturedGame game={view.featured} yourMargin={view.featured.yourTip ? comp?.yourMargin : undefined} />
-      <h2 className="sr-only">Other games</h2>
-      <ul className="mt-2 divide-y divide-line-soft">
-        {others.map((g) => (
-          <GameRow key={g.match.id} game={g} />
-        ))}
-      </ul>
-      <WeatherCredit games={others} />
+      <RoundView view={view} recap={live.recap} />
       {live.record && <ModelRecordStrip record={live.record} />}
     </main>
   );

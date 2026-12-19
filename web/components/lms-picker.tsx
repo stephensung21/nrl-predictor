@@ -5,7 +5,6 @@
 // kicked off can't be picked, and once the picked game has kicked off the pick is locked in. Saved to
 // the viewer's PickStore (this browser for the sample, the database live).
 
-import { Pictogram } from "./art/pictogram";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -114,7 +113,7 @@ export function LmsPicker({ season, round, now, games, used }: { season: number;
                         {t}
                         {spent && <span className="block text-[12px] font-normal text-ink-3">Used this game</span>}
                       </span>
-                      {chosen && <Check className="tick-pop size-5 shrink-0 text-lime-fg" strokeWidth={3} aria-hidden />}
+                      {chosen && <Check className="size-5 shrink-0 text-lime-fg" strokeWidth={3} aria-hidden />}
                     </button>
                   );
                 })}
@@ -142,14 +141,11 @@ export function LmsNudge({ season, round }: { season: number; round: number }) {
   }, [season, round]);
   if (!show) return null;
   return (
-    <p className="mt-2 flex items-start gap-2.5 text-[14px] text-ink-2">
-      <Pictogram name="crown" size={20} className="mt-px text-ink-3" />
-      <span>
-        <Link href="/last-man-standing" className="font-semibold text-ink underline underline-offset-2 hover:text-lime-fg">
-          You&rsquo;re still in last man standing
-        </Link>
-        . Pick a team for Round {round}.
-      </span>
+    <p>
+      <Link href="/last-man-standing" className="link">
+        You&rsquo;re still in last man standing
+      </Link>
+      . Pick a team for Round {round}.
     </p>
   );
 }

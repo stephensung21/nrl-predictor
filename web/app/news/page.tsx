@@ -24,7 +24,7 @@ function Quiet({ title, body, retry, art }: { title: string; body: string; retry
   return (
     <section className="pt-10 pb-8">
       <Spot name={art} className="mb-5" />
-      <h1 className="font-display text-[52px] leading-[0.9] font-bold uppercase">{title}</h1>
+      <h1 className="font-display text-[52px] leading-[0.9] font-bold">{title}</h1>
       <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">{body}</p>
       <a
         href={retry}
@@ -94,7 +94,7 @@ export default async function NewsPage({ searchParams }: Props) {
   return (
     <main>
       <div className="pt-4">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">News</h1>
+        <h1 className="font-display text-[26px] leading-none font-bold">News</h1>
         <p className="mt-1.5 text-[13px] text-ink-3">
           From r/nrl · fetched {sydney(fetchedAt, "dayDateTime")}
           {source.sample?.flairsGuessed && " · flairs guessed"}

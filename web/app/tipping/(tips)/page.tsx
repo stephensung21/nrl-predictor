@@ -78,12 +78,11 @@ export default async function TipsPage({ searchParams }: { searchParams: Promise
   return (
     <main>
       <TipList season={round10.season} round={round10.round} games={games} initialTips={initial} initialMargin={yourMargin} />
-      {state === "open" && <DallyMReminder />}
-      {state === "open" && <LmsReminder />}
+      {state === "open" && <Reminders />}
       <SampleNote
         states={[
-          { href: "/tipping", label: "Tipping open · Tue 7:30pm", on: state === "open" },
-          { href: "/tipping?state=live", label: "In progress · Sat 6:20pm", on: state === "live" },
+          { href: "/tipping", label: "Tipping open, Tue 7:30pm", on: state === "open" },
+          { href: "/tipping?state=live", label: "In progress, Sat 6:20pm", on: state === "live" },
         ]}
       >
         The real 2026 Round 10 games and the Model&rsquo;s picks. Your tips save in this browser only; other tippers are made up.
@@ -172,9 +171,18 @@ async function LiveTipsPage({ round }: { round: RoundData | null }) {
         initialTips={initial}
         initialMargin={margin}
       />
+      <Reminders />
+    </main>
+  );
+}
+
+/** The other comps still waiting on the viewer, each on its own line. */
+function Reminders() {
+  return (
+    <div className="mt-10 space-y-3">
       <DallyMReminder />
       <LmsReminder />
-    </main>
+    </div>
   );
 }
 

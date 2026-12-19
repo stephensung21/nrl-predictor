@@ -61,7 +61,7 @@ export function MatchHeading({ game, verdict, voices }: { game: Game; verdict: V
 
       {isFinal ? (
         <>
-          <h1 className="mt-3 font-display text-[40px] leading-[0.92] font-extrabold uppercase">
+          <h1 className="mt-3 font-display text-[40px] leading-[0.92] font-extrabold">
             {game.winners!.length === 2 ? "Draw" : <><span className="whitespace-nowrap">{game.winners![0]}</span> won</>}{" "}
             <span className="font-score">
               {Math.max(match.homeScore!, match.awayScore!)}–{Math.min(match.homeScore!, match.awayScore!)}
@@ -75,7 +75,7 @@ export function MatchHeading({ game, verdict, voices }: { game: Game; verdict: V
         </>
       ) : (
         <>
-          <h1 className="mt-3 font-display text-[34px] leading-[0.94] font-extrabold text-balance uppercase">
+          <h1 className="mt-3 font-display text-[34px] leading-[0.94] font-extrabold text-balance">
             <Unbroken text={verdict.lead} teams={teams} />{" "}
             {verdict.dissent && <span className="text-ink-3"><Unbroken text={verdict.dissent} teams={teams} /></span>}
           </h1>
@@ -303,7 +303,7 @@ export function TipLine({ game }: { game: Game }) {
       <span
         className={`flex items-center gap-1 font-semibold ${game.yourCorrect === true ? "text-lime-fg" : game.yourCorrect === false ? "text-miss line-through decoration-2" : "text-ink"}`}
       >
-        {game.yourCorrect === true && <Check className="tick-pop size-4" strokeWidth={3} aria-label="Correct" />}
+        {game.yourCorrect === true && <Check className="size-4" strokeWidth={3} aria-label="Correct" />}
         {game.yourCorrect === false && <X className="size-4" strokeWidth={3} aria-label="Wrong" />}
         {game.yourTip}
       </span>
@@ -346,7 +346,7 @@ export function MatchTabs({ id, tab, query }: { id: string; tab: MatchTab; query
 /* ---------- Team lists: home left, away right, row by row ---------- */
 
 function InTag({ className = "" }: { className?: string }) {
-  return <span className={`text-[11px] font-bold tracking-[0.06em] whitespace-nowrap text-live uppercase ${className}`}>In</span>;
+  return <span className={`text-[11px] font-bold whitespace-nowrap ${className}`}>In</span>;
 }
 
 export function TeamLists({ game, detail, before }: { game: Game; detail: MatchDetail; before: boolean }) {

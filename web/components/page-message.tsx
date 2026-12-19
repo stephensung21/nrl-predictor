@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Spot, type SpotName } from "./art/spot";
 
-/** A whole page that's only a message: signed out, not in the comp, the off-season. Led by a spot
- *  illustration (components/art/spot.tsx) so the page says it before the words do. */
+/** A whole page that's only a message: signed out, not in the comp, the off-season. With something to
+ *  do, it's the page's pear sheet; with nothing to do, it lies on the paper under a spot illustration. */
 export function PageMessage({
   title,
   body,
@@ -16,19 +16,23 @@ export function PageMessage({
 }) {
   return (
     <main>
-      <section className="pt-10">
-        {art && <Spot name={art} className="mb-5" />}
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">{title}</h1>
-        <p className="mt-4 max-w-[38ch] text-[16px] leading-relaxed text-ink-2">{body}</p>
-        {action && (
-          <Link
-            href={action.href}
-            className="mt-6 inline-flex items-center justify-center rounded-full bg-lime px-5 py-3 text-[15px] font-bold text-lime-ink"
-          >
-            {action.label}
-          </Link>
-        )}
-      </section>
+      {action ? (
+        <section className="sheet mt-10">
+          <div className="sheet-in">
+            <h1>{title}</h1>
+            <p className="mt-2 mb-5 max-w-[45ch]">{body}</p>
+            <Link href={action.href} className="key key-press">
+              {action.label}
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="pt-10">
+          {art && <Spot name={art} className="mb-6" />}
+          <h1 className="headline">{title}</h1>
+          <p className="mt-3 max-w-[45ch] text-ink-2">{body}</p>
+        </section>
+      )}
     </main>
   );
 }

@@ -45,7 +45,7 @@ export default async function LastManStandingPage({ searchParams }: { searchPara
 
   return (
     <main>
-      <h1 className="pt-4 pb-3 font-display text-[26px] leading-none font-bold uppercase">
+      <h1 className="pt-4 pb-3 font-display text-[26px] leading-none font-bold">
         Last man standing{groups.current ? <span className="text-ink-3"> · {groups.current.name}</span> : null}
       </h1>
       <GroupSwitcher choice={groups} />
@@ -77,7 +77,7 @@ function YourPick({
 }: { season: number; now: string; turn: Turn | null; matches: LmsMatch[]; elsewhere: boolean }) {
   return (
     <section aria-labelledby="your-pick" className="mt-6">
-      <h2 id="your-pick" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="your-pick" className="font-display text-[24px] leading-none font-bold">
         {turn ? `Your pick · Round ${turn.round}` : "Your pick"}
       </h2>
       {!turn ? (
@@ -114,7 +114,7 @@ function ThisGame({ game, names, tippers, you }: { game: LmsGame; names: Map<str
   const first = game.rounds[0]?.graded;
   return (
     <section aria-labelledby="this-game" className="mt-8">
-      <h2 id="this-game" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="this-game" className="font-display text-[24px] leading-none font-bold">
         Game {game.number}
       </h2>
       <p className="mt-2 text-[14px] text-ink-2">
@@ -207,7 +207,7 @@ function Tally({ season, names, you }: { season: LmsSeason; names: Map<string, s
   const rows = [...season.tally].sort((a, b) => b.wins - a.wins || (names.get(a.userId) ?? "").localeCompare(names.get(b.userId) ?? ""));
   return (
     <section aria-labelledby="tally" className="mt-8">
-      <h2 id="tally" className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id="tally" className="font-display text-[24px] leading-none font-bold">
         Games won
       </h2>
       <table className="mt-2 w-full border-collapse text-left">

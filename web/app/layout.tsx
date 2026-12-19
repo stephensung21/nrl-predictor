@@ -1,19 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Saira_Extra_Condensed, Sofia_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { AppNav } from "@/components/app-nav";
 import { THEME_COLOURS, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-const saira = Saira_Extra_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-saira",
+// Chillax (DESIGN.md), fetched by scripts/fonts.mjs: the files can't live in this public repo.
+const chillax = localFont({
+  src: [
+    { path: "./fonts/chillax-500.woff2", weight: "500" },
+    { path: "./fonts/chillax-600.woff2", weight: "600" },
+  ],
+  variable: "--font-chillax",
 });
-
-const sofia = Sofia_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sofia",
+// The same face, smaller, where pages not redesigned yet still ask for the old condensed one.
+const chillaxSmall = localFont({
+  src: [
+    { path: "./fonts/chillax-500.woff2", weight: "500" },
+    { path: "./fonts/chillax-600.woff2", weight: "600" },
+  ],
+  variable: "--font-chillax-small",
+  declarations: [{ prop: "size-adjust", value: "78%" }],
+  adjustFontFallback: false,
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -23,11 +31,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOURS.dark },
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOURS.light },
-  ],
-  colorScheme: "light dark",
+  themeColor: THEME_COLOURS.light,
+  colorScheme: "light",
 };
 
 /** The trial site (pipeline/trial.py): a separate database replaying 2026's Rounds 1 and 2. */
@@ -41,7 +46,7 @@ const SPEED_INSIGHTS = process.env.VERCEL === "1";
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The theme script sets color-scheme on <html> before React hydrates.
-    <html lang="en-AU" className={`${saira.variable} ${sofia.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${chillax.variable} ${chillaxSmall.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {SPEED_INSIGHTS && <script defer src="/_vercel/speed-insights/script.js" />}
@@ -49,16 +54,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh">
         <AppNav />
         {TRIAL && (
-          <p className="mx-auto mt-3 w-full max-w-[34rem] px-4 text-[13px] leading-snug text-ink-3">
-            <span className="font-semibold text-ink-2">Trial.</span> 2026&rsquo;s Rounds 1 and 2 played again over two
+          <p className="caption mx-auto mt-3 w-full max-w-[34rem] px-4">
+            <span className="font-semibold text-ink">Trial.</span> 2026&rsquo;s Rounds 1 and 2 played again over two
             weeks, on their real days and kickoff times, with the real predictions and results. Tips here don&rsquo;t carry over to the real comp.
           </p>
         )}
-        <div className="mx-auto w-full max-w-[34rem] px-4 pb-28 md:pb-12">
-          {children}
-          <footer className="mt-12 border-t border-line-soft pt-5 text-sm leading-relaxed text-ink-3">
-            Tipping comp and predictor for the boys. I&rsquo;m not responsible if you lose money.
-          </footer>
+        {/* .page is what a full-width band inside a page's column measures itself against. */}
+        <div className="page">
+          <div className="mx-auto w-full max-w-[34rem] px-4 pb-28 md:pb-12">
+            {children}
+            <footer className="support mt-10">
+              Tipping comp and predictor for the boys. I&rsquo;m not responsible if you lose money.
+            </footer>
+          </div>
         </div>
       </body>
     </html>

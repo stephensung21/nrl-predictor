@@ -13,7 +13,7 @@ const byKey = (list: ReturnType<typeof todos>) => Object.fromEntries(list.map((t
 describe("todos", () => {
   it("asks for the untipped games, and the button says how many", () => {
     const t = byKey(todos({ view: view(3), now: NOW, yourMargin: 10, lms: null, dallyM: null }));
-    expect(t.tips).toMatchObject({ done: false, title: "Tip 4 more games", action: { href: "/tipping", label: "Tip 4 →" } });
+    expect(t.tips).toMatchObject({ done: false, title: "4 games left to tip", action: { href: "/tipping", label: "Tip 4 games" } });
     expect(t.tips.note).toBe("3 of 7 tipped");
   });
 

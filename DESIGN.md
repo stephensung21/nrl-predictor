@@ -149,7 +149,7 @@ components:
 
 # Design System: Full Credit
 
-The direction is Hum, chosen by the owner on 19 December 2026 from three working mockups. The reference pages are `design/directions/hum/`: Home and Tips, each in light and dark. Colour values here were read from that folder's `tokens.css`. Other pages are still to be designed, so anything marked *provisional* below is a plan, not yet seen on a page.
+The direction is Hum, chosen by the owner on 19 December 2026 from three working mockups. The reference pages are `design/directions/hum/`: Home and Tips, each in light and dark. Colour values here were read from that folder's `tokens.css`. Home and Tips are built in `web/` from these rules: tokens and shared classes are in `web/app/globals.css`. The other pages are still to be designed, so anything marked *provisional* below is a plan, not yet seen on a page.
 
 ## Overview
 
@@ -180,9 +180,9 @@ Cream and blue-black do the quiet work. Three accents each have one job and neve
 
 ### Tertiary
 - **Mint** (`mint`): the logo's square, and the cut edge of the Model's tile.
-- **Deep Mint** (`mint-deep`): good news in words, such as "In" and "Saved", and a switch that is on. *Provisional:* right tips on the recap, round and ladder pages, always with a tick or a word.
-- **Miss Red** (`miss`): *provisional.* Wrong tips, errors, and "out" in last man standing, always with a cross or a word.
-- **Coral** (`coral`): *provisional.* A game being played now: a coral tile with Press Ink on it, reading "Live". It is too light for text.
+- **Deep Mint** (`mint-deep`): good news in words, such as "In" and "Saved", a switch that is on, and right tips, always with a tick or a word.
+- **Miss Red** (`miss`): wrong tips, errors, and "out" in last man standing, always with a cross or a word.
+- **Coral** (`coral`): a game being played now: a coral tile with Press Ink on it, reading "Live". It is too light for text.
 - **Sugar Paper** (`sugar`): the panel holding the margin.
 - **Pale Hill** (`hill`): the full-width link to another page at the end of a list.
 
@@ -210,6 +210,8 @@ Each club has a main colour, a second colour and a text colour (white or near-bl
 ## Typography
 
 **Display and Body Font:** Chillax (with ui-rounded, then the system sans)
+
+Chillax is free from Fontshare, and its licence allows hosting it on the site but not putting the files in a public repo. `web/scripts/fonts.mjs` fetches them before each build. They must not be subset or converted.
 
 **Character:** One round, open face for everything, set in a near-black ink so it reads as printed and not as a toy. Two weights: 600 for heads, names and figures, 500 for the rest.
 
@@ -269,13 +271,15 @@ Thick card that goes down when you press it.
 - **Card key** (46px, or 44px in a row of three): every other button.
 - **Hover and press:** up 2px with a 7px edge, then down 4px with a 1px edge, over 120ms. No scaling.
 - **Focus:** a 2px ring, 2px clear of the key, shown at once.
-- **Disabled:** half strength, with no press.
+- **Disabled:** flat, with no edge and no press: Faded Ink on the pressed step of paper.
 
 ### Team key (signature)
 Two keys side by side, home on the left and away on the right, mirrored around the middle. Untipped, each is plain card with the club's two colours on a small stub at its outer edge. Tipped, the key fills with the club's main colour, its edge becomes the second colour, and the stub becomes a round tick. Only one of the two can be tipped. The state is a pressed button for screen readers. Nothing else on the site may look like this.
 
+After lockout the pair lies flat, because it can no longer be pressed: no thick edge, a one-pixel rule, and the tipped team keeps its colours with a strip of the second one inside. Once the game is over the scores sit under the names, the tick becomes a cross if the tip was wrong, and the line above says "Right" or "Wrong".
+
 ### Tiles
-A club's three-letter code on its main colour, with a strip of its second colour along the bottom. Used where a logo would go, since the site has none. The Model has its own tile, MDL: ink with a mint strip. On the pear sheet the round shows as a row of tiles, one a game, with a dashed outline for each game still to tip.
+A club's three-letter code on its main colour, with a strip of its second colour along the bottom. Used where a logo would go, since the site has none. The Model has its own tile, MDL: ink with a mint strip. On the pear sheet the round shows as a row of tiles, one a game, with a dashed outline for each game still to tip. Off the sheet, a tick or a cross sits under each tile once its game is over. Tiles on pear have a thin Press Edge outline, since several clubs have a gold second colour.
 
 ### Pills
 Fully round, 44px tall, for choosing a view: which group, which filter. The chosen one is ink with paper text. Pills change what you see. Keys do something.
@@ -293,13 +297,19 @@ Plain rows on paper, split by a Pencil Rule: rank, tile or headshot, name, then 
 - **Error:** *provisional.* A Miss Red outline with the reason in words under the field.
 
 ### Navigation
-Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. Icons are Lucide, 22px, drawn in the text colour.
+Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. Icons are Lucide, 22px, drawn in the text colour. More opens a card menu with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
 
 ### Notices
 A short ink bar above the tab bar for something that just happened. A saved tip says "Saved" beside its own game instead, in Deep Mint.
 
+### Messages
+A page that is only a message, such as "Sign in to tip.", is the pear sheet when there is something to do. When there is nothing to do, it is a headline on the paper under a small line drawing of posts, a ball or a team sheet.
+
+### Win chance bar
+A rounded bar filled from each end in the two clubs' colours, with the underdog's side faded and an ink mark at halfway. The figure is always written beside or below it.
+
 ### Motion
-Keys press, switches slide and colours change, all within 220ms. The logo's kick may play once. Nothing moves with "reduce motion" on.
+Keys press, switches slide and colours change, all within 220ms. The logo's kick may play once. Nothing moves with "reduce motion" on. The one other moment is a perfect round, when the row of marks beside the name fills in once.
 
 ## Do's and Don'ts
 

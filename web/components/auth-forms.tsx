@@ -395,7 +395,7 @@ export function JoinFlow({ invite: inviteCode, group }: { invite?: string; group
   if (session && hasProfile) {
     return (
       <section className="pt-12">
-        <h1 className="font-display text-[40px] leading-[0.92] font-bold uppercase">
+        <h1 className="font-display text-[40px] leading-[0.92] font-bold">
           {group ? `Join ${group.name}.` : "You’re already in."}
         </h1>
         {group ? (
@@ -422,7 +422,7 @@ export function JoinFlow({ invite: inviteCode, group }: { invite?: string; group
   return (
     <section className="pt-6">
       <Spot name="kick" className="mb-4" />
-      <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">{title}</h1>
+      <h1 className="font-display text-[36px] leading-[0.92] font-bold">{title}</h1>
       <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
         {group ? `${tippersIn(group.members)}. ` : ""}
         Tip every NRL game and see if you can beat the Model.
@@ -480,7 +480,7 @@ export function SignInPage() {
   return (
     <section className="pt-6">
       <Spot name="kick" className="mb-4" />
-      <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">Sign in</h1>
+      <h1 className="font-display text-[36px] leading-[0.92] font-bold">Sign in</h1>
       <p className="mt-3 text-[15px] text-ink-2">Welcome back. {EMAIL_SIGN_IN ? "Same email or Google account" : "The same Google account"} you joined with.</p>
       {linkFailed && (
         <div className="mt-6 rounded-lg bg-raised px-4 py-4">
@@ -550,7 +550,7 @@ export function AccountPanel() {
   if (deleted) {
     return (
       <section className="pt-12">
-        <h1 ref={goneRef} tabIndex={-1} className="font-display text-[40px] leading-[0.92] font-bold uppercase outline-none">
+        <h1 ref={goneRef} tabIndex={-1} className="font-display text-[40px] leading-[0.92] font-bold outline-none">
           Gone.
         </h1>
         <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">Your account and every tip are deleted. Thanks for playing.</p>
@@ -564,7 +564,7 @@ export function AccountPanel() {
   if (!session) {
     return (
       <section className="pt-12">
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">You&rsquo;re not signed in.</h1>
+        <h1 className="font-display text-[36px] leading-[0.92] font-bold">You&rsquo;re not signed in.</h1>
         <Link href="/sign-in" className={`${pill} mt-6`}>
           Sign in
         </Link>
@@ -574,7 +574,7 @@ export function AccountPanel() {
   if (!hasProfile) {
     return (
       <section className="pt-12">
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">Signed in, but not in the comp.</h1>
+        <h1 className="font-display text-[36px] leading-[0.92] font-bold">Signed in, but not in the comp.</h1>
         <p className="mt-4 max-w-[36ch] text-[16px] leading-relaxed text-ink-2">Three quick things and you&rsquo;re in.</p>
         <Link href="/join" className={`${pill} mt-6`}>
           Join the comp <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
@@ -585,7 +585,7 @@ export function AccountPanel() {
 
   return (
     <section className="pt-6">
-      <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold uppercase">
+      <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold">
         {draft.favTeam && <TeamBadge name={draft.favTeam} size="sm" />}
         Your account
       </h1>

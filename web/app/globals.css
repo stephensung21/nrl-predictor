@@ -1,65 +1,132 @@
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (DESIGN.md) · redesign: full · modes: light+dark
+ * nav: bottom tab bar on a phone, a row under the header from 48rem · signature: team keys cut from card that turn their club's colours when tipped · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the pear sheet is the only filled field so the to-do leads */
+/* Hallmark · waive 39b · only the two team buttons in a game, 64px high with the name inside · tipping is the one job of the page, done by thumb on a phone */
+/* Hallmark · dropped {href(o.state, signedIn)}, crown, podium · the sample bar's two link loops are one, and the two nudges lost their icons; every link is still there */
+/* Hallmark · reworded "to do · 2" to the job itself ("Pick for Round 10"), "your tips · round 10" to "Your tips" · 63, no middle dots */
 @import "tailwindcss";
+@import "./torn.css" layer(components);
 
-/* Night game under lights: green-black ground, floodlight-white ink, one lime
-   accent for you, actions and right calls. Day game is the light version:
-   near-white ground with a green tint, green-black ink, deeper lime for text.
-   Each token is light-dark(day, night); the html element's color-scheme picks
-   (components/theme.tsx). */
+/* Hum: cut card and torn paper (DESIGN.md). Every colour is light-dark(day, night); the html
+   element's color-scheme picks one, and light is the default (lib/theme.ts). */
 @theme {
-  --color-ground: light-dark(oklch(0.972 0.008 140), oklch(0.165 0.02 162));
-  --color-raised: light-dark(oklch(0.995 0.004 140), oklch(0.205 0.022 162));
-  --color-raised-2: light-dark(oklch(0.945 0.012 145), oklch(0.245 0.024 162));
-  --color-line: light-dark(oklch(0.86 0.016 150), oklch(0.31 0.022 162));
-  --color-line-soft: light-dark(oklch(0.915 0.012 150), oklch(0.255 0.02 162));
-  --color-pitch: light-dark(oklch(0.9 0.035 145), oklch(0.235 0.035 152));
-  --color-pitch-line: light-dark(oklch(0.72 0.04 148), oklch(0.42 0.03 150));
-  /* Ten-metre lines across the probability bars. */
-  --color-tenline: light-dark(oklch(0.985 0.005 140), rgb(10 20 16));
-  --color-shadow: light-dark(oklch(0.3 0.03 160 / 0.4), rgb(0 0 0));
+  --color-paper: light-dark(oklch(97% 0.012 95), oklch(18.5% 0.014 255));
+  --color-paper-2: light-dark(oklch(94.5% 0.018 95), oklch(23% 0.014 255));
+  --color-paper-3: light-dark(oklch(91% 0.022 95), oklch(28% 0.014 255));
+  --color-ink: light-dark(oklch(20% 0.014 255), oklch(95% 0.012 95));
+  --color-ink-2: light-dark(oklch(29% 0.014 255), oklch(86% 0.012 95));
+  --color-muted: light-dark(oklch(47% 0.014 255), oklch(73% 0.014 95));
+  --color-rule: light-dark(oklch(87% 0.016 95), oklch(36% 0.014 255));
+  --color-card: light-dark(oklch(98.8% 0.007 95), oklch(27% 0.014 255));
+  --color-edge: light-dark(oklch(83% 0.04 88), oklch(43% 0.035 88));
+  --color-fringe: light-dark(oklch(99.2% 0.006 95), oklch(90% 0.012 95));
 
-  --color-ink: light-dark(oklch(0.22 0.02 160), oklch(0.965 0.008 110));
-  --color-ink-2: light-dark(oklch(0.38 0.02 158), oklch(0.82 0.016 150));
-  --color-ink-3: light-dark(oklch(0.5 0.02 156), oklch(0.68 0.018 155));
-  /* Hover for buttons filled with ink. */
-  --color-ink-max: light-dark(oklch(0.1 0.01 160), oklch(1 0 0));
+  --color-pear: light-dark(oklch(87% 0.175 96), oklch(84% 0.155 96));
+  --color-link: light-dark(oklch(50% 0.17 250), oklch(78% 0.11 250));
+  --color-focus: light-dark(oklch(50% 0.17 250), oklch(78% 0.13 250));
+  --color-coral: light-dark(oklch(70% 0.2 22), oklch(74% 0.15 22));
+  --color-mint: light-dark(oklch(82% 0.15 152), oklch(78% 0.13 152));
+  --color-mint-deep: light-dark(oklch(48% 0.12 155), oklch(80% 0.13 155));
+  --color-miss: light-dark(oklch(52% 0.19 27), oklch(76% 0.14 27));
+  --color-sugar: light-dark(oklch(89% 0.035 236), oklch(31% 0.045 236));
+  --color-hill-1: light-dark(oklch(94.5% 0.03 118), oklch(34% 0.04 135));
+  --color-hill: light-dark(oklch(91.5% 0.045 135), oklch(28% 0.04 135));
 
-  /* lime fills (with lime-ink on top); lime-fg is lime as text, rings and small marks. */
-  --color-lime: light-dark(oklch(0.88 0.2 128), oklch(0.91 0.2 126));
-  --color-lime-hover: light-dark(oklch(0.84 0.2 128), oklch(0.94 0.19 126));
-  --color-lime-fg: light-dark(oklch(0.5 0.14 134), oklch(0.91 0.2 126));
-  --color-lime-ink: oklch(0.22 0.05 135);
-  --color-lime-wash: light-dark(oklch(0.5 0.14 134 / 0.14), oklch(0.91 0.2 126 / 0.12));
-  --color-miss: light-dark(oklch(0.53 0.17 28), oklch(0.74 0.15 28));
-  --color-miss-wash: light-dark(oklch(0.53 0.17 28 / 0.12), oklch(0.74 0.15 28 / 0.12));
-  --color-live: light-dark(oklch(0.55 0.14 55), oklch(0.78 0.16 60));
+  /* The same in both themes: what sits on pear, and the torn band. */
+  --color-press: oklch(20% 0.014 255);
+  --color-press-edge: oklch(47% 0.014 255);
+  --color-press-ink: oklch(97% 0.012 95);
+  --color-band: light-dark(oklch(20% 0.014 255), oklch(25% 0.014 255));
+  --color-band-ink: oklch(97% 0.012 95);
+  --color-band-ink-2: oklch(91% 0.022 95);
 
-  --font-display: var(--font-saira), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-sofia), system-ui, sans-serif;
+  /* The old design's names, pointed at Hum's colours, for pages not redesigned yet. Use the names
+     above in new work, and delete each of these once nothing uses it. */
+  --color-ground: var(--color-paper);
+  --color-raised: var(--color-card);
+  --color-raised-2: var(--color-paper-3);
+  --color-line: var(--color-rule);
+  --color-line-soft: var(--color-rule);
+  --color-pitch: var(--color-paper-3);
+  --color-pitch-line: var(--color-muted);
+  --color-tenline: var(--color-paper);
+  --color-shadow: var(--color-press);
+  --color-ink-3: var(--color-muted);
+  --color-ink-max: var(--color-ink);
+  --color-lime: var(--color-pear);
+  --color-lime-hover: var(--color-pear);
+  --color-lime-fg: var(--color-mint-deep);
+  --color-lime-ink: var(--color-press);
+  --color-lime-wash: color-mix(in oklab, var(--color-pear) 22%, transparent);
+  --color-miss-wash: color-mix(in oklab, var(--color-miss) 12%, transparent);
+  --color-live: var(--color-miss);
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: var(--font-chillax), ui-rounded, ui-sans-serif, sans-serif;
+  /* Also old: Chillax scaled down to the width of the condensed face those pages were laid out for. */
+  --font-display: var(--font-chillax-small), var(--font-sans);
+  --font-weight-normal: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: var(--ease-snap);
+
+  --radius-tile: 8px;
+  --radius-input: 14px;
+  --radius-stock: 16px;
+  --radius-card: 24px;
+}
+
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .97 0 0 0 0 .92 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3Crect width='180' height='180' filter='url(%23h)'/%3E%3C/svg%3E");
+  /* Torn sheets only: a paper edge, then a soft fall down and to the right. */
+  --shadow-paper: drop-shadow(0 0 0.6px light-dark(oklch(20% 0.014 255 / 0.32), oklch(8% 0.01 255 / 0.32)))
+    drop-shadow(1.5px 2.5px 1.5px light-dark(oklch(20% 0.014 255 / 0.1), oklch(8% 0.01 255 / 0.1)))
+    drop-shadow(6px 14px 16px light-dark(oklch(20% 0.014 255 / 0.13), oklch(8% 0.01 255 / 0.13)));
+  --shadow-menu: 0 12px 28px -14px light-dark(oklch(20% 0.014 255 / 0.4), oklch(8% 0.01 255 / 0.6));
+  --dur-press: 120ms;
+  --dur-slide: 220ms;
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
-    color-scheme: light dark;
-    background: var(--color-ground);
+    color-scheme: light;
+    background: var(--color-paper);
     -webkit-tap-highlight-color: transparent;
-    scrollbar-color: var(--color-line) var(--color-ground);
+    scrollbar-color: var(--color-muted) var(--color-paper);
+    scroll-padding-block: 5rem;
   }
   body {
-    background: var(--color-ground);
+    background: var(--grain), var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
+    caret-color: var(--color-link);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2,
+  h3 {
+    min-width: 0;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
   ::selection {
-    background: var(--color-lime);
-    color: var(--color-lime-ink);
+    background: var(--color-pear);
+    color: var(--color-press);
   }
   /* Tailwind 4 gives buttons the plain arrow; everything you can press shows the hand, and a
-     disabled control says so. Each control also has its own hover change (DESIGN.md, Buttons). */
+     disabled control says so. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   select:not(:disabled),
@@ -68,6 +135,12 @@
   label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
     cursor: pointer;
   }
+  button,
+  a,
+  input,
+  select {
+    touch-action: manipulation;
+  }
   button:disabled,
   select:disabled,
   input:disabled,
@@ -75,84 +148,608 @@
     cursor: not-allowed;
   }
   :focus-visible {
-    outline: 2px solid var(--color-lime-fg);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-    border-radius: 4px;
   }
   a {
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.16em;
   }
 }
 
+/* Figures in a column. */
 @utility font-score {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
-/* Win-probability bar: fills slide out from the halfway line when they first
-   come into view. The resting state is the final one, so nothing is hidden
-   without JavaScript. */
-@keyframes pitch-fill {
-  from {
-    width: 50%;
+@layer components {
+  /* The page title is one a page; titles head its sections, and go a step down on a page of many groups. */
+  .headline {
+    font-size: 2.074rem;
   }
-}
-[data-pitch][data-run="1"] [data-fill] {
-  animation: pitch-fill 900ms var(--ease-out-expo) both;
+  .title {
+    font-size: 1.728rem;
+  }
+  .title-s {
+    font-size: 1.44rem;
+  }
+  .support {
+    color: var(--color-ink-2);
+    font-size: 0.9375rem;
+  }
+  .caption {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .figure {
+    font-size: 1.44rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .link {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .link:active {
+    color: var(--color-ink);
+  }
+  /* A link on a line of its own gets a full-size target. */
+  .link-row {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* ---- Header and tabs ---- */
+  .top {
+    padding-block: 12px 20px;
+    background: var(--grain), var(--color-card);
+  }
+  .tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: var(--grain), var(--color-card);
+    box-shadow:
+      0 -1px 0 var(--color-rule),
+      0 -10px 24px -16px var(--color-press);
+  }
+  .tabs > * {
+    flex: 1 1 0;
+    max-width: 6.5rem;
+  }
+  .tab {
+    display: grid;
+    gap: 4px;
+    align-content: center;
+    justify-items: center;
+    width: 100%;
+    min-height: 54px;
+    border-radius: var(--radius-stock);
+    color: var(--color-ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    transition: background-color var(--dur-press) var(--ease-snap);
+  }
+  .tab svg {
+    width: 22px;
+    height: 22px;
+  }
+  .tab:hover {
+    background: var(--color-paper-2);
+  }
+  .tab:active {
+    background: var(--color-paper-3);
+  }
+  .tab[aria-expanded="true"] {
+    background: var(--color-paper-3);
+  }
+  .tab:is([aria-current], [data-on]) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 16px);
+    z-index: 50;
+    width: 15rem;
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: var(--radius-card);
+    background: var(--grain), var(--color-card);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      var(--shadow-menu);
+  }
+  .menu a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-stock);
+    color: var(--color-ink);
+  }
+  .menu a:hover {
+    background: var(--color-paper-2);
+  }
+  .menu a:active {
+    background: var(--color-paper-3);
+  }
+  .menu a[aria-current] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* ---- Keys: thick card that goes down when pressed ---- */
+  .key {
+    --edge: 5px;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    margin-bottom: 4px;
+    padding: 0 20px;
+    border-radius: var(--radius-stock);
+    background: var(--grain), var(--color-card);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      0 var(--edge) 0 0 var(--color-edge);
+    color: var(--color-ink);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      translate var(--dur-press) var(--ease-snap),
+      box-shadow var(--dur-press) var(--ease-snap);
+  }
+  .key:hover:not(:disabled) {
+    --edge: 7px;
+    translate: 0 -2px;
+  }
+  .key:active:not(:disabled) {
+    --edge: 1px;
+    translate: 0 4px;
+  }
+  .key:disabled {
+    background: var(--color-paper-3);
+    box-shadow: none;
+    color: var(--color-muted);
+  }
+  .key-press {
+    min-height: 54px;
+    background: var(--color-press);
+    box-shadow: 0 var(--edge) 0 0 var(--color-press-edge);
+    color: var(--color-press-ink);
+  }
+  .key-small {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.9375rem;
+  }
+
+  /* ---- The pear sheet: the next thing to do, one a page ---- */
+  .sheet {
+    position: relative;
+    margin-inline: -4px;
+    filter: var(--shadow-paper);
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+    background: var(--color-fringe);
+  }
+  .sheet-in {
+    position: relative;
+    padding: 32px 24px 28px;
+    background: var(--grain), var(--color-pear);
+    color: var(--color-press);
+  }
+  .sheet :is(h1, h2) {
+    font-size: 2.3rem;
+    line-height: 1.02;
+  }
+  /* The blue ring can't be seen on pear or on the band, so each brings its own. */
+  .sheet :focus-visible {
+    outline-color: var(--color-press);
+  }
+  .inkband :focus-visible {
+    outline-color: var(--color-band-ink);
+  }
+
+  /* ---- Tiles: a team as its two colours and its code (lib/teams.ts teamVars) ---- */
+  .tile {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 30px;
+    padding-bottom: 4px;
+    border-radius: var(--radius-tile);
+    background: var(--p);
+    box-shadow:
+      inset 0 -4px 0 var(--s),
+      0 0 0 1px var(--color-rule);
+    color: var(--on);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .tile-lg {
+    width: 66px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 1.0625rem;
+  }
+  .tile-model {
+    --p: var(--color-ink);
+    --s: var(--color-mint);
+    --on: var(--color-paper);
+  }
+  .tile-live {
+    width: auto;
+    padding: 0 8px;
+    background: var(--color-coral);
+    box-shadow: none;
+    color: var(--color-press);
+  }
+  /* The round as a row of tiles, one a game. */
+  .roundtiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .roundtiles .tile {
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    box-shadow: inset 0 -5px 0 var(--s);
+    font-size: 0.875rem;
+  }
+  .roundtiles .blank {
+    padding: 0;
+    border: 2px dashed currentColor;
+    background: none;
+    box-shadow: none;
+    color: var(--color-muted);
+  }
+  /* Several clubs have a gold second colour, which needs an edge on pear. */
+  .sheet .roundtiles .tile:not(.blank) {
+    box-shadow:
+      inset 0 -5px 0 var(--s),
+      0 0 0 1px var(--color-press-edge);
+  }
+  .sheet .roundtiles .blank {
+    color: var(--color-press-edge);
+  }
+  @media (min-width: 22rem) {
+    .roundtiles {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
+  }
+
+  /* ---- Lists ---- */
+  .rows > li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .rows > li:first-child {
+    border-top: 0;
+  }
+  .rank {
+    flex: none;
+    min-width: 1.1rem;
+    color: var(--color-muted);
+  }
+  /* Your own name. */
+  mark {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--color-pear);
+    color: var(--color-press);
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .trio dt {
+    color: var(--color-ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .trio dd {
+    font-size: 2.1rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .roundlink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 16px 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-hill);
+    font-weight: 600;
+  }
+  .roundlink:hover {
+    background: var(--color-hill-1);
+  }
+  .roundlink:active {
+    background: var(--color-mint);
+    color: var(--color-press);
+  }
+
+  /* ---- The Model's band: torn dark paper across the whole page (the frame is in app/layout.tsx) ---- */
+  .page {
+    container-type: inline-size;
+  }
+  .inkband {
+    margin-inline: calc(50% - 50cqw);
+    padding: 44px max(16px, calc(50cqw - 17rem + 16px)) 48px;
+    background: var(--grain), var(--color-band);
+    color: var(--color-band-ink);
+  }
+  .inkband .trio {
+    align-items: end;
+  }
+  .inkband :is(dt, a) {
+    color: var(--color-band-ink-2);
+  }
+  .inkband a:hover {
+    color: var(--color-band-ink);
+  }
+  .inkband :is(.trio div:first-child dd, a:active) {
+    color: var(--color-pear);
+  }
+
+  /* ---- Panels, pills, switch, fields ---- */
+  .panel {
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+  }
+  .pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-card);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    white-space: nowrap;
+    transition: background-color var(--dur-press) var(--ease-snap);
+  }
+  .pill:hover {
+    background: var(--color-paper-2);
+  }
+  .pill:active {
+    background: var(--color-paper-3);
+  }
+  .pill:is([aria-current], [aria-pressed="true"]) {
+    background: var(--color-ink);
+    box-shadow: none;
+    color: var(--color-paper);
+  }
+  .switch {
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 44px;
+  }
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset: 7px 0;
+    border-radius: 999px;
+    background: var(--color-muted);
+    transition: background-color var(--dur-slide) var(--ease-snap);
+  }
+  .switch > span {
+    position: absolute;
+    top: 11px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--color-card);
+    transition: translate var(--dur-slide) var(--ease-snap);
+  }
+  .switch:hover::before {
+    background: var(--color-ink-2);
+  }
+  .switch[aria-checked="true"]::before {
+    background: var(--color-mint-deep);
+  }
+  .switch[aria-checked="true"] > span {
+    translate: 26px 0;
+  }
+
+  /* ---- Team keys: the pair you tip with. Nothing else may look like this. ---- */
+  .duel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .side {
+    --edge: 5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 0 12px;
+    border-radius: var(--radius-stock);
+    background: var(--grain), var(--color-card);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      0 var(--edge) 0 0 var(--color-edge);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: left;
+    transition:
+      translate var(--dur-press) var(--ease-snap),
+      box-shadow var(--dur-press) var(--ease-snap),
+      background-color var(--dur-press) var(--ease-snap);
+  }
+  .side:last-child {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .side:hover:not(:disabled) {
+    --edge: 7px;
+    translate: 0 -2px;
+  }
+  .side:active:not(:disabled) {
+    --edge: 1px;
+    translate: 0 4px;
+  }
+  /* Before it's tipped, a club is only this stub of its two colours. */
+  .stub {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 10px;
+    height: 34px;
+    border-radius: 4px;
+    background: linear-gradient(var(--p) 62%, var(--s) 62%);
+    box-shadow: 0 0 0 1px var(--color-rule);
+  }
+  .side[aria-pressed="true"] {
+    --edge: 6px;
+    background: var(--grain), var(--p);
+    box-shadow:
+      0 var(--edge) 0 0 var(--s),
+      0 var(--edge) 0 1px var(--color-ink-2);
+    color: var(--on);
+  }
+  .side[aria-pressed="true"] .stub {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--on);
+    box-shadow: none;
+    color: var(--p);
+  }
+  /* Locked: it can't be pressed any more, so it loses its edge and lies flat. */
+  .side:disabled {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    color: var(--color-muted);
+  }
+  .side:disabled[aria-pressed="true"] {
+    background: var(--grain), var(--p);
+    box-shadow: inset 0 -5px 0 var(--s);
+    color: var(--on);
+  }
+
+  /* ---- The margin ---- */
+  .margin {
+    border-radius: var(--radius-card);
+    background: var(--color-sugar);
+  }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-input);
+    background: var(--color-card);
+  }
+  .step:hover:not(:disabled) {
+    background: var(--color-paper-2);
+  }
+  .step:active:not(:disabled) {
+    background: var(--color-pear);
+    color: var(--color-press);
+  }
+  .step:disabled,
+  .field:disabled {
+    background: none;
+    color: var(--color-ink-2);
+  }
+  .step:disabled {
+    color: var(--color-muted);
+  }
+  .field {
+    min-height: 48px;
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-input);
+    background: var(--color-card);
+    font-size: 1rem;
+  }
+  .field[type="number"] {
+    appearance: textfield;
+  }
+  .field[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+  }
+
+  @media (min-width: 48rem) {
+    .tabs {
+      position: sticky;
+      inset: 0 0 auto;
+      padding-inline: calc(50% - 16rem);
+      background: var(--grain), var(--color-paper);
+      box-shadow: none;
+    }
+    .tabs > * {
+      max-width: none;
+    }
+    .tab {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      font-size: 0.9375rem;
+    }
+    .tab svg {
+      width: 18px;
+      height: 18px;
+    }
+    .menu {
+      top: calc(100% + 8px);
+      bottom: auto;
+    }
+  }
 }
 
-@keyframes tick-pop {
-  0% {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.18);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.tick-pop {
-  animation: tick-pop 420ms var(--ease-out-expo) both;
-}
-
-/* Perfect round: the scoreboard lamps chase once, left to right. */
+/* A perfect round: the row of marks fills in once, left to right. */
 @keyframes lamp-chase {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-    filter: none;
-  }
-  40% {
-    filter: brightness(1.35);
-    box-shadow: 0 0 10px 1px oklch(0.91 0.2 126 / 0.55);
+  from {
+    opacity: 0.15;
   }
 }
 .lamp-chase > * {
-  animation: lamp-chase 700ms ease-out both;
+  animation: lamp-chase 400ms var(--ease-snap) both;
   animation-delay: calc(var(--i) * 70ms + 300ms);
 }
 
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-.live-dot {
-  animation: live-pulse 1.6s ease-in-out infinite;
-}
-
 /* The Full Credit symbol (components/app-nav.tsx): a goal kick. The ball starts big and low (close
-   to the kicker), climbs and shrinks away turning end over end, and settles between the uprights;
-   then the posts light once. Hover replays it (a second set of keyframes, so the animation
-   restarts). The resting state is the ball through the posts. */
+   to the kicker), climbs and shrinks away turning end over end, and settles between the uprights.
+   Hover replays it (a second set of keyframes, so the animation restarts). The resting state is the
+   ball through the posts. */
 @keyframes fc-kick {
   0% {
     transform: translate(-3px, 17px) scale(1.9) rotate(-160deg);
@@ -177,32 +774,14 @@
     transform: translate(-1px, 4px) scale(1.25) rotate(-50deg);
   }
 }
-@keyframes fc-goal {
-  50% {
-    stroke: var(--color-lime-fg);
-    filter: drop-shadow(0 0 2px oklch(0.91 0.2 126 / 0.7));
-  }
-}
-@keyframes fc-goal-again {
-  50% {
-    stroke: var(--color-lime-fg);
-    filter: drop-shadow(0 0 2px oklch(0.91 0.2 126 / 0.7));
-  }
-}
 .fc-logo .fc-ball {
   transform-box: fill-box;
   transform-origin: center;
   animation: fc-kick 1000ms cubic-bezier(0.25, 0.6, 0.3, 1) 150ms both;
 }
-.fc-logo .fc-posts {
-  animation: fc-goal 600ms ease-out 1050ms both;
-}
 @media (hover: hover) {
   .fc-logo:hover .fc-ball {
     animation: fc-kick-again 1000ms cubic-bezier(0.25, 0.6, 0.3, 1) both;
-  }
-  .fc-logo:hover .fc-posts {
-    animation: fc-goal-again 600ms ease-out 900ms both;
   }
 }
 

@@ -39,10 +39,10 @@ export function todos({ view, now, yourMargin, lms, dallyM }: TodoInput): Todo[]
     out.push({
       key: "tips",
       done: false,
-      title: `Tip ${plural(untipped.length, "more game")}`,
-      // The board's heading gives the next lockout.
+      title: `${plural(untipped.length, "game")} left to tip`,
+      // The sheet adds when the next one locks.
       note: `${tipped} of ${view.games.length} tipped`,
-      action: { href: "/tipping", label: `Tip ${untipped.length} →` },
+      action: { href: "/tipping", label: `Tip ${plural(untipped.length, "game")}` },
     });
   } else {
     out.push({ key: "tips", done: true, title: tipped === view.games.length ? `All ${view.games.length} tipped` : `${tipped} of ${view.games.length} tipped` });

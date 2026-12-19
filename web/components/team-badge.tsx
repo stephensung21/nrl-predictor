@@ -1,35 +1,22 @@
-import { team, type TeamName } from "@/lib/teams";
+import { team, teamVars, type TeamName } from "@/lib/teams";
 
-const SIZES = {
-  sm: "h-6 w-[38px] text-[13px]",
-  md: "h-7 w-11 text-[15px]",
-  lg: "h-11 w-[66px] text-[23px]",
-};
+type Size = "sm" | "md" | "lg";
+const cls = (size: Size) => `tile ${size === "lg" ? "tile-lg" : ""}`;
 
-/** A team as its two colours and 3-letter code. No club logos. */
-export function TeamBadge({ name, size = "md", dim = false }: { name: TeamName; size?: keyof typeof SIZES; dim?: boolean }) {
-  const t = team(name);
+/** A team as its two colours and 3-letter code. No club logos. Decorative: the name is beside it. */
+export function TeamBadge({ name, size = "md", dim = false }: { name: TeamName; size?: Size; dim?: boolean }) {
   return (
-    <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] font-display leading-none font-bold tracking-[0.04em] ring-1 ring-ink/10 ring-inset ${SIZES[size]} ${dim ? "opacity-55" : ""}`}
-      style={{ backgroundColor: t.primary, color: t.ink ?? t.secondary }}
-      aria-hidden
-    >
-      <span className="relative -mb-px">{t.code}</span>
-      <span className="absolute inset-x-0 bottom-0 h-[3px]" style={{ backgroundColor: t.secondary, opacity: 0.85 }} />
+    <span className={`${cls(size)} ${dim ? "opacity-55" : ""}`} style={teamVars(name)} aria-hidden>
+      {team(name).code}
     </span>
   );
 }
 
-/** The Model's own badge: floodlight white, lime stripe. */
-export function ModelBadge({ size = "md" }: { size?: keyof typeof SIZES }) {
+/** The Model's own tile: ink with a mint strip. */
+export function ModelBadge({ size = "md" }: { size?: Size }) {
   return (
-    <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-ink font-display leading-none font-extrabold tracking-[0.04em] text-ground ${SIZES[size]}`}
-      aria-hidden
-    >
-      <span className="relative -mb-px">MDL</span>
-      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-lime" />
+    <span className={`${cls(size)} tile-model`} aria-hidden>
+      MDL
     </span>
   );
 }

@@ -27,7 +27,7 @@ const BACKTEST = [
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-9">
-      <h2 id={id} className="font-display text-[24px] leading-none font-bold uppercase">
+      <h2 id={id} className="font-display text-[24px] leading-none font-bold">
         {title}
       </h2>
       <div className="mt-3 max-w-[60ch] space-y-3 text-[16px] leading-relaxed text-ink-2">{children}</div>
@@ -39,7 +39,7 @@ export default function AboutPage() {
   return (
     <main>
       <div className="pt-4">
-        <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold uppercase">
+        <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold">
           <ModelBadge size="md" />
           How the Model works
         </h1>
