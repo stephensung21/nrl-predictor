@@ -1,2 +1,2 @@
 // Shown at once on navigating here, while the server renders the page (components/skeleton.tsx).
-export { PageSkeleton as default } from "@/components/skeleton";
+export { LadderSkeleton as default } from "@/components/skeleton";

@@ -124,6 +124,23 @@ export function TipsSkeleton() {
   );
 }
 
+/** The ladder: heading, your three figures, the table. */
+export function LadderSkeleton() {
+  return (
+    <Frame label="the ladder">
+      <Heading />
+      <div aria-hidden className="trio">
+        {[0, 1, 2].map((i) => (
+          <Block key={i} className="h-14" />
+        ))}
+      </div>
+      <div className="mt-8">
+        <Rows count={6} />
+      </div>
+    </Frame>
+  );
+}
+
 /** A data page: heading, a chart, rows (Elo, Model vs market, the Model). */
 export function ChartSkeleton() {
   return (

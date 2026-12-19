@@ -3,7 +3,7 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the pear sheet is the only filled field so the to-do leads */
 /* Hallmark · waive 39b · only the two team buttons in a game, 64px high with the name inside · tipping is the one job of the page, done by thumb on a phone */
 /* Hallmark · dropped {href(o.state, signedIn)}, crown, podium · the sample bar's two link loops are one, and the two nudges lost their icons; every link is still there */
-/* Hallmark · reworded "to do · 2" to the job itself ("Pick for Round 10"), "your tips · round 10" to "Your tips" · 63, no middle dots */
+/* Hallmark · reworded "to do · 2" to the job itself ("Pick for Round 10"), "your tips · round 10" to "Your tips", "ladder · the boys" to "Ladder" with the group in the line under it · 63, no middle dots */
 @import "tailwindcss";
 @import "./torn.css" layer(components);
 
@@ -31,6 +31,9 @@
   --color-sugar: light-dark(oklch(89% 0.035 236), oklch(31% 0.045 236));
   --color-hill-1: light-dark(oklch(94.5% 0.03 118), oklch(34% 0.04 135));
   --color-hill: light-dark(oklch(91.5% 0.045 135), oklch(28% 0.04 135));
+
+  /* A good round, in the ladder's round-by-round table. Mixed into paper-2 for the lesser ones. */
+  --color-heat: light-dark(oklch(82% 0.15 152), oklch(46% 0.09 152));
 
   /* The same in both themes: what sits on pear, and the torn band. */
   --color-press: oklch(20% 0.014 255);
@@ -478,6 +481,108 @@
     font-weight: 600;
     letter-spacing: -0.03em;
     line-height: 1.1;
+    white-space: nowrap;
+  }
+  /* ---- The ladder: place, tipper, then figures on the right. The Model is a line of ink across it. ---- */
+  .ladder {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+  .ladder :is(td, th) {
+    padding: 12px 0 12px 8px;
+    border-top: 1px solid var(--color-rule);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .ladder thead th {
+    padding-block: 0 8px;
+    border-top: 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .ladder :is(td, th):first-child {
+    width: 32px;
+    padding-left: 0;
+  }
+  .ladder tbody th {
+    font-weight: 600;
+  }
+  .ladder :is(td, th):nth-child(n + 3) {
+    width: 1px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .ladder td:is(:nth-child(3), :nth-child(4)) {
+    color: var(--color-ink-2);
+    font-size: 0.9375rem;
+  }
+  .ladder .figure {
+    font-weight: 600;
+  }
+  .ladder .modelrow :is(td, th) {
+    border-top: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .ladder .modelrow + tr :is(td, th) {
+    border-top: 0;
+  }
+  .modelrow td:first-child {
+    border-radius: var(--radius-stock) 0 0 var(--radius-stock);
+  }
+  .modelrow td:last-child {
+    padding-right: 12px;
+    border-radius: 0 var(--radius-stock) var(--radius-stock) 0;
+  }
+  .modelrow .tile-model {
+    --p: var(--color-paper);
+    --on: var(--color-ink);
+    box-shadow: inset 0 -4px 0 var(--s);
+  }
+  /* On the narrowest phones the names need the tile's room. */
+  @media (max-width: 22.4rem) {
+    .ladder :is(.tile, .blank-tile) {
+      display: none;
+    }
+  }
+
+  /* Scores by round: one green, stronger for a better round. The names stay put while it scrolls. */
+  .heat {
+    width: 100%;
+    min-width: max-content;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+  .heat thead th {
+    padding-bottom: 4px;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .heat :is(td, thead th) {
+    min-width: 36px;
+  }
+  .heat td {
+    height: 36px;
+    border-radius: 6px;
+  }
+  .heat td[data-best] {
+    box-shadow: inset 0 -3px 0 var(--color-ink);
+    font-weight: 600;
+  }
+  .heat tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-right: 8px;
+    background: var(--grain), var(--color-paper);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: left;
     white-space: nowrap;
   }
   .roundlink {

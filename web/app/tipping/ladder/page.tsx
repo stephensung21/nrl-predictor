@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Flame, Snowflake } from "lucide-react";
 import { PageMessage } from "@/components/page-message";
 import { SampleNote } from "@/components/sample-note";
+import { ScrollToEnd } from "@/components/scroll-to-end";
 import { ModelBadge, TeamBadge } from "@/components/team-badge";
 import { compSeason, COMP_FIRST_SEASON, readLadder, type LadderView } from "@/lib/comp";
-import { formFor, seasonStats, tagsFor } from "@/lib/comp-stats";
+import { formFor, seasonStats, standingFigures, tagsFor } from "@/lib/comp-stats";
 import { GroupSwitcher } from "@/components/group-switcher";
 import { choiceOf, sampleGroups, viewerGroups, type GroupView } from "@/lib/groups-server";
 import { groupLadder, ladder as buildLadder, seasonAt, statGames, type LadderEntry, type SampleState } from "@/lib/ladder";
-import { ordinal, roundName } from "@/lib/round";
+import { roundName } from "@/lib/round";
 import { YOU_ID } from "@/lib/sample";
 import { tippingLive } from "@/lib/supabase";
 import { serverClient } from "@/lib/supabase-server";
@@ -16,9 +17,9 @@ import { serverClient } from "@/lib/supabase-server";
 export const metadata: Metadata = { title: "Ladder · Full Credit" };
 
 const STATES: { state: SampleState; label: string }[] = [
-  { state: "recap", label: "Recap · Mon noon" },
-  { state: "open", label: "Tipping open · Tue 7:30pm" },
-  { state: "live", label: "In progress · Sat 6:20pm" },
+  { state: "recap", label: "Recap, Mon noon" },
+  { state: "open", label: "Tipping open, Tue 7:30pm" },
+  { state: "live", label: "In progress, Sat 6:20pm" },
 ];
 
 export default async function LadderPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -43,7 +44,7 @@ export default async function LadderPage({ searchParams }: { searchParams: Promi
     <main>
       <Ladder view={view} youId={YOU_ID} groups={groups} />
       <SampleNote states={STATES.map((s) => ({ href: `/tipping/ladder?state=${s.state}`, label: s.label, on: s.state === state }))}>
-        Real 2026 games, results and the Model&rsquo;s tips for rounds 1&ndash;{latest.round}. The other tippers, their tips, margins
+        Real 2026 games, results and the Model&rsquo;s tips for rounds 1 to {latest.round}. The other tippers, their tips, margins
         and forgotten tips are made up.
       </SampleNote>
     </main>
@@ -88,74 +89,55 @@ async function LiveLadder({ group }: { group?: string }) {
 
 function Ladder({ view, youId, groups }: { view: LadderView; youId: string; groups: GroupView }) {
   const { ladder, tags, stats, latest } = view;
-  const you = ladder.find((e) => e.tipper.id === youId);
-  const model = ladder.find((e) => e.tipper.isModel);
-  const leader = ladder.find((e) => !e.tipper.isModel);
+  const when = latest.partial
+    ? `${latest.title} in progress, ${latest.games} game${latest.games === 1 ? "" : "s"} in`
+    : `${groups.current ? "after" : "After"} ${latest.title}`;
 
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4 pb-3">
-        <h1 className="font-display text-[26px] leading-none font-bold">
-          Ladder{groups.current ? <span className="text-ink-3"> · {groups.current.name}</span> : null}
-        </h1>
-        <p className="text-[13px] font-medium text-ink-3">
-          {latest.partial
-            ? `${latest.title} in progress · ${latest.games} game${latest.games === 1 ? "" : "s"} in`
-            : `After ${latest.title}`}
+      <div className="pt-4">
+        <h1 className="headline">Ladder</h1>
+        <p className="support mt-1">
+          {groups.current && (
+            <>
+              <span className="font-semibold text-ink">{groups.current.name}</span>,{" "}
+            </>
+          )}
+          {when}
         </p>
       </div>
 
       <GroupSwitcher choice={choiceOf(groups)} />
 
+      <Standing ladder={ladder} youId={youId} />
       <LadderTable ladder={ladder} tags={tags} form={formFor(ladder)} round={latest.round} youId={youId} />
-
-      {you && leader && (
-        <p className="mt-3 rounded-lg bg-raised px-3 py-2.5 text-[14px] leading-snug text-ink-2">
-          You&rsquo;re{" "}
-          <span className="font-semibold text-ink">
-            {you.tied ? "equal " : ""}
-            {ordinal(you.position!)}
-          </span>
-          {leader.tipper.id === you.tipper.id ? (
-            ", top of the ladder"
-          ) : (
-            <>
-              , <span className="font-semibold text-ink">{gap(leader.points - you.points)} off the lead</span>
-            </>
-          )}
-          {!model ? (
-            "."
-          ) : model.points > you.points ? (
-            <>
-              {" "}and <span className="font-semibold text-ink">{gap(model.points - you.points)} behind the Model</span>.
-            </>
-          ) : model.points < you.points ? (
-            <>
-              {" "}and <span className="font-semibold text-ink">{gap(you.points - model.points)} ahead of the Model</span>.
-            </>
-          ) : (
-            " and level with the Model."
-          )}
-        </p>
-      )}
-
       <RoundGrid ladder={ladder} youId={youId} />
       <Stats stats={stats} />
     </>
   );
 }
 
-const gap = (n: number) => `${n} pt${n === 1 ? "" : "s"}`;
-
-/** The Model's series colour (lib/odds.ts), for its divider's rules. */
-const MODEL_LINE = "#3987e5";
+/** Where you are: your place, then the two gaps people open the ladder to check. */
+function Standing({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) {
+  const figures = standingFigures(ladder, youId);
+  if (!figures.length) return null;
+  return (
+    <dl className="trio mt-5 items-end">
+      {figures.map((f) => (
+        <div key={f.label}>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 function Movement({ n }: { n: number | null }) {
-  if (n == null || n === 0)
-    return n === 0 ? <span className="sr-only">, no change</span> : null;
+  if (n == null || n === 0) return n === 0 ? <span className="sr-only">, no change</span> : null;
   const Icon = n > 0 ? ArrowUp : ArrowDown;
   return (
-    <span className="ml-1 inline-flex items-center text-[11px] font-semibold text-ink-3">
+    <span className="flex items-center text-[0.8125rem] leading-none text-muted">
       <Icon className="size-3" strokeWidth={2.5} aria-hidden />
       {Math.abs(n)}
       <span className="sr-only">{n > 0 ? " places up" : " places down"}</span>
@@ -163,37 +145,31 @@ function Movement({ n }: { n: number | null }) {
   );
 }
 
-function FormTag({ form }: { form?: "hot" | "cold" }) {
-  if (!form) return null;
+function FormTag({ form }: { form: "hot" | "cold" }) {
+  const Icon = form === "hot" ? Flame : Snowflake;
   return (
-    <span
-      className={`ml-1.5 text-[11px] font-bold ${form === "hot" ? "text-lime-fg" : "text-miss"}`}
-    >
+    <span className={`inline-flex items-center gap-1 font-semibold ${form === "hot" ? "text-mint-deep" : "text-miss"}`}>
+      <Icon className="size-3.5" strokeWidth={2.5} aria-hidden />
       {form === "hot" ? "Hot" : "Cold"}
       <span className="sr-only">: {form === "hot" ? "best" : "worst"} of the last three rounds</span>
     </span>
   );
 }
 
-/** The Model isn't ranked: it's a line across the ladder, placed by its points. */
-function ModelDivider({ model }: { model: LadderEntry }) {
+/** Points behind the leading tipper. Only the Model, which isn't ranked, can be in front. */
+function Gap({ behind }: { behind: number }) {
+  if (behind === 0)
+    return (
+      <>
+        0<span className="sr-only">, level with the lead</span>
+      </>
+    );
   return (
-    <tr>
-      <td colSpan={5} className="px-2 py-2">
-        <span className="flex items-center gap-2 text-[12px] font-semibold text-ink-2">
-          <span className="h-0 flex-1 border-t-[1.5px] border-dashed" style={{ borderColor: MODEL_LINE }} aria-hidden />
-          <ModelBadge size="sm" />
-          <span>
-            <span className="sr-only">Not ranked: </span>The Model ·{" "}
-            <span className="font-score text-[15px] text-ink">{model.points}</span>
-            <span className="sr-only"> points, margin</span>
-            <span aria-hidden> · </span>
-            <span className="font-score text-[15px]">{model.marginScore}</span>
-          </span>
-          <span className="h-0 flex-1 border-t-[1.5px] border-dashed" style={{ borderColor: MODEL_LINE }} aria-hidden />
-        </span>
-      </td>
-    </tr>
+    <>
+      {behind > 0 ? <>&minus;</> : "+"}
+      {Math.abs(behind)}
+      <span className="sr-only">{behind > 0 ? " behind the lead" : " ahead of the lead"}</span>
+    </>
   );
 }
 
@@ -203,109 +179,124 @@ function LadderTable({
   const model = ladder.find((e) => e.tipper.isModel);
   const humans = ladder.filter((e) => !e.tipper.isModel);
   const top = humans[0]?.points ?? 0;
-  // The divider goes before the first tipper below the Model; a tipper level with it stays above.
+  // The Model's line goes before the first tipper below it; a tipper level with it stays above.
   const below = model ? humans.findIndex((e) => e.points < model.points) : -1;
-  const dividerAt = below === -1 ? humans.length : below;
+  const lineAt = below === -1 ? humans.length : below;
+
+  const modelRow = model && (
+    <tr key="model" className="modelrow">
+      <td>
+        <span className="sr-only">Not ranked</span>
+      </td>
+      <th scope="row">
+        <span className="flex items-center gap-3">
+          <ModelBadge size="sm" />
+          The Model
+        </span>
+      </th>
+      <td>{model.marginScore}</td>
+      <td>
+        <Gap behind={top - model.points} />
+      </td>
+      <td className="figure">{model.points}</td>
+    </tr>
+  );
 
   return (
-    <table className="w-full border-collapse text-left">
-      <caption className="sr-only">Tipping ladder, round {round}</caption>
-      <thead>
-        <tr className="border-b border-line text-[12px] font-semibold text-ink-3">
-          <th scope="col" className="w-11 py-2 pl-2 font-semibold">
-            <span className="sr-only">Position</span>
-          </th>
-          <th scope="col" className="py-2 font-semibold">
-            Tipper
-          </th>
-          <th scope="col" className="w-11 py-2 text-right font-semibold">
-            Pts
-          </th>
-          <th scope="col" className="w-11 py-2 text-right font-semibold">
-            Gap
-          </th>
-          <th scope="col" className="w-14 py-2 pr-2 text-right font-semibold">
-            Margin
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {humans.flatMap((e, i) => {
-          const you = e.tipper.id === youId;
-          const tag = tags.get(e.tipper.id);
-          const behind = top - e.points;
-          const row = (
-            <tr key={e.tipper.id} className={`border-b border-line-soft ${you ? "bg-lime-wash" : ""}`}>
-              <td className="py-3 pl-2 align-middle whitespace-nowrap">
-                <span className={`font-score text-[22px] font-bold ${e.position === 1 ? "text-lime-fg" : "text-ink-2"}`}>
+    <>
+      <table className="ladder mt-6">
+        <caption className="sr-only">Tipping ladder, round {round}</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="sr-only">Position</span>
+            </th>
+            <th scope="col">Tipper</th>
+            <th scope="col">Margin</th>
+            <th scope="col">Gap</th>
+            <th scope="col">Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          {humans.flatMap((e, i) => {
+            const you = e.tipper.id === youId;
+            const tag = tags.get(e.tipper.id);
+            const f = form.get(e.tipper.id);
+            const row = (
+              <tr key={e.tipper.id}>
+                <td className="font-semibold">
                   {e.tied ? "=" : ""}
                   {e.position}
-                </span>
-                <Movement n={e.movement} />
-              </td>
-              <td className="py-3 align-middle">
-                <span className="flex items-center gap-2.5">
-                  {e.tipper.favTeam && <TeamBadge name={e.tipper.favTeam} size="sm" />}
-                  <span className="min-w-0">
-                    <span className="text-[15px] font-semibold text-ink">{e.tipper.name}</span>
-                    {you && <span className="ml-1.5 text-[11px] font-bold text-lime-fg">You</span>}
-                    <FormTag form={form.get(e.tipper.id)} />
-                    {tag && <span className="block text-[12px] leading-tight text-ink-3">{tag}</span>}
+                  <Movement n={e.movement} />
+                </td>
+                <th scope="row">
+                  <span className="flex items-center gap-3">
+                    {e.tipper.favTeam ? <TeamBadge name={e.tipper.favTeam} size="sm" /> : <span className="blank-tile w-[46px] shrink-0" />}
+                    <span className="min-w-0">
+                      {you ? <mark className="wrap-anywhere">{e.tipper.name}</mark> : <span className="wrap-anywhere">{e.tipper.name}</span>}
+                      {you && <span className="caption"> you</span>}
+                      {(f || tag) && (
+                        <span className="caption mt-0.5 flex flex-wrap gap-x-2 font-medium">
+                          {f && <FormTag form={f} />}
+                          {tag}
+                        </span>
+                      )}
+                    </span>
                   </span>
-                </span>
-              </td>
-              <td className="py-3 text-right align-middle font-score text-[26px] leading-none font-bold text-ink">{e.points}</td>
-              <td className="py-3 text-right align-middle font-score text-[16px] font-semibold text-ink-2">
-                {behind === 0 ? (
-                  <>
-                    –<span className="sr-only">level with the lead</span>
-                  </>
-                ) : (
-                  <>
-                    &minus;{behind}
-                    <span className="sr-only"> behind the lead</span>
-                  </>
-                )}
-              </td>
-              <td className="py-3 pr-2 text-right align-middle font-score text-[16px] text-ink-3">{e.marginScore}</td>
-            </tr>
-          );
-          return model && i === dividerAt ? [<ModelDivider key="model" model={model} />, row] : [row];
-        })}
-        {model && dividerAt === humans.length && <ModelDivider model={model} />}
-      </tbody>
-    </table>
+                </th>
+                <td>{e.marginScore}</td>
+                <td>
+                  <Gap behind={top - e.points} />
+                </td>
+                <td className="figure">{e.points}</td>
+              </tr>
+            );
+            return model && i === lineAt ? [modelRow, row] : [row];
+          })}
+          {lineAt === humans.length && modelRow}
+        </tbody>
+      </table>
+      <p className="caption mt-3">Margin is how far out your margin tips have been, added up. The lowest wins a tie on points.</p>
+    </>
   );
 }
 
-/** A round cell's lime tint: brighter for more points, capped so ink text keeps its contrast in both themes. */
-const tint = (pts: number, games: number) =>
-  `color-mix(in oklch, var(--color-lime) ${Math.round(4 + 31 * Math.min(1, pts / Math.max(1, games)))}%, transparent)`;
+/** A round cell's fill: more of the heat colour for a bigger share of the round's games. Nobody gets
+ *  fewer than a couple right, so the scale starts there. */
+const heat = (pts: number, games: number) => {
+  const share = Math.min(1, pts / Math.max(1, games));
+  return `color-mix(in oklab, var(--color-heat) ${Math.round(100 * Math.max(0, (share - 0.2) / 0.8))}%, var(--color-paper-2))`;
+};
 
 function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) {
   const rounds = ladder[0].rounds.map((r) => r.round);
   const humans = ladder.filter((e) => !e.tipper.isModel);
   // A round's best score among the tippers (the Model isn't competing for it).
   const best = Object.fromEntries(rounds.map((r, i) => [r, Math.max(...humans.map((e) => e.rounds[i].correct + e.rounds[i].bonus))]));
+  const any = (f: (s: LadderEntry["rounds"][number]) => boolean) => ladder.some((e) => e.rounds.some(f));
+  const key = [
+    "Right tips each round: the stronger the green, the better the round.",
+    "A bar under the score marks the best of the tippers.",
+    ...(any((s) => s.bonus > 0) ? ["+ is a perfect-round bonus."] : []),
+    ...(any((s) => s.autoTips > 0) ? ["* means an auto-tip filled a forgotten game."] : []),
+  ];
 
   return (
     <section aria-labelledby="by-round" className="mt-10">
-      <h2 id="by-round" className="font-display text-[24px] leading-none font-bold">
+      <h2 id="by-round" className="title">
         Round by round
       </h2>
-      <p className="mt-1.5 text-[13px] text-ink-3">
-        Points each round; brighter is a better round. Bold is the round&rsquo;s best among the tippers; + is a perfect-round
-        bonus; * means an auto-tip filled a forgotten game.
-      </p>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-max border-separate border-spacing-[3px] text-center">
+      <p className="caption mt-2">{key.join(" ")}</p>
+      {/* Opens at the latest round; earlier ones are a swipe away. */}
+      <ScrollToEnd labelledBy="by-round" className="relative mt-3 overflow-x-auto">
+        <table className="heat">
           <thead>
-            <tr className="text-[12px] font-semibold text-ink-3">
-              <th scope="col" className="sticky left-0 z-10 bg-ground pr-2 text-left font-semibold">
+            <tr>
+              <th scope="col">
                 <span className="sr-only">Tipper</span>
               </th>
               {rounds.map((r) => (
-                <th key={r} scope="col" className="min-w-8 pb-1 font-semibold">
+                <th key={r} scope="col">
                   <span className="sr-only">Round </span>
                   {r}
                 </th>
@@ -314,38 +305,31 @@ function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) 
           </thead>
           <tbody>
             {ladder.map((e) => {
-              const you = e.tipper.id === youId;
+              const name = e.tipper.isModel ? "Model" : e.tipper.name;
               return (
                 <tr key={e.tipper.id}>
-                  <th
-                    scope="row"
-                    className={`sticky left-0 z-10 bg-ground pr-3 text-left text-[14px] whitespace-nowrap ${
-                      you ? "font-semibold text-lime-fg" : e.tipper.isModel ? "font-medium text-ink" : "font-medium text-ink-2"
-                    }`}
-                  >
-                    {e.tipper.isModel ? "Model" : e.tipper.name}
+                  <th scope="row">
+                    <span className="block max-w-28 truncate">{e.tipper.id === youId ? <mark>{name}</mark> : name}</span>
                   </th>
                   {e.rounds.map((s) => {
                     const pts = s.correct + s.bonus;
-                    const top = !e.tipper.isModel && pts === best[s.round];
+                    const detail = [
+                      ` of ${s.games}`,
+                      ...(s.bonus > 0 ? ["plus a bonus point"] : []),
+                      ...(s.autoTips > 0 ? [`${s.autoTips} auto-tip${s.autoTips === 1 ? "" : "s"}`] : []),
+                      ...(s.partial ? ["round in progress"] : []),
+                    ].join(", ");
                     return (
                       <td
                         key={s.round}
-                        className={`h-8 rounded-[5px] font-score text-[16px] text-ink ${top ? "font-bold" : ""} ${
-                          e.tipper.isModel ? "bg-raised-2" : ""
-                        }`}
-                        style={e.tipper.isModel ? undefined : { background: tint(pts, s.games) }}
+                        title={`${name}, round ${s.round}: ${s.correct}${detail}`}
+                        data-best={!e.tipper.isModel && pts === best[s.round] ? "" : undefined}
+                        style={{ backgroundColor: heat(pts, s.games) }}
                       >
                         {s.correct}
-                        {s.bonus > 0 && <span className="text-[12px]">+</span>}
-                        {s.autoTips > 0 && <span className="text-[12px]">*</span>}
-                        <span className="sr-only">
-                          {" "}
-                          of {s.games}
-                          {s.bonus > 0 ? ", plus a bonus point" : ""}
-                          {s.autoTips > 0 ? `, ${s.autoTips} auto-tip${s.autoTips === 1 ? "" : "s"}` : ""}
-                          {s.partial ? ", round in progress" : ""}
-                        </span>
+                        {s.bonus > 0 && "+"}
+                        {s.autoTips > 0 && "*"}
+                        <span className="sr-only">{detail}</span>
                       </td>
                     );
                   })}
@@ -354,7 +338,7 @@ function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) 
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollToEnd>
     </section>
   );
 }
@@ -363,19 +347,21 @@ function Stats({ stats }: { stats: LadderView["stats"] }) {
   const streak = stats.longestStreak[0];
   const upset = stats.biggestUpset;
   const perfect = stats.perfectRounds;
-  const tiles: { figure: string; label: string; detail: string }[] = [
+  const rows: { figure: string; label: string; detail: string }[] = [
     {
       figure: streak && streak.length > 0 ? String(streak.length) : "0",
       label: "Longest streak",
       detail:
         streak && streak.length > 0
-          ? `${streak.tipper.name}, ${streak.endedRound == null ? "still going" : `ended round ${streak.endedRound}`}`
+          ? `${streak.tipper.name}, ${streak.endedRound == null ? "still going" : `ended in round ${streak.endedRound}`}.`
           : "Nobody yet.",
     },
     {
-      figure: upset ? `${Math.round(upset.modelChance * 100)}%` : "–",
+      figure: upset ? `${Math.round(upset.modelChance * 100)}%` : "0",
       label: "Biggest upset",
-      detail: upset ? `${upset.tipper.name}: ${upset.team} over ${upset.opponent}, round ${upset.round}` : "Nobody yet.",
+      detail: upset
+        ? `${upset.tipper.name} tipped ${upset.team} over ${upset.opponent} in round ${upset.round}, when the Model gave them ${Math.round(upset.modelChance * 100)}%.`
+        : "Nobody yet.",
     },
     {
       figure: String(perfect.reduce((n, p) => n + p.rounds.length, 0)),
@@ -383,20 +369,20 @@ function Stats({ stats }: { stats: LadderView["stats"] }) {
       detail:
         perfect.length === 0
           ? "Nobody yet."
-          : perfect.map((p) => `${p.tipper.name} (round${p.rounds.length > 1 ? "s" : ""} ${p.rounds.join(", ")})`).join(", "),
+          : `${perfect.map((p) => `${p.tipper.name} (round${p.rounds.length > 1 ? "s" : ""} ${p.rounds.join(", ")})`).join(", ")}.`,
     },
   ];
   return (
     <section aria-labelledby="season-stats" className="mt-10">
-      <h2 id="season-stats" className="font-display text-[24px] leading-none font-bold">
+      <h2 id="season-stats" className="title">
         Bragging rights
       </h2>
-      <dl className="mt-3 grid grid-cols-3 gap-2">
-        {tiles.map((t) => (
-          <div key={t.label} className="flex flex-col rounded-lg bg-raised px-3 py-3">
-            <dt className="order-2 mt-1 text-[12px] font-semibold text-ink-3">{t.label}</dt>
-            <dd className="order-1 font-score text-[28px] leading-none font-bold text-ink">{t.figure}</dd>
-            <dd className="order-3 mt-1 text-[12px] leading-snug text-ink-2">{t.detail}</dd>
+      <dl className="mt-2 divide-y divide-rule">
+        {rows.map((r) => (
+          <div key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-3">
+            <dt className="font-semibold">{r.label}</dt>
+            <dd className="figure row-span-2">{r.figure}</dd>
+            <dd className="support">{r.detail}</dd>
           </div>
         ))}
       </dl>

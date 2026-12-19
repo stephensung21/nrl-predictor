@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T00:05:07+00:00",
+  "generatedAt": "2026-12-19T00:16:19+00:00",
   "title": "Design System: Full Credit",
   "extensions": {
     "colorMeta": {
@@ -130,6 +130,22 @@
           "oklch(72.1% 0.042 135)",
           "oklch(83.6% 0.036 135)",
           "oklch(95.0% 0.027 135)"
+        ]
+      },
+      "heat": {
+        "role": "tertiary",
+        "displayName": "Round Green",
+        "canonical": "oklch(82% 0.15 152)",
+        "night": "oklch(46% 0.09 152)",
+        "tonalRamp": [
+          "oklch(15.0% 0.068 152)",
+          "oklch(26.4% 0.106 152)",
+          "oklch(37.9% 0.132 152)",
+          "oklch(49.3% 0.147 152)",
+          "oklch(60.7% 0.150 152)",
+          "oklch(72.1% 0.141 152)",
+          "oklch(83.6% 0.121 152)",
+          "oklch(95.0% 0.089 152)"
         ]
       },
       "paper": {

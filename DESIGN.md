@@ -18,6 +18,8 @@ colors:
   sugar-night: "oklch(31% 0.045 236)"
   hill: "oklch(91.5% 0.045 135)"
   hill-night: "oklch(28% 0.04 135)"
+  heat: "oklch(82% 0.15 152)"
+  heat-night: "oklch(46% 0.09 152)"
   paper: "oklch(97% 0.012 95)"
   paper-night: "oklch(18.5% 0.014 255)"
   paper-2: "oklch(94.5% 0.018 95)"
@@ -149,7 +151,7 @@ components:
 
 # Design System: Full Credit
 
-The direction is Hum, chosen by the owner on 19 December 2026 from three working mockups. The reference pages are `design/directions/hum/`: Home and Tips, each in light and dark. Colour values here were read from that folder's `tokens.css`. Home and Tips are built in `web/` from these rules: tokens and shared classes are in `web/app/globals.css`. The other pages are still to be designed, so anything marked *provisional* below is a plan, not yet seen on a page.
+The direction is Hum, chosen by the owner on 19 December 2026 from three working mockups. The reference pages are `design/directions/hum/`: Home and Tips, each in light and dark. Colour values here were read from that folder's `tokens.css`. Home, Tips and the Ladder are built in `web/` from these rules: tokens and shared classes are in `web/app/globals.css`. The other pages are still to be designed, so anything marked *provisional* below is a plan, not yet seen on a page.
 
 ## Overview
 
@@ -185,6 +187,7 @@ Cream and blue-black do the quiet work. Three accents each have one job and neve
 - **Coral** (`coral`): a game being played now: a coral tile with Press Ink on it, reading "Live". It is too light for text.
 - **Sugar Paper** (`sugar`): the panel holding the margin.
 - **Pale Hill** (`hill`): the full-width link to another page at the end of a list.
+- **Round Green** (`heat`): the fill of a score in the round-by-round grid, stronger for a better round. The score is always written in the cell.
 
 ### Neutral
 - **Cream Paper** (`paper`, `paper-2`, `paper-3`): the page, then its hover and pressed steps. At night the steps get lighter, not darker.
@@ -289,6 +292,12 @@ Card with a one-pixel rule and 24px corners, for a set of controls that belong t
 
 ### Lists
 Plain rows on paper, split by a Pencil Rule: rank, tile or headshot, name, then the figure on the right. Your own row has your name on a pear highlighter band and the word "you". The Model's row has no rank.
+
+### Ladder
+The one full table: place, tipper, margin, gap and points, with points last and biggest. The Model is a line of ink across it, placed by its points, so you can see who is above and who is below. On phones narrower than 360px the club tiles go, to leave room for names.
+
+### Scores by round
+A grid of rounded cells, each with its score written in it. The fill is one green (`heat`), stronger for a better round, and an ink strip along the bottom marks the best of the tippers. Names stay put while the rounds scroll, and the grid opens at the latest round.
 
 ### Inputs / Fields
 - **Text and number:** card fill, a one-pixel Faded Ink outline, 14px corners, at least 48px tall, text at 16px or more.
