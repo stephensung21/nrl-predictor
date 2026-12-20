@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StepLink } from "@/components/home-sections";
 import { LocalTime } from "@/components/local-time";
-import { BIG_GAP, EdgeRow, gapOf, OddsGameRow, TrackKey } from "@/components/odds-sections";
+import { BIG_GAP, EdgeRow, gapOf, OddsGameRow, RightTips, TrackKey } from "@/components/odds-sections";
 import { SampleNote } from "@/components/sample-note";
 import { Calibration, ProfitChart, TipsVsMarketChart } from "@/components/season-charts";
 import { calibration, profitCurve, rankedBets, SERIES, STAKE_SHARE, tipsCorrect, tipsVsMarket, underdogBets, valueUnderdog } from "@/lib/odds";
@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Model vs market · Full Credit" };
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
-/** Data pages get a wider column on desktop (DESIGN_BRIEF.md). */
-const WIDE = "md:relative md:left-1/2 md:w-[min(60rem,calc(100vw-4rem))] md:-translate-x-1/2";
+/** Two or three games abreast, and the charts side by side, on a wide screen (DESIGN.md, Layout). */
+const WIDE = "md:relative md:left-1/2 md:w-[min(60rem,calc(100vw-4rem))] md:-translate-x-1/2 lg:static lg:w-auto lg:translate-x-0";
 
 export default async function OddsPage({ searchParams }: Props) {
   const q = await searchParams;
@@ -24,27 +24,20 @@ export default async function OddsPage({ searchParams }: Props) {
   return (
     <main className={WIDE}>
       <div className="pt-4">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">Model vs market</h1>
-        <p className="mt-2 max-w-[60ch] text-[13px] leading-snug text-ink-2">
+        <h1 className="headline">Model vs market</h1>
+        <p className="support mt-1 max-w-[56ch]">
           This Model ignores the bookies&rsquo; prices, so it&rsquo;s independent of them. The Round page uses the Model with odds.
         </p>
       </div>
 
-      <nav aria-label="Model vs market" className="mt-4 flex gap-1 border-b border-line">
+      <nav aria-label="Model vs market" className="mt-4 flex gap-2">
         {(
           [
             ["round", "This round", "/odds"],
             ["season", "Season", "/odds?tab=season"],
           ] as const
         ).map(([t, label, href]) => (
-          <Link
-            key={t}
-            href={href}
-            aria-current={tab === t ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 py-2.5 text-[14px] font-semibold transition-colors ${
-              tab === t ? "border-lime-fg text-ink" : "border-transparent text-ink-3 hover:text-ink-2"
-            }`}
-          >
+          <Link key={t} href={href} aria-current={tab === t ? "page" : undefined} className="pill">
             {label}
           </Link>
         ))}
@@ -52,9 +45,9 @@ export default async function OddsPage({ searchParams }: Props) {
 
       {tab === "round" ? <RoundTab q={q} src={src} /> : <SeasonTab src={src} />}
 
-      <p className="mt-8 text-[12px] leading-relaxed text-ink-3">
+      <p className="caption mt-10 max-w-[56ch]">
         Odds:{" "}
-        <a href="https://www.aussportsbetting.com/data/" className="underline hover:text-ink-2">
+        <a href="https://www.aussportsbetting.com/data/" className="link">
           aussportsbetting.com
         </a>{" "}
         historical NRL odds{src.live ? " and Betr's live prices from The Odds API" : ""} (
@@ -68,7 +61,7 @@ function RoundTab({ q, src }: { q: Record<string, string | undefined>; src: Odds
   const rounds = src.rounds;
   const coming = src.upcoming.length > 0 && q.round == null ? <ComingGames edges={src.upcoming} /> : null;
   if (!rounds.length) {
-    return coming ?? <p className="pt-6 text-[15px] text-ink-2">No graded rounds yet this season.</p>;
+    return coming ?? <p className="mt-6">No graded rounds yet this season.</p>;
   }
   const CURRENT = rounds.at(-1)!.round;
   const n = Number(q.round);
@@ -89,11 +82,11 @@ function RoundTab({ q, src }: { q: Record<string, string | undefined>; src: Odds
   return (
     <>
     {coming}
-    <section aria-label={name(round)} className={coming ? "mt-10" : undefined}>
-      <div className="flex items-center justify-between gap-3 pt-4">
+    <section aria-label={name(round)} className={coming ? "mt-12" : "mt-8"}>
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-[24px] leading-none font-bold uppercase">{name(round)}</h2>
-          <p className="mt-1 text-[13px] text-ink-3">{graded ? "Opening and closing prices, and results" : "Opening prices. Closing prices land at kickoff."}</p>
+          <h2 className="title">{name(round)}</h2>
+          <p className="support mt-1">{graded ? "Opening and closing prices, and results" : "Opening prices. Closing prices land at kickoff."}</p>
         </div>
         <nav aria-label="Rounds" className="flex gap-2">
           <StepLink to={prev && { round: prev.round, title: prev.title, href: href(prev.round) }} dir="prev" />
@@ -101,33 +94,27 @@ function RoundTab({ q, src }: { q: Record<string, string | undefined>; src: Odds
         </nav>
       </div>
 
-      <p className="mt-3 text-[15px] leading-snug font-semibold text-ink">
+      <p className="mt-4 max-w-[56ch]">
         {splits === 0
           ? "The Model and the opening price back the same team in every game."
           : `The Model and the opening price back different teams in ${splits} of ${priced.length} games.`}{" "}
-        <span className="font-normal text-ink-2">
-          {big === 0
-            ? `None are ${BIG_GAP}% or more apart.`
-            : `${big} ${big === 1 ? "is" : "are"} ${BIG_GAP}% or more apart.`}
-        </span>
+        {big === 0 ? `None are ${BIG_GAP}% or more apart.` : `${big} ${big === 1 ? "is" : "are"} ${BIG_GAP}% or more apart.`}
       </p>
       <div className="mt-3">
         <TrackKey graded={graded} />
       </div>
 
-      <div>
-        <ul className="mt-1 divide-y divide-line-soft md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 md:[&>li]:border-b md:[&>li]:border-line-soft">
-          {round.games.map((g) => (
-            <OddsGameRow key={g.matchId} g={g} graded={graded} />
-          ))}
-        </ul>
-      </div>
+      <ul className="mt-3 divide-y divide-rule md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 xl:grid-cols-3 xl:gap-x-14 md:[&>li]:border-t md:[&>li]:border-rule">
+        {round.games.map((g) => (
+          <OddsGameRow key={g.matchId} g={g} graded={graded} />
+        ))}
+      </ul>
 
       {current && (
         <SampleNote
           states={[
-            { href: `/odds?round=${CURRENT}`, label: "Tipping open · Tue 7:30pm", on: !graded },
-            { href: `/odds?round=${CURRENT}&state=recap`, label: "Recap · Mon noon", on: graded },
+            { href: `/odds?round=${CURRENT}`, label: "Tuesday", on: !graded },
+            { href: `/odds?round=${CURRENT}&state=recap`, label: "After full time", on: graded },
           ]}
         >
           Real 2026 prices and Model numbers. Round {CURRENT} is the sample&rsquo;s current round.
@@ -147,11 +134,11 @@ function ComingGames({ edges }: { edges: Edge[] }) {
   const dogs = edges.filter((e) => valueUnderdog(e)).length;
   const best = ranked[0];
   return (
-    <section aria-labelledby="coming" className="pt-4">
-      <h2 id="coming" className="font-display text-[24px] leading-none font-bold uppercase">
-        {rounds.length === 1 ? `Round ${rounds[0]}` : "Coming up"}: prices
+    <section aria-labelledby="coming" className="mt-8">
+      <h2 id="coming" className="title">
+        {rounds.length === 1 ? `Round ${rounds[0]} prices` : "Prices coming up"}
       </h2>
-      <p className="mt-1 max-w-[60ch] text-[13px] leading-snug text-ink-3">
+      <p className="support mt-2 max-w-[56ch]">
         Fair odds from the Model with odds (the Round page&rsquo;s Model), against Betr&rsquo;s latest price
         {latest ? (
           <>
@@ -160,25 +147,25 @@ function ComingGames({ edges }: { edges: Edge[] }) {
         ) : null}
         . Edge is the Model&rsquo;s chance times the price, minus one.
       </p>
-      <p className="mt-3 text-[15px] leading-snug font-semibold text-ink">
+      <p className="mt-4 max-w-[56ch]">
         {latest == null
           ? "Betr hasn’t priced these games yet."
           : bets === 0
             ? "No paper bets: the Model doesn’t rate either side 2% better than Betr’s price in any game."
             : `Paper trading would back ${bets} of ${edges.length} games${dogs ? `, ${dogs} of them a value underdog` : ""}.`}{" "}
-        <span className="font-normal text-ink-2">Paper bets are tracked, not placed.</span>
+        Paper bets are tracked, not placed.
       </p>
       {best?.bet && (
-        <p className="mt-2 max-w-[60ch] text-[15px] leading-snug text-ink-2">
-          <span className="font-semibold text-ink">Best bet: {best.bet.team}</span> at{" "}
+        <p className="mt-2 max-w-[56ch]">
+          <span className="font-semibold">Best bet: {best.bet.team}</span> at{" "}
           {(best.bet.side === "home" ? best.homeOdds : best.awayOdds)!.toFixed(2)}, +{Math.round(best.bet.edge * 100)}% edge.{" "}
-          <span className="text-ink-3">
+          <span className="text-ink-2">
             Stake the same {STAKE_SHARE * 100}% of your bankroll on every bet, not more on the best one: bigger edges paid
             only a little more per bet out of sample, and flat stakes rode out the losing runs.
           </span>
         </p>
       )}
-      <ul className="mt-1 divide-y divide-line-soft md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 md:[&>li]:border-b md:[&>li]:border-line-soft">
+      <ul className="mt-3 divide-y divide-rule md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 xl:grid-cols-3 xl:gap-x-14 md:[&>li]:border-t md:[&>li]:border-rule">
         {edges.map((e) => (
           <EdgeRow key={e.matchId} e={e} rank={e.bet ? { n: ranked.indexOf(e) + 1, of: bets } : undefined} />
         ))}
@@ -190,7 +177,7 @@ function ComingGames({ edges }: { edges: Edge[] }) {
 function SeasonTab({ src }: { src: OddsSource }) {
   const tips = tipsCorrect(src.games);
   if (!tips.games) {
-    return <p className="pt-6 text-[15px] text-ink-2">No graded games yet this season.</p>;
+    return <p className="mt-6">No graded games yet this season.</p>;
   }
   const vs = tipsVsMarket(src.games);
   const profit = profitCurve(src.bets);
@@ -202,56 +189,35 @@ function SeasonTab({ src }: { src: OddsSource }) {
     .filter((d) => d.text !== d.prev)
     .filter((d, k) => k % 6 === 0 || (/final/i.test(d.text) && !/final/i.test(d.prev ?? "")))
     .map((d) => ({ i: d.i, text: /final/i.test(d.text) ? "Finals" : d.text.replace("Round ", "R") }));
-  const pctOf = (n: number) => Math.round((n / tips.games) * 100);
 
   return (
-    <section aria-label={`${src.season} season`} className="pt-4">
-      <h2 className="font-display text-[24px] leading-none font-bold uppercase">
+    <section aria-label={`${src.season} season`} className="mt-8">
+      <h2 className="title">
         {src.season} {src.live ? "season" : "test season"}
       </h2>
-      <p className="mt-1 text-[13px] text-ink-3">
+      <p className="support mt-2">
         {tips.games} games (draws left out). The Model never saw any of them while it was being built.
       </p>
 
-      <dl className="mt-4 grid grid-cols-3 border-y border-line-soft md:max-w-[40rem]">
-        {(
-          [
-            ["model", tips.model],
-            ["market", tips.market],
-            ["elo", tips.elo],
-          ] as const
-        ).map(([k, n]) => (
-          <div key={k} className="py-3 pr-2">
-            <dt className="flex min-h-[2lh] items-start gap-1.5 text-[12px] leading-tight text-ink-3">
-              <span className="mt-[0.45em] h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: SERIES[k].colour }} aria-hidden />
-              {SERIES[k].label}
-            </dt>
-            <dd className="mt-1 font-display text-[30px] leading-none font-bold text-ink">
-              {n}
-              <span className="text-[16px] font-semibold text-ink-3">/{tips.games}</span>
-            </dd>
-            <dd className="mt-0.5 text-[12px] text-ink-3">{pctOf(n)}% tipped right</dd>
-          </div>
-        ))}
-      </dl>
+      <RightTips figures={[["model", tips.model], ["market", tips.market], ["elo", tips.elo]]} games={tips.games} />
 
-      <div className="md:grid md:grid-cols-2 md:items-start md:gap-x-10">
-        <section aria-labelledby="vs-market" className="mt-8">
-          <h3 id="vs-market" className="text-[16px] font-semibold text-ink">
+      <div className="md:grid md:grid-cols-2 md:items-start md:gap-x-10 lg:gap-x-16">
+        <section aria-labelledby="vs-market" className="mt-10">
+          <h3 id="vs-market" className="title-s">
             Correct tips, compared with the bookies&rsquo; favourite
           </h3>
-          <p className="mt-1 text-[13px] leading-snug text-ink-3">
+          <p className="support mt-2">
             Above zero: ahead of just tipping the favourite. The lines never stray far, which is the honest answer: the market is
             hard to beat.
           </p>
           <TipsVsMarketChart data={vs} series={[SERIES.model, SERIES.elo].map((s, i) => ({ ...s, key: i ? "elo" : "model" }))} roundStarts={starts} />
         </section>
 
-        <section aria-labelledby="calibration" className="mt-8">
-          <h3 id="calibration" className="text-[16px] font-semibold text-ink">
+        <section aria-labelledby="calibration" className="mt-10">
+          <h3 id="calibration" className="title-s">
             When it says 70%, do they win 70%?
           </h3>
-          <p className="mt-1 text-[13px] leading-snug text-ink-3">
+          <p className="support mt-2">
             Favourites grouped by the chance they were given, {cal.model.map((b) => b.n).join(", ")} games for the Model and{" "}
             {cal.market.map((b) => b.n).join(", ")} for the bookies. On the diagonal is perfectly calibrated.
           </p>
@@ -265,25 +231,27 @@ function SeasonTab({ src }: { src: OddsSource }) {
         </section>
       </div>
 
-      <section aria-labelledby="bets" className="mt-8 md:max-w-[40rem]">
-        <h3 id="bets" className="text-[16px] font-semibold text-ink">
+      <section aria-labelledby="bets" className="mt-10 md:max-w-[34rem] lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-16">
+        <div>
+        <h3 id="bets" className="title-s">
           If you&rsquo;d bet it
         </h3>
-        <p className="mt-1 text-[13px] leading-snug text-ink-3">
+        <p className="support mt-2">
           $10 on a team whenever the Model with odds (the Round page&rsquo;s Model, which paper trading bets on) rated them at
           least 2% better value than the opening price.
         </p>
-        <p className="mt-3 font-display text-[40px] leading-none font-bold text-ink">
+        <p className="headline mt-4 font-semibold">
           {money(profit.profit)}
         </p>
-        <p className="mt-1 text-[13px] text-ink-2">
+        <p className="mt-1">
           from {profit.bets} bets (${profit.staked} staked), {profit.won} won.
         </p>
         {dogs.bets > 0 && (
-          <p className="mt-1 text-[13px] text-ink-2">
+          <p className="mt-1">
             Value underdogs, the teams it backed but tipped to lose: {money(dogs.profit)} from {dogs.bets} bets, {dogs.won} won.
           </p>
         )}
+        </div>
         <ProfitChart data={profit.points} series={[{ key: "profit", label: "Running profit", colour: SERIES.model.colour }]} />
       </section>
     </section>

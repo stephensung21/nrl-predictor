@@ -3,6 +3,8 @@
 // shade (navy, maroon, black) would disappear on the dark ground; light mode
 // uses the real club colour instead (lightBar).
 
+import type { CSSProperties } from "react";
+
 export type TeamName =
   | "Broncos" | "Raiders" | "Bulldogs" | "Sharks" | "Dolphins" | "Titans"
   | "Sea Eagles" | "Storm" | "Knights" | "Cowboys" | "Eels" | "Panthers"
@@ -13,7 +15,7 @@ export type Team = {
   code: string;
   /** Badge fill. */
   primary: string;
-  /** Badge lettering and stripe. */
+  /** The strip along a tile's bottom edge, and a tipped key's edge. */
   secondary: string;
   /** Code lettering when the secondary colour is too dark against the fill. */
   ink?: string;
@@ -46,3 +48,21 @@ export const TEAMS: Record<TeamName, Team> = {
 };
 
 export const team = (name: TeamName) => TEAMS[name];
+
+const luminance = (hex: string) =>
+  [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+const [WHITE, BLACK] = ["#ffffff", "#14161a"];
+
+/** White or near-black, whichever reads better on the team's main colour. */
+export function onTeam(name: TeamName) {
+  const y = luminance(TEAMS[name].primary) + 0.05;
+  return (luminance(WHITE) + 0.05) / y >= y / (luminance(BLACK) + 0.05) ? WHITE : BLACK;
+}
+
+/** A team's colours as the custom properties tiles, stubs and team keys are drawn from (app/globals.css). */
+export const teamVars = (name: TeamName) =>
+  ({ "--p": TEAMS[name].primary, "--s": TEAMS[name].secondary, "--on": onTeam(name) }) as CSSProperties;

@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: light-dark(oklch(52% 0.19 27), oklch(76% 0.14 27));
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: light-dark(oklch(97% 0.012 95), oklch(18.5% 0.014 255)); --color-paper-2: light-dark(oklch(94.5% 0.018 95), oklch(23% 0.014 255)); --color-paper-3: light-dark(oklch(91% 0.022 95), oklch(28% 0.014 255));
+  --color-ink: light-dark(oklch(20% 0.014 255), oklch(95% 0.012 95)); --color-ink-2: light-dark(oklch(29% 0.014 255), oklch(86% 0.012 95)); --color-muted: light-dark(oklch(47% 0.014 255), oklch(73% 0.014 95));
+  --color-rule: light-dark(oklch(87% 0.016 95), oklch(36% 0.014 255));
+  --color-accent: light-dark(oklch(87% 0.175 96), oklch(84% 0.155 96)); --color-accent-deep: light-dark(oklch(72% 0.16 92), oklch(62% 0.13 92)); --color-accent-ink: oklch(20% 0.014 255);
+  --color-accent-2: light-dark(oklch(50% 0.17 250), oklch(78% 0.11 250)); --color-accent-3: light-dark(oklch(70% 0.2 22), oklch(74% 0.15 22));
+  --color-mint: light-dark(oklch(82% 0.15 152), oklch(78% 0.13 152)); --color-mint-deep: light-dark(oklch(48% 0.12 155), oklch(80% 0.13 155)); --color-focus: light-dark(oklch(50% 0.17 250), oklch(78% 0.13 250));
+  --color-card: light-dark(oklch(98.8% 0.007 95), oklch(27% 0.014 255)); --color-edge: light-dark(oklch(83% 0.04 88), oklch(43% 0.035 88)); --color-fringe: light-dark(oklch(99.2% 0.006 95), oklch(90% 0.012 95));
+  --color-sugar: light-dark(oklch(89% 0.035 236), oklch(31% 0.045 236));
+  --color-hill-1: light-dark(oklch(94.5% 0.03 118), oklch(34% 0.04 135)); --color-hill-2: light-dark(oklch(91.5% 0.045 135), oklch(28% 0.04 135));
+  /* The same in both themes: what sits on pear, and the torn band. */
+  --color-press: oklch(20% 0.014 255); --color-press-edge: oklch(47% 0.014 255); --color-press-ink: oklch(97% 0.012 95);
+  --color-band: light-dark(oklch(20% 0.014 255), oklch(25% 0.014 255)); --color-band-ink: oklch(97% 0.012 95); --color-band-ink-2: oklch(91% 0.022 95);
+  --font-display: "Chillax", ui-rounded, ui-sans-serif, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 24px; --radius-stock: 16px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px light-dark(oklch(20% 0.014 255 / 0.06), oklch(8% 0.01 255 / 0.06)), 0 12px 28px -14px light-dark(oklch(20% 0.014 255 / 0.22), oklch(8% 0.01 255 / 0.22));
+  --shadow-paper: drop-shadow(0 0 0.6px light-dark(oklch(20% 0.014 255 / 0.32), oklch(8% 0.01 255 / 0.32))) drop-shadow(1.5px 2.5px 1.5px light-dark(oklch(20% 0.014 255 / 0.1), oklch(8% 0.01 255 / 0.1))) drop-shadow(6px 14px 16px light-dark(oklch(20% 0.014 255 / 0.13), oklch(8% 0.01 255 / 0.13)));
+  --tracking-display: -0.03em; --display-weight: 600;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}

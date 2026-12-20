@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Check, ChevronLeft, Cloud, CloudRain, House, Wind, X } from "lucide-react";
+import { Check, ChevronLeft, Cloud, CloudRain, House, Wind, X } from "lucide-react";
 import { driverView, type DriverRow } from "@/lib/drivers";
 import { lineColours, type MatchElo } from "@/lib/elo";
 import { oddsMove } from "@/lib/odds-history";
 import { ordinal, roundName, type Game } from "@/lib/round";
-import type { Verdict, Voice } from "@/lib/match";
+import type { TeamTips, Verdict, Voice } from "@/lib/match";
 import type { Preview } from "@/lib/source";
 import type { Drivers, ListedPlayer, Match, MatchDetail, OddsHistory } from "@/lib/types";
 import { weatherFlag, weatherParts } from "@/lib/weather";
@@ -14,11 +14,10 @@ import { EloMatchChart } from "./elo-charts";
 import { LocalTime } from "./local-time";
 import { OddsChart } from "./odds-chart";
 import { PitchBar } from "./pitch-bar";
+import { Scoreboard } from "./scoreboard";
 import { ModelBadge, TeamBadge } from "./team-badge";
 
-/* ---------- Heading: back link, teams, verdict ---------- */
-
-const final = (g: Game) => g.status === "final";
+/* ---------- Heading: back link, the line on the game, the score ---------- */
 
 /** Keeps team names whole ("Sea Eagles", "Wests Tigers") when a sentence wraps. */
 function Unbroken({ text, teams }: { text: string; teams: TeamName[] }) {
@@ -29,65 +28,48 @@ function Unbroken({ text, teams }: { text: string; teams: TeamName[] }) {
 export function MatchHeading({ game, verdict, voices }: { game: Game; verdict: Verdict; voices: Voice[] }) {
   const { match, prediction } = game;
   const teams = [match.home, match.away];
+  const isFinal = game.status === "final";
   const market = voices.find((v) => v.id === "market");
-  const said = `${final(game) ? "Model said" : "Model’s call:"} ${team(game.modelTip).name} by ${game.callMargin}, ${prediction.homePred}–${prediction.awayPred}.`;
-  const isFinal = final(game);
-  const when =
-    game.status === "upcoming" ? <LocalTime iso={match.kickoff} /> : game.status === "live" ? "Live now" : isFinal ? "Full time" : "Full time · result soon";
+  const call = `The Model ${isFinal ? "said" : "says"} ${team(game.modelTip).name} by ${game.callMargin}`;
+  const line = (
+    <>
+      <Unbroken text={verdict.lead} teams={teams} />{" "}
+      {verdict.dissent && <span className="text-muted"><Unbroken text={verdict.dissent} teams={teams} /></span>}
+    </>
+  );
 
   return (
-    <div className="pt-4">
-      <p className="flex items-center truncate text-[13px] font-medium whitespace-nowrap text-ink-3">
-        <Link
-          href={`/round/${match.season}/${match.round}`}
-          className="-my-2 -ml-1 flex items-center gap-0.5 py-2 pr-1 font-semibold text-ink-2 hover:text-ink"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          {roundName(match.round, match.roundTitle)}
-        </Link>
-        <span className="mx-1.5">·</span>
-        {when}
-        <span className="mx-1.5">·</span>
+    <div className="pt-2">
+      <Link href={`/round/${match.season}/${match.round}`} className="link link-row -ml-1 gap-1">
+        <ChevronLeft className="size-5" aria-hidden />
+        {roundName(match.round, match.roundTitle)}
+      </Link>
+
+      <h1 className="headline mt-1">
+        {!isFinal ? line : game.winners!.length === 2 ? "Draw" : `${game.winners![0]} won`}
+      </h1>
+      <p className="support mt-2 flex min-h-[30px] flex-wrap items-center gap-x-2">
+        {game.status === "live" ? (
+          <span className="tile tile-live">Live</span>
+        ) : (
+          <span className="font-semibold text-ink">
+            {game.status === "upcoming" ? <LocalTime iso={match.kickoff} /> : game.status === "postponed" ? "Postponed" : "Full time"}
+          </span>
+        )}
         {match.venue}
       </p>
 
-      <div className="mt-3.5 flex items-center gap-2 text-[14px] font-semibold text-ink-2">
-        <TeamBadge name={match.home} size="sm" />
-        <span>{match.home}</span>
-        <span className="font-medium text-ink-3">v</span>
-        <span>{match.away}</span>
-        <TeamBadge name={match.away} size="sm" />
+      <div className="mt-5">
+        <Scoreboard game={game} />
       </div>
-
-      {isFinal ? (
-        <>
-          <h1 className="mt-3 font-display text-[40px] leading-[0.92] font-extrabold uppercase">
-            {game.winners!.length === 2 ? "Draw" : <><span className="whitespace-nowrap">{game.winners![0]}</span> won</>}{" "}
-            <span className="font-score">
-              {Math.max(match.homeScore!, match.awayScore!)}–{Math.min(match.homeScore!, match.awayScore!)}
-            </span>
-          </h1>
-          <p className="mt-2.5 text-[16px] leading-snug font-semibold text-ink">
-            <Unbroken text={verdict.lead} teams={teams} />{" "}
-            {verdict.dissent && <span className="text-ink-3"><Unbroken text={verdict.dissent} teams={teams} /></span>}
-          </p>
-          <p className="mt-1.5 text-[14px] leading-snug text-ink-2">{said}</p>
-        </>
-      ) : (
-        <>
-          <h1 className="mt-3 font-display text-[34px] leading-[0.94] font-extrabold text-balance uppercase">
-            <Unbroken text={verdict.lead} teams={teams} />{" "}
-            {verdict.dissent && <span className="text-ink-3"><Unbroken text={verdict.dissent} teams={teams} /></span>}
-          </h1>
-          <p className="mt-2.5 text-[14px] leading-snug text-ink-2">
-            {said}
-            {/* Say the bookies' number outright: "18 points apart" reads like a score margin. */}
-            {verdict.gap != null && market && (
-              <> The bookies give the {team(game.modelTip).name} {Math.round((game.modelTip === match.home ? market.homeProb : 1 - market.homeProb) * 100)}%.</>
-            )}
-          </p>
-        </>
-      )}
+      <p className="mt-5">
+        {isFinal && <span className="font-semibold">{line} </span>}
+        {isFinal ? `${call}, ${prediction.homePred} to ${prediction.awayPred}.` : `${call}.`}
+        {/* Say the bookies' number outright: "18 points apart" reads like a score margin. */}
+        {!isFinal && verdict.gap != null && market && (
+          <> The bookies give the {team(game.modelTip).name} {Math.round((game.modelTip === match.home ? market.homeProb : 1 - market.homeProb) * 100)}%.</>
+        )}
+      </p>
     </div>
   );
 }
@@ -101,24 +83,157 @@ export function WeatherLine({ match }: { match: Match }) {
   const flag = weatherFlag(w);
   const Icon = w.roofed ? House : flag?.kind === "rain" ? CloudRain : flag?.kind === "wind" ? Wind : Cloud;
   return (
-    <p className="mt-3 flex gap-2 text-[13px] leading-snug text-ink-2">
-      <Icon className="mt-px size-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
-      <span>
-        <span className="font-semibold text-ink">{w.kind === "forecast" ? "Forecast" : "On the day"}: </span>
-        {weatherParts(w).join(" · ")}
-        <span className="text-ink-3">
-          {" · "}
+    <div className="mt-4 flex gap-3">
+      <Icon className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
+      <div>
+        <p className="support">
+          <span className="font-semibold text-ink">{w.kind === "forecast" ? "Forecast" : "On the day"}:</span> {weatherParts(w).join(". ")}.
+        </p>
+        <p className="caption">
           {w.kind === "forecast" && !w.roofed && (
             <>
-              as of <LocalTime iso={w.fetchedAt} />,{" "}
+              As of <LocalTime iso={w.fetchedAt} />, from{" "}
             </>
           )}
-          <a href="https://open-meteo.com/" className="whitespace-nowrap underline decoration-line underline-offset-2 hover:text-ink-2">
+          <a href="https://open-meteo.com/" className="link link-row whitespace-nowrap">
             Open-Meteo
           </a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- The voices, one win chance bar each ---------- */
+
+/** A tick or a cross once the game is graded. */
+function Graded({ correct }: { correct?: boolean }) {
+  if (correct == null) return null;
+  return correct ? (
+    <Check className="size-4 shrink-0 text-mint-deep" strokeWidth={3} aria-label="Right" />
+  ) : (
+    <X className="size-4 shrink-0 text-miss" strokeWidth={3} aria-label="Wrong" />
+  );
+}
+
+export function VoiceList({ game, voices }: { game: Game; voices: Voice[] }) {
+  const { home, away } = game.match;
+  const noOdds = !voices.some((v) => v.id === "market");
+  return (
+    <section aria-labelledby="chances" className="mt-10">
+      <h2 id="chances" className="title">
+        Win chances
+      </h2>
+      <ul className="mt-2 divide-y divide-rule">
+        {voices.map((v) => {
+          const model = v.id === "model";
+          return (
+            <li key={v.id} className="py-3">
+              <div className="flex min-h-[30px] items-center justify-between gap-3">
+                <span className={`flex items-center gap-2 ${model ? "font-semibold" : ""}`}>
+                  {model && <ModelBadge size="sm" />}
+                  {v.label}
+                  <Graded correct={v.correct} />
+                </span>
+                <span className="flex items-baseline gap-2">
+                  <span className="caption">{team(v.backs).code}</span>
+                  <span className={model ? "figure" : "font-semibold"}>{Math.round(v.prob * 100)}%</span>
+                </span>
+              </div>
+              <div className="mt-1">
+                <PitchBar
+                  home={home}
+                  away={away}
+                  homeProb={v.homeProb}
+                  size={model ? "lg" : "sm"}
+                  label={`${v.label}: ${v.backs} ${Math.round(v.prob * 100)}% to win`}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {noOdds && <p className="caption mt-1">No odds yet, so the Model is running without them.</p>}
+    </section>
+  );
+}
+
+/* ---------- Your tip, then everyone's once it's locked ---------- */
+
+/** Still to tip: the page's pear sheet. Once it's tipped, your tip and a way back to change it. */
+export function TipSheet({ game }: { game: Game }) {
+  if (game.status !== "upcoming") return null;
+  if (!game.yourTip)
+    return (
+      <section aria-labelledby="tip" className="sheet mt-8">
+        <div className="sheet-in">
+          <h2 id="tip">Who wins?</h2>
+          <p className="mt-2 mb-5">
+            Locks at kickoff, <LocalTime iso={game.match.kickoff} />.
+          </p>
+          <Link href="/tipping" className="key key-press">
+            Tip this game
+          </Link>
+        </div>
+      </section>
+    );
+  return (
+    <div className="mt-6 flex items-center justify-between gap-3">
+      <p className="flex min-w-0 items-center gap-3">
+        <TeamBadge name={game.yourTip} size="sm" />
+        <span>
+          Your tip: <span className="font-semibold">{game.yourTip}</span>
         </span>
-      </span>
-    </p>
+      </p>
+      <Link href="/tipping" className="key">
+        Change tip
+      </Link>
+    </div>
+  );
+}
+
+export function TipLine({ game, sides }: { game: Game; sides: TeamTips[] | null }) {
+  if (game.status === "upcoming" || (!game.yourTip && !sides)) return null;
+  const graded = game.yourCorrect;
+  const all = sides?.reduce((n, s) => n + s.tippers.length, 0) ?? 0;
+  return (
+    <section aria-labelledby="comp-tips" className="mt-10">
+      <h2 id="comp-tips" className="title">
+        {sides ? "How the comp tipped" : "Your tip"}
+      </h2>
+      <p className="mt-2 flex flex-wrap items-center gap-x-2">
+        {game.yourTip ? `You tipped the ${game.yourTip}.` : "You didn’t tip this one."}
+        {graded != null && (
+          <span className={`flex items-center gap-1 font-semibold ${graded ? "text-mint-deep" : "text-miss"}`}>
+            {graded ? <Check className="size-4" strokeWidth={3} aria-hidden /> : <X className="size-4" strokeWidth={3} aria-hidden />}
+            {graded ? "Right" : "Wrong"}
+          </span>
+        )}
+      </p>
+      {sides && (
+        <ul className="rows mt-2">
+          {sides.map((s) => (
+            <li key={s.team} className="py-2">
+              <TeamBadge name={s.team} size="sm" />
+              <span className="min-w-0 flex-1">
+                <span className="sr-only">{s.team}: </span>
+                {s.tippers.length === 0 && <span className="text-muted">Nobody</span>}
+                {s.tippers.map((t, i) => (
+                  <span key={i}>
+                    {i > 0 && ", "}
+                    {t.you ? <mark>{t.name}</mark> : t.name}
+                  </span>
+                ))}
+              </span>
+              <span className="figure">
+                {s.tippers.length}
+                <span className="caption"> of {all}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -127,7 +242,7 @@ export function WeatherLine({ match }: { match: Match }) {
 const points = (n: number) => Math.abs(n).toFixed(1);
 
 /** The prediction split into its parts, in points of margin: each bar grows from the halfway line
- * towards the side it favours, home to the left and away to the right, as on the pitch bars. */
+ * towards the side it favours, home to the left and away to the right, as on the win chance bars. */
 export function DriversSection({ game, drivers }: { game: Game; drivers: Drivers }) {
   const { home, away } = game.match;
   const view = driverView(drivers, home, away);
@@ -140,25 +255,25 @@ export function DriversSection({ game, drivers }: { game: Game; drivers: Drivers
   const Row = ({ r, quiet }: { r: DriverRow; quiet?: boolean }) => {
     const width = `${(Math.abs(r.points) / scale) * 50}%`;
     return (
-      <li className="border-b border-line-soft py-2">
-        <div className="flex items-baseline justify-between gap-3 text-[14px]">
-          <span className={quiet ? "text-ink-3" : "text-ink-2"}>{r.label}</span>
-          <span className="shrink-0 text-[13px] font-semibold text-ink-3">
-            {r.favours ? team(r.favours).code : "Even"}{" "}
-            <span className="font-score text-[16px] text-ink">+{points(r.points)}</span>
+      <li className="py-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className={quiet ? "text-muted" : ""}>{r.label}</span>
+          <span className="flex shrink-0 items-baseline gap-2">
+            <span className="caption">{r.favours ? team(r.favours).code : "Even"}</span>
+            <span className="font-semibold">+{points(r.points)}</span>
           </span>
         </div>
-        <div className="relative mt-1.5 h-[7px] rounded-[3px] bg-pitch" aria-hidden>
+        <div className="relative mt-2 h-2.5 rounded-full bg-paper-3" aria-hidden>
           {r.favours && (
             <div
-              className={`absolute inset-y-0 ${r.points > 0 ? "right-1/2 rounded-l-[3px]" : "left-1/2 rounded-r-[3px]"}`}
+              className={`absolute inset-y-0 ${r.points > 0 ? "right-1/2 rounded-l-full" : "left-1/2 rounded-r-full"}`}
               style={{ width, backgroundColor: colours[r.favours], opacity: quiet ? 0.5 : 1 }}
             />
           )}
-          <div className="absolute inset-y-[-3px] left-1/2 w-[2px] -translate-x-1/2 rounded-full bg-ink-3" />
+          <div className="absolute inset-y-[-3px] left-1/2 w-[3px] -translate-x-1/2 rounded-full bg-ink ring-[1.5px] ring-paper" />
         </div>
         {r.players && (
-          <p className="mt-1.5 text-[13px] leading-snug text-ink-3">
+          <p className="caption mt-2">
             Out:{" "}
             {r.players.map((t, i) => (
               <span key={t.team}>
@@ -173,43 +288,48 @@ export function DriversSection({ game, drivers }: { game: Game; drivers: Drivers
   };
 
   return (
-    <section aria-labelledby="drivers" className="mt-6">
-      <h2 id="drivers" className="text-[16px] font-semibold text-ink">
+    <section aria-labelledby="drivers" className="mt-10">
+      <h2 id="drivers" className="title">
         What drove this
       </h2>
-      <p className="mt-0.5 max-w-[60ch] text-[13px] leading-snug text-ink-3">
+      <p className="support mt-2 max-w-[56ch]">
         The Model&rsquo;s margin, in points, split into what {final ? "pushed" : "pushes"} it each way.
         {drivers.variant === "no_odds" && " It had no odds for this game, so the bookies’ price isn’t in it."}
       </p>
-      <div className="mt-3 flex justify-between text-[12px] font-semibold text-ink-3">
-        <span className="flex items-center gap-1.5">
-          <TeamBadge name={home} size="sm" />
-          {home}
-        </span>
-        <span className="flex items-center gap-1.5">
-          {away}
-          <TeamBadge name={away} size="sm" />
-        </span>
-      </div>
-      <ul className="mt-2 border-t border-line-soft">
+      <TeamPair home={home} away={away} />
+      <ul className="mt-2 divide-y divide-rule">
         {view.base && <Row r={view.base} quiet />}
         {view.rows.map((r) => (
           <Row key={r.group} r={r} />
         ))}
-        <li className="flex items-baseline justify-between gap-3 py-2.5 text-[14px] font-semibold text-ink">
-          <span className="flex items-center gap-1.5">
+        <li className="flex min-h-14 items-center justify-between gap-3 font-semibold">
+          <span className="flex items-center gap-2">
             <ModelBadge size="sm" />
-            Model&rsquo;s margin
+            The Model&rsquo;s margin
           </span>
           <span>
-            {leads} by <span className="font-score text-[17px]">{points(view.total)}</span>
+            {leads} by {points(view.total)}
           </span>
         </li>
       </ul>
-      <p className="text-[12px] leading-snug text-ink-3">
-        Rounded{view.trimmed ? ", and parts under 0.1 points left out" : ""}.
-      </p>
+      <p className="caption">Rounded{view.trimmed ? ", and parts under 0.1 points left out" : ""}.</p>
     </section>
+  );
+}
+
+/** Home on the left, away on the right: the heads of a two-sided list. */
+function TeamPair({ home, away }: { home: TeamName; away: TeamName }) {
+  return (
+    <div className="mt-4 flex justify-between gap-3 text-[0.9375rem] font-semibold">
+      <span className="flex items-center gap-2">
+        <TeamBadge name={home} size="sm" />
+        {home}
+      </span>
+      <span className="flex items-center gap-2 text-right">
+        {away}
+        <TeamBadge name={away} size="sm" />
+      </span>
+    </div>
   );
 }
 
@@ -217,101 +337,24 @@ export function DriversSection({ game, drivers }: { game: Game; drivers: Drivers
 
 export function PreviewSection({ preview }: { preview: Preview }) {
   return (
-    <section aria-labelledby="preview" className="mt-6">
-      <h2 id="preview" className="text-[16px] font-semibold text-ink">
+    <section aria-labelledby="preview" className="mt-10">
+      <h2 id="preview" className="title">
         Preview
       </h2>
-      <p className="mt-0.5 text-[13px] text-ink-3">
-        Written by Claude from the Model&rsquo;s numbers, <LocalTime iso={preview.writtenAt} />.
-        {preview.stale && " The prediction has changed since, so the numbers above are the current ones."}
-      </p>
-      <div className="mt-2 max-w-[60ch] space-y-3 text-[15px] leading-relaxed text-ink-2">
+      <div className="mt-3 max-w-[56ch] space-y-3">
         {preview.body.split(/\n\s*\n/).map((para, i) => (
           <p key={i}>{para.trim()}</p>
         ))}
       </div>
+      <p className="caption mt-3">
+        Written by Claude from the Model&rsquo;s numbers, <LocalTime iso={preview.writtenAt} />.
+        {preview.stale && " The prediction has changed since, so the numbers above are the current ones."}
+      </p>
     </section>
   );
 }
 
-/* ---------- The voices, one pitch bar each ---------- */
-
-export function VoiceList({ game, voices }: { game: Game; voices: Voice[] }) {
-  const { home, away } = game.match;
-  const noOdds = !voices.some((v) => v.id === "market");
-  return (
-    <section aria-label="Win chances" className="mt-5">
-      <ul className="border-t border-line-soft">
-        {voices.map((v) => (
-          <li key={v.id} className="border-b border-line-soft py-2.5">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
-                {v.correct === true && <Check className="size-3.5 text-ink-2" strokeWidth={2.5} aria-label="Right" />}
-                {v.correct === false && <X className="size-3.5 text-ink-3" strokeWidth={2.5} aria-label="Wrong" />}
-                {v.id === "model" && <ModelBadge size="sm" />}
-                {v.label}
-              </span>
-              <span className="text-[13px] font-semibold text-ink-3">
-                {team(v.backs).code} <span className="font-score text-[19px] text-ink">{Math.round(v.prob * 100)}%</span>
-              </span>
-            </div>
-            <div className="mt-1.5">
-              <PitchBar
-                home={home}
-                away={away}
-                homeProb={v.homeProb}
-                label={`${v.label}: ${v.backs} ${Math.round(v.prob * 100)}% to win`}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-      {noOdds && <p className="mt-2 text-[12px] text-ink-3">No odds yet, so the Model is running without them.</p>}
-    </section>
-  );
-}
-
-/* ---------- Tip action or your graded tip ---------- */
-
-export function TipLine({ game }: { game: Game }) {
-  if (game.status === "upcoming") {
-    return (
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-[14px] text-ink-2">
-          {game.yourTip ? (
-            <>
-              Your tip: <span className="font-semibold text-ink">{game.yourTip}</span>
-            </>
-          ) : (
-            "Not tipped yet"
-          )}
-        </span>
-        <Link
-          href="/tipping"
-          className="group flex shrink-0 items-center gap-1 rounded-full bg-lime px-4 py-2.5 text-[14px] font-bold text-lime-ink hover:bg-lime-hover"
-        >
-          {game.yourTip ? "Change tip" : "Tip this game"}
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} aria-hidden />
-        </Link>
-      </div>
-    );
-  }
-  if (!game.yourTip) return null;
-  return (
-    <p className="mt-4 flex items-center gap-1.5 text-[14px]">
-      <span className="text-ink-3">Your tip:</span>
-      <span
-        className={`flex items-center gap-1 font-semibold ${game.yourCorrect === true ? "text-lime-fg" : game.yourCorrect === false ? "text-miss line-through decoration-2" : "text-ink"}`}
-      >
-        {game.yourCorrect === true && <Check className="tick-pop size-4" strokeWidth={3} aria-label="Correct" />}
-        {game.yourCorrect === false && <X className="size-4" strokeWidth={3} aria-label="Wrong" />}
-        {game.yourTip}
-      </span>
-    </p>
-  );
-}
-
-/* ---------- Tabs (links, so they work without JavaScript) ---------- */
+/* ---------- Views (links, so they work without JavaScript) ---------- */
 
 export type MatchTab = "teams" | "odds" | "elo" | "h2h";
 
@@ -325,16 +368,14 @@ export function MatchTabs({ id, tab, query }: { id: string; tab: MatchTab; query
     ["h2h", "Head to head"],
   ];
   return (
-    <nav aria-label="Match sections" className="mt-7 flex gap-1 border-b border-line">
+    <nav aria-label="Match sections" className="mt-10 flex flex-wrap gap-x-1.5 gap-y-2">
       {tabs.map(([t, label]) => (
         <Link
           key={t}
           href={`/match/${id}?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(query)), tab: t })}`}
           scroll={false}
           aria-current={tab === t ? "page" : undefined}
-          className={`-mb-px border-b-2 px-3 py-2.5 text-[14px] font-semibold transition-colors ${
-            tab === t ? "border-lime-fg text-ink" : "border-transparent text-ink-3 hover:text-ink-2"
-          }`}
+          className="pill px-3 text-[0.9375rem]"
         >
           {label}
         </Link>
@@ -345,9 +386,8 @@ export function MatchTabs({ id, tab, query }: { id: string; tab: MatchTab; query
 
 /* ---------- Team lists: home left, away right, row by row ---------- */
 
-function InTag({ className = "" }: { className?: string }) {
-  return <span className={`text-[11px] font-bold tracking-[0.06em] whitespace-nowrap text-live uppercase ${className}`}>In</span>;
-}
+/** The starting side is 1 to 13; the bench follows. */
+const STARTERS = 13;
 
 export function TeamLists({ game, detail, before }: { game: Game; detail: MatchDetail; before: boolean }) {
   const { home, away } = detail.lists;
@@ -359,19 +399,19 @@ export function TeamLists({ game, detail, before }: { game: Game; detail: MatchD
 
   const Cell = ({ p, side }: { p?: ListedPlayer; side: "home" | "away" }) => (
     <span className={`flex min-w-0 items-baseline gap-2 ${side === "away" ? "flex-row-reverse text-right" : ""}`}>
-      <span className="w-5 shrink-0 font-score text-[15px] font-semibold text-ink-3">{p?.n}</span>
-      <span className={`min-w-0 leading-snug break-words ${p?.isIn ? "font-semibold text-ink" : "text-ink-2"}`}>
+      <span className="caption w-5 shrink-0">{p?.n}</span>
+      <span className={`min-w-0 leading-snug break-words ${p?.isIn ? "font-semibold" : ""}`}>
         {/* The tag sits inline so it stays with the last word when a long name wraps. */}
-        {p?.isIn && side === "away" && <InTag className="mr-1.5" />}
+        {p?.isIn && side === "away" && <span className="text-mint-deep">In </span>}
         {p?.name}
-        {p?.isIn && side === "home" && <InTag className="ml-1.5" />}
+        {p?.isIn && side === "home" && <span className="text-mint-deep"> In</span>}
       </span>
     </span>
   );
 
   return (
-    <section aria-label="Team lists" className="mt-3">
-      <p className="text-[13px] text-ink-3">
+    <section aria-label="Team lists" className="mt-4">
+      <p className="support">
         {before
           ? "As named on Tuesday. Changes show here after kickoff."
           : `Who played. ${changes === 0 ? "No changes since Tuesday." : `${changes} change${changes === 1 ? "" : "s"} since Tuesday.`}`}
@@ -380,26 +420,24 @@ export function TeamLists({ game, detail, before }: { game: Game; detail: MatchD
             .filter(([, list]) => list.length < 17)
             .map(([name, list]) => ` The stats are missing ${17 - list.length} ${name} player${17 - list.length === 1 ? "" : "s"}.`)}
       </p>
-      <div className="mt-3 flex justify-between pb-2">
-        <TeamBadge name={game.match.home} size="sm" />
-        <TeamBadge name={game.match.away} size="sm" />
-      </div>
-      <ol className="border-t border-line-soft text-[14px]">
+      <TeamPair home={game.match.home} away={game.match.away} />
+      <ol className="mt-2 text-[0.9375rem]">
         {rows.map(([hp, ap], i) => (
-          <li key={i} className={`grid grid-cols-2 gap-x-4 border-b py-[7px] ${i === 12 ? "border-line" : "border-line-soft"}`}>
+          <li key={i} className={`grid grid-cols-2 gap-x-4 border-t py-2 ${i === STARTERS ? "border-ink" : "border-rule"}`}>
             <Cell p={hp} side="home" />
             <Cell p={ap} side="away" />
           </li>
         ))}
       </ol>
+      {rows.length > STARTERS && <p className="caption mt-2">The bench is below the dark line.</p>}
       {!before && (home.out.length > 0 || away.out.length > 0) && (
-        <div className="mt-3 grid grid-cols-2 gap-4 text-[13px] leading-relaxed text-ink-3">
+        <div className="support mt-3 grid grid-cols-2 gap-4">
           {(["home", "away"] as const).map((side) => (
             <p key={side} className={side === "away" ? "text-right" : ""}>
               {detail.lists[side].out.length > 0 && (
                 <>
-                  <span className="font-semibold">Out: </span>
-                  <span className="line-through decoration-ink-3/60">{detail.lists[side].out.join(", ")}</span>
+                  <span className="font-semibold text-ink">Out: </span>
+                  {detail.lists[side].out.join(", ")}
                 </>
               )}
             </p>
@@ -415,36 +453,40 @@ export function TeamLists({ game, detail, before }: { game: Game; detail: MatchD
 export function HeadToHead({ game, detail }: { game: Game; detail: MatchDetail }) {
   const { home, away } = game.match;
   const meetings = detail.headToHead;
-  if (meetings.length === 0) return <p className="mt-4 text-[14px] text-ink-3">These two haven&rsquo;t met since 2020.</p>;
+  if (meetings.length === 0) return <p className="mt-4">These two haven&rsquo;t met since 2020.</p>;
   const wins = (t: string) => meetings.filter((m) => (m.homeScore > m.awayScore ? m.home : m.awayScore > m.homeScore ? m.away : null) === t).length;
   const [hw, aw] = [wins(home), wins(away)];
+  const drawn = meetings.length - hw - aw;
 
   return (
     <section aria-label="Head to head" className="mt-4">
-      <p className="text-[15px] font-semibold text-ink">
-        Last {meetings.length}: {home} <span className="font-score text-[18px]">{hw}</span>, {away}{" "}
-        <span className="font-score text-[18px]">{aw}</span>
-        {meetings.length - hw - aw > 0 && <>, drawn {meetings.length - hw - aw}</>}
+      <p className="title-s leading-tight font-semibold tracking-[-0.03em]">
+        {home} {hw}, {away} {aw}
       </p>
-      <ul className="mt-3 border-t border-line-soft">
+      <p className="support mt-1">
+        Their last {meetings.length === 1 ? "game" : `${meetings.length} games`}
+        {drawn > 0 && `, ${drawn} drawn`}.
+      </p>
+      <ul className="rows mt-2">
         {meetings.map((m) => {
           const homeWon = m.homeScore > m.awayScore;
           const awayWon = m.awayScore > m.homeScore;
           return (
-            <li key={m.matchId} className="flex items-center gap-3 border-b border-line-soft py-2.5">
-              <span className="w-[112px] shrink-0 text-[12px] leading-tight text-ink-3">
-                {m.season} · {m.roundTitle.replace("Round ", "R")}
-                <span className="block truncate">{m.venue}</span>
+            <li key={m.matchId} className="py-2">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.9375rem]">
+                  {m.roundTitle}, {m.season}
+                </span>
+                <span className="caption block truncate">{m.venue}</span>
               </span>
-              <span className="flex flex-1 justify-end">
+              <span className="sr-only">
+                {m.home} {m.homeScore}, {m.away} {m.awayScore}
+              </span>
+              <span className="flex shrink-0 items-center gap-2" aria-hidden>
                 <TeamBadge name={m.home} size="sm" />
-              </span>
-              <span className="w-[64px] shrink-0 text-center font-score text-[21px] leading-none">
-                <span className={homeWon ? "font-bold text-ink" : "text-ink-3"}>{m.homeScore}</span>
-                <span className="text-ink-3">–</span>
-                <span className={awayWon ? "font-bold text-ink" : "text-ink-3"}>{m.awayScore}</span>
-              </span>
-              <span className="flex flex-1">
+                <span className={`w-7 text-right text-[1.2rem] leading-none ${homeWon ? "font-semibold" : "text-muted"}`}>{m.homeScore}</span>
+                <span className="h-[3px] w-2 rounded-full bg-muted" />
+                <span className={`w-7 text-[1.2rem] leading-none ${awayWon ? "font-semibold" : "text-muted"}`}>{m.awayScore}</span>
                 <TeamBadge name={m.away} size="sm" />
               </span>
             </li>
@@ -464,7 +506,7 @@ export function OddsSection({ game, history }: { game: Game; history: OddsHistor
   const before = game.status === "upcoming";
   if (!history) {
     return (
-      <p className="mt-4 text-[14px] text-ink-3">
+      <p className="mt-4">
         {before ? "No prices yet. Betr usually opens the market early in the week." : "No prices were recorded for this game."}
       </p>
     );
@@ -477,33 +519,27 @@ export function OddsSection({ game, history }: { game: Game; history: OddsHistor
   const moved = m.move === 0 ? "no change" : `${Math.abs(m.move)} point${Math.abs(m.move) === 1 ? "" : "s"} ${m.move > 0 ? "their way" : "against them"}`;
 
   return (
-    <section aria-label="Odds" className="mt-3">
-      <p className="text-[15px] leading-snug font-semibold text-ink">
+    <section aria-label="Odds" className="mt-4">
+      <p className="text-[1.2rem] leading-snug font-semibold">
         {one ? (
           <>
-            {history.bookmaker} {sheet ? "opened" : before ? "has" : "had"} the {name} at <span className="font-score text-[18px]">{m.last}%</span>
+            {history.bookmaker} {sheet ? "opened" : before ? "has" : "had"} the {name} at {m.last}%
             {sheet && !before ? "; the closing price isn’t reliable for this game." : "."}
           </>
         ) : (
           <>
-            {history.bookmaker} opened the {name} at <span className="font-score text-[18px]">{m.first}%</span> and had them at{" "}
-            <span className="font-score text-[18px]">{m.last}%</span> {now}: {moved}.
+            {history.bookmaker} opened the {name} at {m.first}% and had them at {m.last}% {now}: {moved}.
           </>
         )}
       </p>
       {m.lastLine != null && (
-        <p className="mt-1 text-[14px] text-ink-2">
-          Line: {name} <span className="font-score text-[16px] text-ink">{handicap(m.lastLine)}</span>
-          {!one && m.firstLine != null && m.firstLine !== m.lastLine && (
-            <>
-              , from <span className="font-score text-[16px]">{handicap(m.firstLine)}</span> at opening
-            </>
-          )}
-          .
+        <p className="mt-2">
+          Line: {name} <span className="font-semibold">{handicap(m.lastLine)}</span>
+          {!one && m.firstLine != null && m.firstLine !== m.lastLine && <>, from {handicap(m.firstLine)} at opening</>}.
         </p>
       )}
       {!one && <OddsChart history={history} team={m.team} isHome={m.team === home} />}
-      <p className="mt-2 text-[12px] leading-snug text-ink-3">
+      <p className="caption mt-3">
         Head-to-head prices with the bookie&rsquo;s margin taken out.{" "}
         {sheet
           ? "From the aussportsbetting.com odds sheet: its opening and closing prices only."
@@ -524,7 +560,7 @@ const intoRound = (round: number, title?: string) => {
 const signed = (n: number) => `${Math.round(n) > 0 ? "+" : Math.round(n) < 0 ? "−" : ""}${Math.abs(Math.round(n))}`;
 
 export function EloSection({ game, elo }: { game: Game; elo?: MatchElo }) {
-  if (!elo) return <p className="mt-4 text-[14px] text-ink-3">No Elo ratings for this game yet.</p>;
+  if (!elo) return <p className="mt-4">No Elo ratings for this game yet.</p>;
   const { home, away } = elo;
   const colours = lineColours([home.team, away.team]);
   const gap = Math.round(home.rating) - Math.round(away.rating);
@@ -535,55 +571,48 @@ export function EloSection({ game, elo }: { game: Game; elo?: MatchElo }) {
 
   const Side = ({ s, align }: { s: MatchElo["home"]; align: "left" | "right" }) => (
     <div className={align === "right" ? "text-right" : ""}>
-      <p className={`flex items-center gap-1.5 text-[14px] font-semibold text-ink-2 ${align === "right" ? "flex-row-reverse" : ""}`}>
-        <TeamBadge name={s.team} size="sm" />
-        {s.team}
-      </p>
-      <p className="mt-1.5 font-score text-[34px] leading-none font-bold text-ink">{Math.round(s.rating)}</p>
-      <p className="mt-1 text-[13px] text-ink-3">
+      <p className="text-[2.1rem] leading-none font-semibold tracking-[-0.03em]">{Math.round(s.rating)}</p>
+      <p className="caption mt-1">
         {ordinal(s.rank)} of {elo.teamCount}
       </p>
       {graded && s.after && (
-        <p className="mt-1 text-[13px] text-ink-2">
-          After: <span className="font-score text-[15px] font-semibold text-ink">{Math.round(s.after.rating)}</span>{" "}
-          <span className="font-score text-[15px]">({signed(s.after.change)})</span>
+        <p className="support mt-1">
+          After: <span className="font-semibold text-ink">{Math.round(s.after.rating)}</span> ({signed(s.after.change)})
         </p>
       )}
     </div>
   );
 
   const rows: [string, ReactNode][] = [
-    ["Rating gap", gap === 0 ? "Level" : <>{team(gap > 0 ? home.team : away.team).name} by <span className="font-score text-[17px] font-semibold text-ink">{Math.abs(gap)}</span></>],
-    [
-      "Home ground",
-      elo.homeAdvantage === 0 ? "Neutral venue, so none" : <>{team(home.team).name} <span className="font-score text-[17px] font-semibold text-ink">+{elo.homeAdvantage}</span></>,
-    ],
-    ["Elo’s chance", <>{team(backs).name} <span className="font-score text-[17px] font-semibold text-ink">{chance}%</span></>],
+    ["Rating gap", gap === 0 ? "Level" : `${team(gap > 0 ? home.team : away.team).name} by ${Math.abs(gap)}`],
+    ["Home ground", elo.homeAdvantage === 0 ? "Neutral venue, so none" : `${team(home.team).name} +${elo.homeAdvantage}`],
+    ["Elo’s chance", `${team(backs).name} ${chance}%`],
   ];
 
   return (
-    <section aria-label="Elo" className="mt-3">
-      <p className="text-[13px] text-ink-3">
+    <section aria-label="Elo" className="mt-4">
+      <p className="support">
         Ratings going into {intoRound(game.match.round, game.match.roundTitle)}
         {elo.labels.length === 1 ? ", where every team starts the season" : ""}.
       </p>
+      <TeamPair home={home.team} away={away.team} />
       <div className="mt-3 grid grid-cols-2 gap-4">
         <Side s={home} align="left" />
         <Side s={away} align="right" />
       </div>
 
-      <dl className="mt-4 border-t border-line-soft text-[14px]">
+      <dl className="mt-4 divide-y divide-rule border-t border-rule">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-3 border-b border-line-soft py-2">
-            <dt className="text-ink-3">{k}</dt>
-            <dd className="text-ink-2">{v}</dd>
+          <div key={k} className="flex min-h-12 items-center justify-between gap-3">
+            <dt className="text-ink-2">{k}</dt>
+            <dd className="text-right font-semibold">{v}</dd>
           </div>
         ))}
       </dl>
 
       {elo.labels.length > 1 && (
         <>
-          <h3 className="mt-7 text-[16px] font-semibold text-ink">{elo.season} so far</h3>
+          <h3 className="title-s mt-8">{elo.season} so far</h3>
           <EloMatchChart
             season={elo.season}
             labels={elo.labels}
@@ -593,20 +622,20 @@ export function EloSection({ game, elo }: { game: Game; elo?: MatchElo }) {
         </>
       )}
 
-      <h3 className="mt-7 text-[16px] font-semibold text-ink">Last five games</h3>
-      <div className="mt-2 grid gap-5 sm:grid-cols-2">
+      <h3 className="title-s mt-8">Last five games</h3>
+      <div className="mt-3 grid gap-6 sm:grid-cols-2">
         {[home, away].map((s) => (
           <div key={s.team}>
-            <p className="flex items-center gap-1.5 pb-2 text-[13px] font-semibold text-ink-2">
+            <p className="flex items-center gap-2 pb-2 font-semibold">
               <TeamBadge name={s.team} size="sm" />
               {s.team}
             </p>
-            <ol className="border-t border-line-soft">
+            <ol className="divide-y divide-rule border-t border-rule">
               {s.form.map((f) => (
-                <li key={`${f.season}-${f.label}`} className="flex items-baseline gap-3 border-b border-line-soft py-2 text-[14px]">
-                  <span className="w-10 shrink-0 font-score text-[16px] font-bold text-ink">{signed(f.change)}</span>
-                  <span className="min-w-0 flex-1 text-ink-2">{f.text}</span>
-                  <span className="shrink-0 text-[12px] text-ink-3">
+                <li key={`${f.season}-${f.label}`} className="flex min-h-11 items-center gap-2 text-[0.9375rem]">
+                  <span className="w-9 shrink-0 font-semibold">{signed(f.change)}</span>
+                  <span className="min-w-0 flex-1">{f.text}</span>
+                  <span className="caption shrink-0">
                     {f.label === "Finals" ? "Finals" : f.label.replace("Round ", "R")}
                     {f.season !== elo.season && ` ${f.season}`}
                   </span>
@@ -617,12 +646,8 @@ export function EloSection({ game, elo }: { game: Game; elo?: MatchElo }) {
         ))}
       </div>
 
-      <Link
-        href={`/elo?season=${elo.season}&team=${encodeURIComponent(home.team)}#team`}
-        className="mt-5 inline-flex items-center gap-1 text-[14px] font-semibold text-ink-2 hover:text-ink"
-      >
+      <Link href={`/teams?season=${elo.season}&team=${encodeURIComponent(home.team)}#team`} className="link link-row mt-4">
         All Elo ratings
-        <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
       </Link>
     </section>
   );

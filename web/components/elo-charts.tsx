@@ -44,7 +44,7 @@ export function EloSeasonChart({
     });
 
   const height = 260;
-  const pad = { top: 12, right: 96, bottom: 26, left: 44 };
+  const pad = { top: 12, right: 88, bottom: 26, left: 44 };
   const w = Math.max(0, width - pad.left - pad.right);
   const h = height - pad.top - pad.bottom;
   const all = teams.flatMap((t) => ratings[t]);
@@ -63,13 +63,13 @@ export function EloSeasonChart({
     // Every fifth round, the first finals week, and the end (unless it's another finals week).
     .filter(({ r, i }) => i === 0 || (i === last && r !== "F") || (r.startsWith("R") && Number(r.slice(1)) % 5 === 0) || (r === "F" && rounds[i - 1] !== "F"))
     // Thin to 40px apart, working back from the end so the last label (often Finals) always stays.
-    .reduceRight<{ r: string; i: number }[]>((kept, x) => (kept.length && xs(kept[0].i) - xs(x.i) < 40 ? kept : [x, ...kept]), []);
+    .reduceRight<{ r: string; i: number }[]>((kept, x) => (kept.length && xs(kept[0].i) - xs(x.i) < 46 ? kept : [x, ...kept]), []);
 
   return (
     <figure className="mt-3">
       <fieldset>
-        <legend className="text-[13px] text-ink-3">Tap up to {MAX_HIGHLIGHT} teams to light them up</legend>
-        <div className="mt-2 flex flex-wrap gap-1">
+        <legend className="support">Tap up to {MAX_HIGHLIGHT} teams to light them up</legend>
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {order.filter((t) => teams.includes(t)).map((t) => {
             const on = lit.includes(t);
             return (
@@ -80,7 +80,7 @@ export function EloSeasonChart({
                 aria-label={t}
                 onClick={() => toggle(t)}
                 // Off chips keep the badge at full strength (it's the only label); "on" shows in the frame.
-                className={`rounded-md p-1 transition-colors ${on ? "bg-ink-2" : "ring-1 ring-line ring-inset hover:ring-ink-3"}`}
+                className={`grid h-11 w-[58px] place-items-center rounded-input transition-colors ${on ? "bg-ink" : "bg-card ring-1 ring-rule ring-inset hover:bg-paper-2 active:bg-paper-3"}`}
               >
                 <TeamBadge name={t} size="sm" />
               </button>
@@ -97,7 +97,7 @@ export function EloSeasonChart({
             role="img"
             aria-label={`Elo ratings through ${season}${lit.length ? `, highlighting ${lit.join(", ")}` : ""}`}
             tabIndex={0}
-            className="block touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-lime-fg focus-visible:ring-offset-2 focus-visible:ring-offset-ground"
+            className="block touch-pan-y"
             onPointerMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setHover(Math.max(0, Math.min(last, Math.round(((e.clientX - rect.left - pad.left) / (w || 1)) * last))));
@@ -112,14 +112,14 @@ export function EloSeasonChart({
           >
             {yt.map((t) => (
               <g key={t}>
-                <line x1={pad.left} x2={pad.left + w} y1={ys(t)} y2={ys(t)} stroke={t === 1500 ? "var(--color-ink-3)" : "var(--color-line-soft)"} />
-                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="fill-ink-3 font-score text-[12px]">
+                <line x1={pad.left} x2={pad.left + w} y1={ys(t)} y2={ys(t)} stroke={t === 1500 ? "var(--color-muted)" : "var(--color-rule)"} />
+                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="charttext">
                   {t}
                 </text>
               </g>
             ))}
             {xLabels.map(({ r, i }) => (
-              <text key={i} x={xs(i)} y={height - 8} textAnchor="middle" className="fill-ink-3 text-[11px]">
+              <text key={i} x={xs(i)} y={height - 8} textAnchor="middle" className="charttext">
                 {r === "F" ? "Finals" : r}
               </text>
             ))}
@@ -127,24 +127,24 @@ export function EloSeasonChart({
             {teams
               .filter((t) => !lit.includes(t))
               .map((t) => (
-                <path key={t} d={path(t)} fill="none" stroke="var(--color-ink-3)" strokeOpacity={0.28} strokeWidth={1.25} strokeLinejoin="round" />
+                <path key={t} d={path(t)} fill="none" stroke="var(--color-muted)" strokeOpacity={0.28} strokeWidth={1.25} strokeLinejoin="round" />
               ))}
             {lit.map((t) => (
               <path key={t} d={path(t)} fill="none" stroke={colours[t]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             ))}
             {lit.map((t) => (
-              <circle key={t} cx={xs(last)} cy={ys(ratings[t][last])} r={5} fill={colours[t]} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
+              <circle key={t} cx={xs(last)} cy={ys(ratings[t][last])} r={5} fill={colours[t]} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
             ))}
             {ends.map(({ t, y }) => (
-              <text key={t} x={xs(last) + 10} y={y} dy="0.32em" className="fill-ink-2 font-score text-[13px] font-semibold">
+              <text key={t} x={xs(last) + 10} y={y} dy="0.32em" className="charttext chartend">
                 {team(t).code} {Math.round(ratings[t][last])}
               </text>
             ))}
             {hover != null && (
               <g pointerEvents="none">
-                <line x1={xs(hover)} x2={xs(hover)} y1={pad.top} y2={pad.top + h} stroke="var(--color-ink-3)" />
+                <line x1={xs(hover)} x2={xs(hover)} y1={pad.top} y2={pad.top + h} stroke="var(--color-muted)" />
                 {lit.map((t) => (
-                  <circle key={t} cx={xs(hover)} cy={ys(ratings[t][hover])} r={5} fill={colours[t]} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
+                  <circle key={t} cx={xs(hover)} cy={ys(ratings[t][hover])} r={5} fill={colours[t]} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
                 ))}
               </g>
             )}
@@ -153,20 +153,20 @@ export function EloSeasonChart({
         {hover != null && width > 0 && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 z-10 min-w-40 rounded-md bg-raised-2 px-3 py-2 text-[12px] shadow-[0_6px_20px_color-mix(in_oklab,var(--color-shadow)_45%,transparent)] ring-1 ring-line"
+            className="pointer-events-none absolute top-0 z-10 min-w-40 charttip"
             style={{ left: Math.min(Math.max(xs(hover) - 80, 0), width - 170) }}
           >
-            <p className="text-ink-3">
-              {season} · {rounds[hover] === "F" ? "Finals" : rounds[hover].replace("R", "Round ")}
+            <p className="text-muted">
+              {season}, {rounds[hover] === "F" ? "Finals" : rounds[hover].replace("R", "Round ")}
             </p>
-            {lit.length === 0 && <p className="mt-1 text-ink-3">Pick a team to see its rating.</p>}
+            {lit.length === 0 && <p className="mt-1 text-muted">Pick a team to see its rating.</p>}
             {[...lit]
               .sort((a, b) => ratings[b][hover] - ratings[a][hover])
               .map((t) => (
                 <p key={t} className="mt-1 flex items-center gap-2">
                   <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: colours[t] }} aria-hidden />
-                  <span className="font-score text-[15px] font-semibold text-ink">{Math.round(ratings[t][hover])}</span>
-                  <span className="text-ink-3">{t}</span>
+                  <span className="font-semibold text-ink">{Math.round(ratings[t][hover])}</span>
+                  <span className="text-muted">{t}</span>
                 </p>
               ))}
           </div>
@@ -228,7 +228,7 @@ export function EloTeamChart({
             role="img"
             aria-label={`${name}'s Elo rating, game by game, ${points[0].season} to ${points[last].season}`}
             tabIndex={0}
-            className="block touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-lime-fg focus-visible:ring-offset-2 focus-visible:ring-offset-ground"
+            className="block touch-pan-y"
             onPointerMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setHover(Math.max(0, Math.min(last, Math.round(((e.clientX - rect.left - pad.left) / (w || 1)) * last))));
@@ -243,16 +243,22 @@ export function EloTeamChart({
           >
             {yt.map((t) => (
               <g key={t}>
-                <line x1={pad.left} x2={pad.left + w} y1={ys(t)} y2={ys(t)} stroke={t === 1500 ? "var(--color-ink-3)" : "var(--color-line-soft)"} />
-                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="fill-ink-3 font-score text-[12px]">
+                <line x1={pad.left} x2={pad.left + w} y1={ys(t)} y2={ys(t)} stroke={t === 1500 ? "var(--color-muted)" : "var(--color-rule)"} />
+                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="charttext">
                   {t}
                 </text>
               </g>
             ))}
             {seasonStarts.map(({ p, i }) => (
               <g key={p.season}>
-                <line x1={xs(i)} x2={xs(i)} y1={pad.top} y2={pad.top + h} stroke="var(--color-line-soft)" />
-                <text x={xs(i) + 4} y={height - 8} className="fill-ink-3 font-score text-[11px]">
+                <line x1={xs(i)} x2={xs(i)} y1={pad.top} y2={pad.top + h} stroke="var(--color-rule)" />
+                {/* The last season may have only a few games, so its label ends at the edge instead. */}
+                <text
+                  x={xs(i) + 36 > width ? width : xs(i) + 4}
+                  y={height - 8}
+                  textAnchor={xs(i) + 36 > width ? "end" : "start"}
+                  className="charttext"
+                >
                   {p.season}
                 </text>
               </g>
@@ -266,16 +272,16 @@ export function EloTeamChart({
             />
             {swingLabels.map(({ i, k, x, y }) => (
               <g key={i}>
-                <circle cx={xs(i)} cy={ys(points[i].rating)} r={5} fill={colour} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
-                <text x={x} y={y} textAnchor="middle" className="fill-ink-2 font-score text-[12px] font-semibold">
+                <circle cx={xs(i)} cy={ys(points[i].rating)} r={5} fill={colour} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
+                <text x={x} y={y} textAnchor="middle" className="charttext chartend">
                   {k + 1}
                 </text>
               </g>
             ))}
             {hover != null && (
               <g pointerEvents="none">
-                <line x1={xs(hover)} x2={xs(hover)} y1={pad.top} y2={pad.top + h} stroke="var(--color-ink-3)" />
-                <circle cx={xs(hover)} cy={ys(points[hover].rating)} r={5} fill={colour} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
+                <line x1={xs(hover)} x2={xs(hover)} y1={pad.top} y2={pad.top + h} stroke="var(--color-muted)" />
+                <circle cx={xs(hover)} cy={ys(points[hover].rating)} r={5} fill={colour} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
               </g>
             )}
           </svg>
@@ -283,20 +289,20 @@ export function EloTeamChart({
         {hover != null && width > 0 && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 z-10 min-w-44 rounded-md bg-raised-2 px-3 py-2 text-[12px] shadow-[0_6px_20px_color-mix(in_oklab,var(--color-shadow)_45%,transparent)] ring-1 ring-line"
+            className="pointer-events-none absolute top-0 z-10 min-w-44 charttip"
             style={{ left: Math.min(Math.max(xs(hover) - 88, 0), width - 190) }}
           >
-            <p className="text-ink-3">
-              {points[hover].season} · {points[hover].label}
+            <p className="text-muted">
+              {points[hover].season}, {points[hover].label}
             </p>
             <p className="mt-1">
-              <span className="font-score text-[15px] font-semibold text-ink">{Math.round(points[hover].rating)}</span>{" "}
-              <span className="text-ink-3">
+              <span className="font-semibold text-ink">{Math.round(points[hover].rating)}</span>{" "}
+              <span className="text-muted">
                 ({Math.round(points[hover].change) > 0 ? "+" : Math.round(points[hover].change) < 0 ? "−" : ""}
                 {Math.abs(Math.round(points[hover].change))})
               </span>
             </p>
-            <p className="text-ink-2">{points[hover].text}</p>
+            <p className="text-ink-2">{points[hover].text.replace("–", " to ")}</p>
           </div>
         )}
       </div>
@@ -326,7 +332,7 @@ export function EloMatchChart({
         { key: "away", label: away.team, colour: away.colour },
       ]}
       fromZero={false}
-      xLabel={(p) => `${season} · ${roundText(p.label as string)}`}
+      xLabel={(p) => `${season}, ${roundText(p.label as string)}`}
       xTicks={labels.map((l, i) => ({ i, text: l === "Start" ? "Start" : l })).filter((t, i) => i === 0 || i === labels.length - 1 || i % 2 === 0)}
       label={`${home.team} and ${away.team} Elo ratings through ${season}, up to this game`}
       table={{
@@ -342,12 +348,12 @@ export function EloMatchChart({
 export function SeasonPicker({ seasons, value, team: t }: { seasons: number[]; value: number; team: string }) {
   const router = useRouter();
   return (
-    <label className="flex items-center gap-2 text-[13px] text-ink-3">
+    <label className="flex items-center gap-2">
       Season
       <select
         value={value}
-        onChange={(e) => router.push(`/elo?season=${e.target.value}&team=${encodeURIComponent(t)}`, { scroll: false })}
-        className="h-10 rounded-md bg-raised px-2 font-score text-[16px] font-semibold text-ink ring-1 ring-line ring-inset transition-shadow hover:ring-ink-3 focus:ring-2 focus:ring-lime-fg focus:outline-none"
+        onChange={(e) => router.push(`/teams?season=${e.target.value}&team=${encodeURIComponent(t)}`, { scroll: false })}
+        className="field px-3 font-semibold"
       >
         {[...seasons].reverse().map((s) => (
           <option key={s} value={s}>

@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { GroupSwitcher } from "@/components/group-switcher";
 import { LmsPicker } from "@/components/lms-picker";
 import { PageMessage } from "@/components/page-message";
+import { ScrollToEnd } from "@/components/scroll-to-end";
 import { SampleNote } from "@/components/sample-note";
 import { TeamBadge } from "@/components/team-badge";
 import { COMP_FIRST_SEASON } from "@/lib/comp";
@@ -41,14 +42,28 @@ export default async function LastManStandingPage({ searchParams }: { searchPara
       : undefined;
   const turn = elsewhere ?? shown;
   const game = season.games.at(-1);
-  const names = new Map(tippers.map((t) => [t.id, t.id === you ? `${t.name} (you)` : t.name]));
+  const names = new Map(tippers.map((t) => [t.id, t.name]));
 
   return (
     <main>
-      <h1 className="pt-4 pb-3 font-display text-[26px] leading-none font-bold uppercase">
-        Last man standing{groups.current ? <span className="text-ink-3"> · {groups.current.name}</span> : null}
-      </h1>
+      <div className="pt-4">
+        <h1 className="headline">Last man standing</h1>
+        <p className="support mt-1">
+          <span className="font-semibold text-ink">{groups.current?.name ?? "Everyone"}</span>, one pick a round, last one left wins
+        </p>
+      </div>
       <GroupSwitcher choice={groups} />
+
+      <div className="split">
+        <div>
+          <YourPick season={src.season} now={src.now} turn={turn} matches={src.matches} elsewhere={!!elsewhere} />
+        </div>
+        <div>
+          {game && <ThisGame game={game} names={names} tippers={tippers} you={you} />}
+          <Tally season={season} names={names} you={you} />
+        </div>
+      </div>
+
       <RuleStrip
         label="The rules"
         steps={[
@@ -58,12 +73,6 @@ export default async function LastManStandingPage({ searchParams }: { searchPara
           { icon: "crown", title: "Last one left wins", note: "A new game starts the next round" },
         ]}
       />
-
-      <YourPick season={src.season} now={src.now} turn={turn} matches={src.matches} elsewhere={!!elsewhere} />
-
-      {game && <ThisGame game={game} names={names} tippers={tippers} you={you} />}
-
-      <Tally season={season} names={names} you={you} />
 
       {!src.live && (
         <SampleNote>The real results from 2026 Rounds 1 to 9; the picks are made up. Your pick saves in this browser only.</SampleNote>
@@ -75,34 +84,41 @@ export default async function LastManStandingPage({ searchParams }: { searchPara
 function YourPick({
   season, now, turn, matches, elsewhere,
 }: { season: number; now: string; turn: Turn | null; matches: LmsMatch[]; elsewhere: boolean }) {
+  if (turn?.alive) {
+    return (
+      <LmsPicker
+        season={season}
+        round={turn.round}
+        now={now}
+        used={turn.used}
+        note={elsewhere ? "You’re out of this game, but still in another of yours: your pick counts there." : undefined}
+        games={matches.filter((m) => m.round === turn.round).map((m) => ({ id: m.id, kickoff: m.kickoff, home: m.home, away: m.away }))}
+      />
+    );
+  }
   return (
     <section aria-labelledby="your-pick" className="mt-6">
-      <h2 id="your-pick" className="font-display text-[24px] leading-none font-bold uppercase">
-        {turn ? `Your pick · Round ${turn.round}` : "Your pick"}
+      <h2 id="your-pick" className="title">
+        {turn ? "You’re out" : "Your pick"}
       </h2>
-      {!turn ? (
-        <p className="mt-2 text-[15px] text-ink-2">Picks for the next round open once its draw is out.</p>
-      ) : !turn.alive ? (
-        <p className="mt-2 text-[15px] text-ink-2">
-          You&rsquo;re out of game {turn.game}. Everyone&rsquo;s back in for the next game, the round after this one ends.
-        </p>
-      ) : (
-        <>
-          {elsewhere && (
-            <p className="mt-2 text-[14px] text-ink-2">You&rsquo;re out of this game, but still in another of yours: your pick counts there.</p>
-          )}
-          <LmsPicker
-            season={season}
-            round={turn.round}
-            now={now}
-            used={turn.used}
-            games={matches.filter((m) => m.round === turn.round).map((m) => ({ id: m.id, kickoff: m.kickoff, home: m.home, away: m.away }))}
-          />
-        </>
-      )}
+      <p className="mt-2">
+        {turn
+          ? `That’s it for game ${turn.game}. Everyone’s back in for the next one, the round after this one ends.`
+          : "Picks for the next round open once its draw is out."}
+      </p>
     </section>
   );
 }
+
+const Name = ({ id, names, you }: { id: string; names: Map<string, string>; you: string }) =>
+  id === you ? (
+    <>
+      <mark>{names.get(id)}</mark>
+      <span className="caption"> you</span>
+    </>
+  ) : (
+    <>{names.get(id) ?? "?"}</>
+  );
 
 function ThisGame({ game, names, tippers, you }: { game: LmsGame; names: Map<string, string>; tippers: LmsTipper[]; you: string }) {
   const going = game.endRound == null;
@@ -113,52 +129,59 @@ function ThisGame({ game, names, tippers, you }: { game: LmsGame; names: Map<str
   );
   const first = game.rounds[0]?.graded;
   return (
-    <section aria-labelledby="this-game" className="mt-8">
-      <h2 id="this-game" className="font-display text-[24px] leading-none font-bold uppercase">
+    <section aria-labelledby="this-game" className="mt-10">
+      <h2 id="this-game" className="title">
         Game {game.number}
       </h2>
-      <p className="mt-2 text-[14px] text-ink-2">
+      <p className="mt-2">
         {going
           ? first
             ? `From Round ${game.startRound}. ${game.alive.length} of ${tippers.length} still in.`
-            : `Starts Round ${game.startRound}. Everyone's in.`
+            : `Starts Round ${game.startRound}. Everyone’s in.`
           : `${span(game)}. ${winners(game.winners, names)}.`}
       </p>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+      {/* Opens at the latest round, like the ladder's grid. */}
+      <ScrollToEnd labelledBy="this-game" className="relative mt-3 overflow-x-auto">
+        <table className="heat picks">
           <caption className="sr-only">Game {game.number} picks by round</caption>
           <thead>
-            <tr className="border-b border-line text-[12px] font-semibold text-ink-3">
-              <th scope="col" className="py-2 pl-2 font-semibold">
-                Tipper
+            <tr>
+              <th scope="col">
+                <span className="sr-only">Tipper</span>
               </th>
               {game.rounds.map((r) => (
-                <th key={r.round} scope="col" className="px-1 py-2 text-center font-semibold whitespace-nowrap">
-                  R{r.round}
+                <th key={r.round} scope="col">
+                  <span className="sr-only">Round </span>
+                  {r.round}
                   {r.void && <span className="sr-only"> (didn&rsquo;t count)</span>}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((t) => (
-              <tr key={t.id} className={`border-b border-line-soft ${t.id === you ? "bg-lime-wash" : ""}`}>
-                <th scope="row" className="py-2.5 pl-2 text-[15px] font-semibold whitespace-nowrap text-ink">
-                  {names.get(t.id)}
-                  {going && first && !game.alive.includes(t.id) && <span className="ml-1.5 text-[12px] font-normal text-ink-3">out</span>}
-                </th>
-                {game.rounds.map((r) => (
-                  <td key={r.round} className="px-1 py-2.5 text-center align-middle">
-                    <Cell entry={r.entries.find((e) => e.userId === t.id)} void={r.void} />
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {rows.map((t) => {
+              const out = going && first && !game.alive.includes(t.id);
+              return (
+                <tr key={t.id}>
+                  <th scope="row">
+                    <span className={`block max-w-32 truncate ${out ? "text-muted" : "font-semibold"}`}>
+                      {t.id === you ? <mark>{t.name}</mark> : t.name}
+                    </span>
+                    {going && first && <span className={`caption ${out ? "text-miss" : "text-mint-deep"}`}>{out ? "Out" : "In"}</span>}
+                  </th>
+                  {game.rounds.map((r) => (
+                    <td key={r.round}>
+                      <Cell entry={r.entries.find((e) => e.userId === t.id)} void={r.void} />
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-      </div>
+      </ScrollToEnd>
       {game.rounds.some((r) => r.void) && (
-        <p className="mt-2 text-[13px] text-ink-3">
+        <p className="caption mt-2">
           A round where everyone still in went out doesn&rsquo;t count: they all stay in, and can use those teams again.
         </p>
       )}
@@ -166,33 +189,33 @@ function ThisGame({ game, names, tippers, you }: { game: LmsGame; names: Map<str
   );
 }
 
+/** A pick: the team's tile, with what came of it underneath. */
 function Cell({ entry, void: voided }: { entry?: LmsEntry; void: boolean }) {
   if (!entry) return null;
   const o = entry.outcome;
-  if (!entry.team) {
-    return <span className="text-[12px] whitespace-nowrap text-ink-3">{o === "missed" && !voided ? "No pick" : "–"}</span>;
-  }
+  if (!entry.team) return <span className="caption">{o === "missed" && !voided ? "No pick" : ""}</span>;
   const out = o === "out" || o === "repeat";
-  if (voided) {
-    return (
-      <span className="inline-flex items-center gap-1">
-        <TeamBadge name={entry.team} size="sm" dim />
-        <span className="sr-only">{entry.team}, didn&rsquo;t count</span>
-      </span>
-    );
-  }
+  const said = voided ? "didn’t count" : o === "survived" ? "survived" : o === "out" ? "out" : o === "repeat" ? "out: used already this game" : "to play";
   return (
-    <span className="inline-flex items-center gap-1">
-      <TeamBadge name={entry.team} size="sm" dim={out} />
-      {o === "survived" && <Check className="size-4 text-lime-fg" strokeWidth={3} aria-label={`${entry.team}, survived`} />}
-      {o === "out" && <X className="size-4 text-miss" strokeWidth={3} aria-label={`${entry.team}, out`} />}
-      {o === "repeat" && <X className="size-4 text-miss" strokeWidth={3} aria-label={`${entry.team}, out: used already this game`} />}
-      {o === "pending" && <span className="sr-only">{entry.team}, to play</span>}
+    <span className="grid justify-items-center gap-1">
+      <TeamBadge name={entry.team} size="sm" />
+      <span className="sr-only">
+        {entry.team}, {said}
+      </span>
+      {voided ? (
+        <span className="caption" aria-hidden>
+          Void
+        </span>
+      ) : o === "survived" ? (
+        <Check className="size-4 text-mint-deep" strokeWidth={3} aria-hidden />
+      ) : out ? (
+        <X className="size-4 text-miss" strokeWidth={3} aria-hidden />
+      ) : null}
     </span>
   );
 }
 
-const span = (g: LmsGame) => (g.endRound === g.startRound ? `Round ${g.startRound}` : `Rounds ${g.startRound}–${g.endRound}`);
+const span = (g: LmsGame) => (g.endRound === g.startRound ? `Round ${g.startRound}` : `Rounds ${g.startRound} to ${g.endRound}`);
 
 function winners(ids: string[], names: Map<string, string>) {
   const n = ids.map((id) => names.get(id) ?? "?");
@@ -206,37 +229,31 @@ function Tally({ season, names, you }: { season: LmsSeason; names: Map<string, s
   if (!done.length) return null;
   const rows = [...season.tally].sort((a, b) => b.wins - a.wins || (names.get(a.userId) ?? "").localeCompare(names.get(b.userId) ?? ""));
   return (
-    <section aria-labelledby="tally" className="mt-8">
-      <h2 id="tally" className="font-display text-[24px] leading-none font-bold uppercase">
+    <section aria-labelledby="tally" className="mt-10">
+      <h2 id="tally" className="title">
         Games won
       </h2>
-      <table className="mt-2 w-full border-collapse text-left">
-        <caption className="sr-only">Last man standing games won this season</caption>
-        <thead>
-          <tr className="border-b border-line text-[12px] font-semibold text-ink-3">
-            <th scope="col" className="py-2 pl-2 font-semibold">
-              Tipper
-            </th>
-            <th scope="col" className="w-16 py-2 pr-2 text-right font-semibold">
-              Wins
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.userId} className={`border-b border-line-soft ${r.userId === you ? "bg-lime-wash" : ""}`}>
-              <th scope="row" className="py-2.5 pl-2 text-[15px] font-semibold text-ink">
-                {names.get(r.userId)}
-              </th>
-              <td className={`py-2.5 pr-2 text-right font-score text-[20px] font-bold ${r.wins ? "text-ink" : "text-ink-3"}`}>{r.wins}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <ol className="mt-4 grid gap-1 text-[14px] text-ink-2">
+      <ul className="rows mt-2">
+        {rows.map((r) => (
+          <li key={r.userId}>
+            <span className="min-w-0 flex-1 truncate font-semibold">
+              <Name id={r.userId} names={names} you={you} />
+            </span>
+            <span className={`figure ${r.wins ? "" : "text-muted"}`}>
+              {r.wins}
+              <span className="sr-only"> won</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <h3 className="title-s mt-6">Finished games</h3>
+      <ol className="mt-1 divide-y divide-rule">
         {[...done].reverse().map((g) => (
-          <li key={g.number}>
-            <span className="font-semibold text-ink">Game {g.number}</span> · {span(g)} · {winners(g.winners, names)}
+          <li key={g.number} className="py-3">
+            <span className="block font-semibold">{winners(g.winners, names)}</span>
+            <span className="support">
+              Game {g.number}, {span(g).replace("Round", "round")}
+            </span>
           </li>
         ))}
       </ol>

@@ -1,0 +1,32 @@
+/* Team colours, from web/lib/teams.ts. --on is whichever of white and near-black reads better on the fill. */
+:root {
+  --t-white: #ffffff; --t-black: #14161a;
+  --t-syd: #22457f; --t-syd-2: #e31e26;
+  --t-gld: #0091cc; --t-gld-2: #f8b818;
+  --t-nql: #1f4a80; --t-nql-2: #ffc425;
+  --t-par: #0a6cb0; --t-par-2: #ffd200;
+  --t-sgi: #e2231a; --t-sgi-2: #ffffff;
+  --t-new: #24519e; --t-new-2: #ee3524;
+  --t-sou: #14713f; --t-sou-2: #e0262f;
+  --t-cro: #0096c4; --t-cro-2: #0b0f12;
+  --t-man: #8a1f4f; --t-man-2: #ffffff;
+  --t-bri: #8f2246; --t-bri-2: #fbbf15;
+  --t-mel: #5e2a8c; --t-mel-2: #ffc72c;
+  --t-wst: #f2801f; --t-wst-2: #121212;
+  --t-can: #4f9a1c; --t-can-2: #ffffff;
+  --t-pen: #f07ab4; --t-pen-2: #2b2d30;
+}
+.t-syd { --p: var(--t-syd); --s: var(--t-syd-2); --on: var(--t-white); }
+.t-gld { --p: var(--t-gld); --s: var(--t-gld-2); --on: var(--t-black); }
+.t-nql { --p: var(--t-nql); --s: var(--t-nql-2); --on: var(--t-white); }
+.t-par { --p: var(--t-par); --s: var(--t-par-2); --on: var(--t-white); }
+.t-sgi { --p: var(--t-sgi); --s: var(--t-sgi-2); --on: var(--t-white); }
+.t-new { --p: var(--t-new); --s: var(--t-new-2); --on: var(--t-white); }
+.t-sou { --p: var(--t-sou); --s: var(--t-sou-2); --on: var(--t-white); }
+.t-cro { --p: var(--t-cro); --s: var(--t-cro-2); --on: var(--t-black); }
+.t-man { --p: var(--t-man); --s: var(--t-man-2); --on: var(--t-white); }
+.t-bri { --p: var(--t-bri); --s: var(--t-bri-2); --on: var(--t-white); }
+.t-mel { --p: var(--t-mel); --s: var(--t-mel-2); --on: var(--t-white); }
+.t-wst { --p: var(--t-wst); --s: var(--t-wst-2); --on: var(--t-black); }
+.t-can { --p: var(--t-can); --s: var(--t-can-2); --on: var(--t-black); }
+.t-pen { --p: var(--t-pen); --s: var(--t-pen-2); --on: var(--t-black); }

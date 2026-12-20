@@ -38,10 +38,13 @@ export default async function DallyMPage({ searchParams }: Props) {
 
   return (
     <main>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4 pb-3">
-        <h1 className="font-display text-[26px] leading-none font-bold uppercase">
-          Dally M{votes?.groups?.current ? <span className="text-ink-3"> · {votes.groups.current.name}</span> : null}
-        </h1>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 pt-4">
+        <div>
+          <h1 className="headline">Dally M</h1>
+          <p className="support mt-1">
+            <span className="font-semibold text-ink">{votes?.groups?.current?.name ?? "Everyone"}</span>, 3, 2 and 1 for each round&rsquo;s best
+          </p>
+        </div>
         {src.seasons.length > 1 && (
           <QuerySelect
             path="/dally-m"
@@ -54,6 +57,25 @@ export default async function DallyMPage({ searchParams }: Props) {
         )}
       </div>
       {votes?.groups && <GroupSwitcher choice={votes.groups} />}
+      <div className="split split-even">
+        <div>
+          <YourVotes season={season} now={src.now} open={open} players={openPlayers} votes={votes} nextRound={(rounds.at(-1)?.round ?? 0) + 1} />
+
+          {shown && votes && (
+            <Revealed
+              round={shown.round}
+              rounds={closed.map((r) => r.round)}
+              query={query}
+              votes={votes}
+              players={await src.players(season, shown.round)}
+            />
+          )}
+        </div>
+        <div>
+          {votes && <Leaderboard season={season} tallies={votes.leaderboard} all={q.all === "1"} query={query} />}
+        </div>
+      </div>
+
       <RuleStrip
         label="How the votes work"
         steps={[
@@ -62,29 +84,6 @@ export default async function DallyMPage({ searchParams }: Props) {
           { icon: "crowd", title: "Then everyone’s revealed", note: "And added to the leaderboard" },
         ]}
       />
-
-      <YourVotes season={season} now={src.now} open={open} players={openPlayers} votes={votes} nextRound={(rounds.at(-1)?.round ?? 0) + 1} />
-
-      {shown && votes && (
-        <Revealed
-          round={shown.round}
-          rounds={closed.map((r) => r.round)}
-          query={query}
-          votes={votes}
-          players={await src.players(season, shown.round)}
-        />
-      )}
-
-      {votes ? (
-        <Leaderboard season={season} tallies={votes.leaderboard} all={q.all === "1"} query={query} />
-      ) : (
-        <PageMessage
-          art="whistle"
-          title="Sign in to see the votes."
-          body="The Dally M is for the comp's tippers: sign in to vote and see the leaderboard."
-          action={{ href: "/sign-in", label: "Sign in" }}
-        />
-      )}
 
       {!src.live && (
         <SampleNote>
@@ -98,37 +97,34 @@ export default async function DallyMPage({ searchParams }: Props) {
 function YourVotes({
   season, now, open, players, votes, nextRound,
 }: { season: number; now: string; open?: { round: number; closes: string }; players: RoundPlayer[]; votes: DallyMVotes | null; nextRound: number }) {
-  return (
-    <section aria-labelledby="your-votes" className="mt-6">
-      <h2 id="your-votes" className="font-display text-[24px] leading-none font-bold uppercase">
-        {open ? `Your votes · Round ${open.round}` : "Your votes"}
-      </h2>
-      {!open ? (
-        <p className="mt-2 text-[15px] text-ink-2">
-          Voting for Round {nextRound} opens once its results are in, usually on Monday.
-        </p>
-      ) : !votes ? (
-        <p className="mt-2 text-[15px] text-ink-2">
-          <Link href="/sign-in" className="font-semibold text-ink underline underline-offset-2 hover:text-lime-fg">
+  if (!votes) {
+    return (
+      <section aria-labelledby="your-votes" className="sheet mt-6">
+        <div className="sheet-in">
+          <h2 id="your-votes">Sign in to vote.</h2>
+          <p className="mt-2 mb-5 max-w-[45ch]">The Dally M is for the comp&rsquo;s tippers: sign in to vote and see the leaderboard.</p>
+          <Link href="/sign-in" className="key key-press">
             Sign in
-          </Link>{" "}
-          to vote.
-        </p>
-      ) : (
-        <>
-          <p className="mt-2 text-[14px] text-ink-2">
-            Closes <LocalTime iso={open.closes} />
-            {votes.voters != null && (
-              <>
-                {" "}
-                · {votes.voters} of {votes.tippers.length} tippers have voted
-              </>
-            )}
-          </p>
-          <DallyMBallot season={season} round={open.round} closes={open.closes} now={now} players={players} />
-        </>
-      )}
-    </section>
+          </Link>
+        </div>
+      </section>
+    );
+  }
+  if (!open) {
+    return (
+      <section aria-labelledby="your-votes" className="mt-6">
+        <h2 id="your-votes" className="title">
+          Your votes
+        </h2>
+        <p className="mt-2">Voting for Round {nextRound} opens once its results are in, usually on Monday.</p>
+      </section>
+    );
+  }
+  return (
+    <DallyMBallot season={season} round={open.round} closes={open.closes} now={now} players={players}>
+      Closes <LocalTime iso={open.closes} />.
+      {votes.voters != null && ` ${votes.voters} of ${votes.tippers.length} tippers have voted.`}
+    </DallyMBallot>
   );
 }
 
@@ -139,10 +135,10 @@ function Revealed({
   const byId = new Map(players.map((p) => [p.id, p]));
   const tippers = [...votes.tippers].sort((a, b) => Number(b.id === votes.you) - Number(a.id === votes.you) || a.name.localeCompare(b.name));
   return (
-    <section aria-labelledby="revealed" className="mt-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <h2 id="revealed" className="font-display text-[24px] leading-none font-bold uppercase">
-          Round {round} revealed
+    <section aria-labelledby="revealed" className="mt-10">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 id="revealed" className="title">
+          Round {round} votes
         </h2>
         {rounds.length > 1 && (
           <QuerySelect
@@ -152,48 +148,47 @@ function Revealed({
             value={String(round)}
             options={[...rounds].reverse().map((r) => ({ value: String(r), label: `Round ${r}` }))}
             query={query}
+            hideLabel
           />
         )}
       </div>
 
       {results.length === 0 ? (
-        <p className="mt-3 text-[15px] text-ink-2">Nobody voted in Round {round}.</p>
+        <p className="mt-3">Nobody voted in Round {round}.</p>
       ) : (
-        <div className="mt-3 grid gap-y-6">
-          <div>
-            <h3 className="text-[13px] font-semibold text-ink-3">The round&rsquo;s votes</h3>
-            <TallyTable tallies={results} caption={`Round ${round} votes`} />
-          </div>
-          <div>
-            <h3 className="text-[13px] font-semibold text-ink-3">Who voted for whom</h3>
-            <ul className="mt-1 border-t border-line-soft">
-              {tippers.map((t) => {
-                const b = ballotOf(votes.rows, t.id, round);
-                const any = VOTE_SLOTS.some((s) => b[s] != null);
-                return (
-                  <li key={t.id} className={`border-b border-line-soft px-2 py-2.5 ${t.id === votes.you ? "bg-lime-wash" : ""}`}>
-                    <p className="text-[15px] font-semibold text-ink">{t.id === votes.you ? `${t.name} (you)` : t.name}</p>
-                    {any ? (
-                      <ol className="mt-1 grid gap-0.5">
-                        {VOTE_SLOTS.map((s) => {
-                          const p = b[s] == null ? undefined : byId.get(b[s]!);
-                          return (
-                            <li key={s} className="flex items-baseline gap-2 text-[14px] text-ink-2">
-                              <span className="w-3 font-score font-bold text-ink">{s}</span>
-                              {p ? `${p.name} · ${p.team}` : "–"}
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    ) : (
-                      <p className="text-[14px] text-ink-3">Didn&rsquo;t vote</p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
+        <>
+          <TallyTable tallies={results} caption={`Round ${round} votes`} />
+          <h3 className="title-s mt-8">Who voted for whom</h3>
+          <ul className="mt-1 divide-y divide-rule">
+            {tippers.map((t) => {
+              const b = ballotOf(votes.rows, t.id, round);
+              const any = VOTE_SLOTS.some((s) => b[s] != null);
+              return (
+                <li key={t.id} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 py-3">
+                  <p className="min-w-0 font-semibold wrap-anywhere">{t.id === votes.you ? <mark>{t.name}</mark> : t.name}</p>
+                  {any ? (
+                    <ol className="grid gap-1">
+                      {VOTE_SLOTS.map((s) => {
+                        const p = b[s] == null ? undefined : byId.get(b[s]!);
+                        return (
+                          <li key={s} className="flex items-baseline gap-2">
+                            <span className="w-3 shrink-0 font-semibold">{s}</span>
+                            <span className="min-w-0">
+                              {p ? p.name : "Nobody"}
+                              {p && <span className="caption"> {p.team}</span>}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : (
+                    <p className="text-muted">Didn&rsquo;t vote</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );
@@ -203,21 +198,18 @@ function Leaderboard({ season, tallies, all, query }: { season: number; tallies:
   const ranked = rankTallies(tallies);
   const rows = all ? ranked : ranked.slice(0, TOP_BOARD);
   return (
-    <section aria-labelledby="leaderboard" className="mt-8">
-      <h2 id="leaderboard" className="font-display text-[24px] leading-none font-bold uppercase">
+    <section aria-labelledby="leaderboard" className="mt-10">
+      <h2 id="leaderboard" className="title">
         {season} leaderboard
       </h2>
-      <p className="mt-2 text-[13px] leading-snug text-ink-3">Votes from closed rounds. Level on votes, more 3s, then more 2s, goes higher.</p>
       {rows.length === 0 ? (
-        <p className="mt-3 text-[15px] text-ink-2">No votes revealed yet. The first round&rsquo;s show up when voting closes.</p>
+        <p className="mt-2">No votes revealed yet. The first round&rsquo;s show up when voting closes.</p>
       ) : (
         <>
+          <p className="support mt-2">Votes from closed rounds. Level on votes, more 3s, then more 2s, goes higher.</p>
           <TallyTable tallies={rows} caption={`${season} Dally M leaderboard`} />
           {!all && ranked.length > TOP_BOARD && (
-            <Link
-              href={`/dally-m?${new URLSearchParams({ ...query, all: "1" })}#leaderboard`}
-              className="mt-3 inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-semibold text-ink-2 ring-1 ring-line ring-inset hover:text-ink hover:ring-ink-3"
-            >
+            <Link href={`/dally-m?${new URLSearchParams({ ...query, all: "1" })}#leaderboard`} className="key mt-4">
               Show all {ranked.length}
             </Link>
           )}
@@ -229,42 +221,36 @@ function Leaderboard({ season, tallies, all, query }: { season: number; tallies:
 
 function TallyTable({ tallies, caption }: { tallies: RankedTally[]; caption: string }) {
   return (
-    <table className="mt-1 w-full border-collapse text-left">
+    <table className="ladder mt-3">
       <caption className="sr-only">{caption}</caption>
       <thead>
-        <tr className="border-b border-line text-[12px] font-semibold text-ink-3">
-          <th scope="col" className="w-10 py-2 pl-2 font-semibold">
+        <tr>
+          <th scope="col">
             <span className="sr-only">Rank</span>
           </th>
-          <th scope="col" className="py-2 font-semibold">
-            Player
-          </th>
-          <th scope="col" className="w-14 py-2 text-right font-semibold">
-            Votes
-          </th>
-          <th scope="col" className="w-12 py-2 pr-2 text-right font-semibold">
-            3s
-          </th>
+          <th scope="col">Player</th>
+          <th scope="col">3s</th>
+          <th scope="col">Votes</th>
         </tr>
       </thead>
       <tbody>
         {tallies.map((t) => (
-          <tr key={t.playerId} className="border-b border-line-soft">
-            <td className={`py-2.5 pl-2 align-middle font-score text-[20px] font-bold ${t.rank === 1 ? "text-lime-fg" : "text-ink-2"}`}>
+          <tr key={t.playerId}>
+            <td className="rank">
               {t.tied ? "=" : ""}
               {t.rank}
             </td>
-            <td className="py-2.5 align-middle">
-              <span className="flex items-center gap-2.5">
+            <th scope="row">
+              <span className="flex items-center gap-3">
                 <PlayerPhoto src={t.image} team={t.team} />
                 <span className="min-w-0">
-                  <span className="block text-[15px] leading-tight font-semibold text-ink">{t.name}</span>
-                  <span className="text-[12px] text-ink-3">{t.team}</span>
+                  {t.name}
+                  <span className="caption block font-medium">{t.team}</span>
                 </span>
               </span>
-            </td>
-            <td className="py-2.5 text-right align-middle font-score text-[20px] font-bold text-ink">{t.votes}</td>
-            <td className="py-2.5 pr-2 text-right align-middle font-score text-[17px] font-semibold text-ink-2">{t.threes}</td>
+            </th>
+            <td>{t.threes}</td>
+            <td className="figure">{t.votes}</td>
           </tr>
         ))}
       </tbody>

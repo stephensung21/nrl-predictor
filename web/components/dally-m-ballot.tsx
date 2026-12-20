@@ -2,10 +2,11 @@
 
 // The open round's Dally M ballot (app/dally-m/page.tsx): three picks, 3, 2 and 1 votes, each a search
 // over the players who took the field that round. Saved to the viewer's VoteStore (this browser for the
-// sample, the database live), where it can be changed until voting closes.
+// sample, the database live), where it can be changed until voting closes. Until it has votes in it, the
+// ballot is the page's pear sheet; after that it lies on the paper as a panel.
 
-import { Pictogram } from "./art/pictogram";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { PlayerPhoto } from "@/components/player-photo";
 import { ballotProblem, EMPTY_BALLOT, VOTE_SLOTS, type Ballot, type RoundPlayer, type VoteSlot } from "@/lib/dally-m";
@@ -18,8 +19,12 @@ type Status = "loading" | "idle" | "saving" | "saved" | "error" | "closed";
 const label = (p: RoundPlayer) => `${p.name} (${p.team})`;
 
 export function DallyMBallot({
-  season, round, closes, now, players,
-}: { season: number; round: number; closes: string; now: string; players: RoundPlayer[] }) {
+  season, round, closes, now, players, children,
+}: {
+  season: number; round: number; closes: string; now: string; players: RoundPlayer[];
+  /** The line under the heading: when voting closes and how many have voted. */
+  children: React.ReactNode;
+}) {
   const store = useMemo(() => {
     const clock = clockFrom(now);
     return createVoteStore(() => clock() >= Date.parse(closes));
@@ -65,48 +70,55 @@ export function DallyMBallot({
     }
   }
 
+  const voted = VOTE_SLOTS.some((s) => saved[s] != null);
+  const action = status === "saving" ? "Saving…" : voted ? "Save changes" : "Save votes";
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
-      className="mt-3"
+      className={`mt-6 ${voted ? "" : "sheet"}`}
+      aria-labelledby="your-votes"
       aria-busy={status === "loading"}
     >
-      <datalist id={listId}>
-        {players.map((p) => (
-          <option key={p.id} value={label(p)} />
-        ))}
-      </datalist>
-      <ol className="grid gap-2">
-        {VOTE_SLOTS.map((slot) => (
-          <li key={slot}>
-            <Slot slot={slot} player={ballot[slot] == null ? undefined : byId.get(ballot[slot]!)} players={players} listId={listId} onPick={(id) => pick(slot, id)} />
-          </li>
-        ))}
-      </ol>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button
-          type="submit"
-          disabled={!changed || !!problem || status === "saving" || status === "loading"}
-          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-ground transition-colors hover:bg-ink-2 focus-visible:ring-2 focus-visible:ring-lime-fg focus-visible:ring-offset-2 focus-visible:ring-offset-ground focus-visible:outline-none disabled:bg-raised-2 disabled:text-ink-3"
-        >
-          {status === "saving" ? "Saving…" : "Save votes"}
-        </button>
-        <p role="status" className="text-[14px] text-ink-2">
-          {problem ? (
-            <span className="text-miss">{problem}</span>
-          ) : status === "saved" ? (
-            "Saved. You can change them until voting closes."
-          ) : status === "closed" ? (
-            <span className="text-miss">Voting has closed for this round.</span>
-          ) : status === "error" ? (
-            <span className="text-miss">Couldn&rsquo;t save. Try again.</span>
-          ) : status === "idle" && !changed && VOTE_SLOTS.some((s) => saved[s] != null) ? (
-            "Your votes are in."
-          ) : null}
-        </p>
+      <div className={voted ? "" : "sheet-in"}>
+        <h2 id="your-votes" className={voted ? "title" : undefined}>
+          {voted ? `Round ${round}: your votes are in` : `Vote for Round ${round}`}
+        </h2>
+        <p className="mt-2">{children}</p>
+        <datalist id={listId}>
+          {players.map((p) => (
+            <option key={p.id} value={label(p)} />
+          ))}
+        </datalist>
+        <ol className={`mt-4 grid ${voted ? "panel px-4 py-2" : "gap-1"}`}>
+          {VOTE_SLOTS.map((slot) => (
+            <li key={slot}>
+              <Slot slot={slot} player={ballot[slot] == null ? undefined : byId.get(ballot[slot]!)} players={players} listId={listId} onPick={(id) => pick(slot, id)} />
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="submit" disabled={!changed || !!problem || status === "saving" || status === "loading"} className={`key ${voted ? "" : "key-press"}`}>
+            {action}
+          </button>
+          <p role="status" className="min-h-6 font-semibold">
+            {problem ? (
+              problem
+            ) : status === "saved" ? (
+              <span className="flex items-center gap-1 text-mint-deep">
+                <Check className="size-4" strokeWidth={3} aria-hidden />
+                Saved
+              </span>
+            ) : status === "closed" ? (
+              "Voting has closed for this round."
+            ) : status === "error" ? (
+              "Couldn’t save. Try again."
+            ) : null}
+          </p>
+        </div>
       </div>
     </form>
   );
@@ -119,25 +131,18 @@ function Slot({
   const inputId = useId();
   const votes = `${slot} vote${slot === 1 ? "" : "s"}`;
   return (
-    <div className="flex min-h-14 items-center gap-3 rounded-lg bg-raised px-3 py-2">
-      <span aria-hidden className="w-6 shrink-0 text-center font-score text-[24px] leading-none font-bold text-ink">
+    <div className="flex min-h-14 items-center gap-3">
+      <span aria-hidden className="figure w-5 shrink-0 text-center">
         {slot}
       </span>
       {player ? (
         <>
           <PlayerPhoto src={player.image} team={player.team} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] leading-tight font-semibold text-ink">{player.name}</span>
-            <span className="text-[12px] text-ink-3">
-              {player.team} · {votes}
-            </span>
+            <span className="block truncate leading-tight font-semibold">{player.name}</span>
+            <span className="text-[0.875rem]">{player.team}</span>
           </span>
-          <button
-            type="button"
-            onClick={() => onPick(null)}
-            aria-label={`Change your ${votes}: ${player.name}`}
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-semibold text-ink-2 ring-1 ring-line ring-inset hover:text-ink hover:ring-ink-3 focus-visible:ring-2 focus-visible:ring-lime-fg focus-visible:outline-none"
-          >
+          <button type="button" onClick={() => onPick(null)} aria-label={`Change your ${votes}: ${player.name}`} className="key key-small">
             Change
           </button>
         </>
@@ -160,7 +165,7 @@ function Slot({
             }}
             placeholder={`Who gets your ${votes}?`}
             autoComplete="off"
-            className="h-11 w-full rounded-md bg-ground px-3 text-[15px] font-medium text-ink ring-1 ring-line ring-inset placeholder:font-normal placeholder:text-ink-3 focus:ring-2 focus:ring-lime-fg focus:outline-none"
+            className="field w-full px-3"
           />
         </span>
       )}
@@ -184,14 +189,11 @@ export function DallyMNudge({ season, round, closes, now }: { season: number; ro
   }, [season, round, closes, now]);
   if (!show) return null;
   return (
-    <p className="mt-4 flex items-start gap-2.5 text-[14px] text-ink-2">
-      <Pictogram name="podium" size={20} className="mt-px text-ink-3" />
-      <span>
-        <Link href="/dally-m" className="font-semibold text-ink underline underline-offset-2 hover:text-lime-fg">
-          Dally M votes for Round {round} are open
-        </Link>
-        . Give your 3, 2 and 1 before the next round kicks off.
-      </span>
+    <p>
+      <Link href="/dally-m" className="link">
+        Dally M votes for Round {round} are open
+      </Link>
+      . Give your 3, 2 and 1 before the next round kicks off.
     </p>
   );
 }

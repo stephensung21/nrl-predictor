@@ -11,25 +11,27 @@ export default function AdminPage() {
     <main>
       <AdminGate>
         <div className="pt-4">
-          <h1 className="font-display text-[26px] leading-none font-bold uppercase">Admin</h1>
-          <p className="mt-1.5 text-[13px] text-ink-3">{tippingLive ? "Times in Sydney" : `Round ${round10.round} · tipping open · times in Sydney`}</p>
+          <h1 className="headline">Admin</h1>
+          <p className="support mt-1">{tippingLive ? "Times in Sydney" : `Round ${round10.round}, tipping open. Times in Sydney`}</p>
         </div>
 
-        <Section id="invites" title="Invites">
-          <Invites />
-        </Section>
+        <div className="lg:grid lg:grid-cols-2 lg:gap-x-16">
+          <Section id="invites" title="Invites">
+            <Invites />
+          </Section>
 
-        <Section id="tippers" title="Tippers" meta={tippingLive ? undefined : `Round ${round10.round}`}>
-          <Tippers />
-        </Section>
+          <Section id="tippers" title="Tippers" meta={tippingLive ? undefined : `Round ${round10.round}`}>
+            <Tippers />
+          </Section>
 
-        <Section id="margin" title="Margin game">
-          <Margin />
-        </Section>
+          <Section id="margin" title="Margin game">
+            <Margin />
+          </Section>
 
-        <Section id="pipeline" title="Pipeline" meta="Last 4 runs">
-          <Runs />
-        </Section>
+          <Section id="pipeline" title="Pipeline" meta="Last 4 runs">
+            <Runs />
+          </Section>
+        </div>
       </AdminGate>
 
       {!tippingLive && (

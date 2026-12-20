@@ -6,67 +6,90 @@
 
 web
 
-## Stack
-
-Next.js (App Router, TypeScript) on Vercel, Tailwind CSS, Recharts for charts, Supabase (Postgres, auth, row-level security) for data and sign-in. Decided in [PLAN_WEB.md](docs/PLAN_WEB.md). No `web/` app exists yet.
-
 ## Users
 
-- **A few invited friends** in one private NRL tipping comp. They use it mostly on a phone: tipping on Tuesday or Wednesday night after team lists come out, and checking scores and the ladder during and after games.
-- **The owner** (admin), who also tips. They create invites, set each round's featured game and run the model.
-- No public visitors. No sign-up funnel. The site is kept out of search engines; friends get the link directly.
+- **Tippers:** a circle of mates who follow the NRL, plus anyone they share the link with. Design for the mates first: they know the comp and come back every week. They mostly use a phone: tipping on Tuesday or Wednesday night after team lists come out, and checking results and the ladder through the weekend.
+- **The owner** (admin), who also tips. They manage invites and tippers, see each round's margin game and watch the pipeline's runs.
+- **Signed-out visitors** can read everything about the Model and the round. Tips, votes, picks, ladders and groups need an account.
+- There is no public marketing. The site is kept out of search engines; people arrive by a shared link.
 
 ## Product Purpose
 
-**rugbyleague-tipper** (working name, at `rugbyleague-tipper.vercel.app`) has two parts:
+**Full Credit** has two parts:
 
-1. **The tipping comp. This is the main part.** Friends tip each NRL round under the official NRL Tipping rules and compete on a ladder, with the Model as a shared opponent.
-2. **The Model.** A machine-learning predictor publishes predicted scores, winners, margins and win probabilities for every game. It has a dedicated page where people can click through and see how it is doing: its results and record, how it compares with the market and Elo, and how it works.
+1. **The tipping comp. This is the main part.** Friends tip each NRL round under the official NRL Tipping rules and compete on a ladder, with the Model as a shared opponent. Two side games run beside it: last man standing and a community Dally M.
+2. **The Model.** A machine-learning predictor publishes a predicted score, winner, margin and win probability for every game, with its record graded in public against the betting market and Elo.
 
-Success means friends come back every round to tip, look at the ladder and see whether they beat the Model. The Model's numbers should be easy to trust because its record is shown honestly.
+Success means friends come back every round to tip, look at the ladder and see whether they beat the Model.
 
 ## Positioning
 
-The opponent in this comp is a real, tested model, not a pundit. The Model tips every round from its prediction of record, and its accuracy is published and graded against the betting market and Elo. Beating it means something, because on the 2023–25 backtest it beat Elo and the opening market, and on the unseen 2026 season it was level with the closing market.
+The opponent in this comp is a real, tested model, not a pundit. It tips every round from its prediction of record, and its accuracy is published and graded. Beating it means something: on the 2023–25 backtest it beat Elo and the opening market, and on the unseen 2026 season it was level with the closing market.
 
 ## Operating Context
 
 - **The NRL week drives the site.** Results on Monday, team lists and the main prediction on Tuesday evening (Sydney time), refreshes Wednesday to Sunday as teams and odds change, and each game locks at its own kickoff.
-- **Phone first.** Desktop gets wider layouts only on the data pages (Elo, model vs market). Everything else is a single centred column.
-- The Python pipeline publishes to the database. The website reads model data and writes only tipping data.
+- **The site has states, not one view:** tipping open, round in progress, round over (recap), predictions pending, off-season, and load error. Each also differs for signed-in and signed-out visitors.
+- The Python pipeline publishes to the database. The website reads model data and writes only tipping data. Results and the ladder update at the next scheduled run, not live.
 - Times are stored in UTC and shown in the viewer's time zone.
 
 ## Capabilities and Constraints
 
-- **Pages planned** (PLAN_WEB.md §3.1): home round view, past and future rounds, match detail, model vs market (`/odds`), Elo, tips, ladder, tipping admin, r/nrl news feed, about.
-- **Model page:** a dedicated page for the Model's results and season record that people can click into from the tipping side. Its route, and whether it merges with `/odds` and `/about`, is **undecided**.
-- **Tipping rules:** official NRL Tipping rules. 1 point per correct tip, per-game lockout at kickoff, draws count for both sides, auto-tips (home team, crowd or ladder), a bonus point for a perfect round of 8 or more games, and a margin on the featured game (default 12) as the ladder tiebreak. Other people's tips are hidden until kickoff. All of this is enforced in the database.
-- **The Model is a tipper** in the comp. It tips its prediction of record and never uses an auto-tip. Its pick and probability can be shown as a hint on the tip page, with a toggle to hide it.
-- **Two models:** the with-odds ensemble for predictions and the Model tipper; the no-odds ensemble for the model vs market page and as the fallback when odds aren't available.
-- **Predicted scores never contradict the tip.** The winner comes from the win probability, and display scores are adjusted so they agree.
-- **Free plans only.** One global comp anyone can join, with friend groups inside it (24 November 2026; it was invite-only before). Accounts only for tipping; everything else is read-only.
-- **No official NRL or club logos.** Team names are used, with plain coloured badges.
+### Pages and what each must do
+
+| Route | Must do |
+|---|---|
+| `/` | Signed in: to-dos before lockout, ladder position, your tips, last man standing, Dally M. Signed out: the round's predictions. Recap once the round is over. |
+| `/round/[season]/[round]` | Every game of a past or coming round: prediction, result, your tips, the round's scores, and steps to the previous and next round. |
+| `/match/[id]` | One game: the call, win probability, what drove it, the match preview, weather, your tip and everyone's after kickoff, team lists, head to head, odds history, Elo. |
+| `/tipping` | Tip every game, saved on each tap with no submit button. Margin for the margin game. The Model's pick as a hint that can be hidden. Ways to fill all tips at once. |
+| `/tipping/ladder` | Ranked tippers with the Model placed among them, round-by-round scores, season stats. |
+| `/last-man-standing` | Pick one team a round, the current game's survivors, and the tally of past winners. |
+| `/dally-m` | Vote 3, 2 and 1 for a round's best players, the revealed votes of closed rounds, the leaderboard. |
+| `/groups`, `/groups/join/[code]` | Start, share, join, leave and run a friend group. |
+| `/teams` | Elo ratings with records, wins against expectation, hot and cold, season charts, one team's view. |
+| `/players` | Player rankings by fantasy rating with impact, filters, one player's view. |
+| `/odds` | Model against market: accuracy through the season, rounds, coming games' prices, paper trading. |
+| `/model` | The Model's season record, round by round, and how it did in testing. |
+| `/about` | How the Model works. |
+| `/news` | r/nrl posts with their flair as a filter. A saved snapshot for now: no live source is connected yet. |
+| `/join`, `/join/[code]`, `/sign-in`, `/auth/callback`, `/account` | Sign up, sign in, edit name, favourite team, auto-tip and theme, delete the account. |
+| `/tipping/admin` | Admin only: invites, tippers, the margin game, pipeline runs. |
+
+### Rules the interface must respect
+
+- **Tipping:** 1 point per correct tip, lockout per game at kickoff, draws count for both sides, auto-tips (home team, crowd or ladder), a bonus point for a perfect round of 8 or more games, and a margin on one drawn game (default 12) as the ladder tiebreak. Other people's tips are hidden until kickoff. The database enforces all of it.
+- **Last man standing:** never the same team twice in a game; a loss, a draw or a missed pick is out; if everyone goes out together the round doesn't count.
+- **Dally M:** votes stay hidden until the round closes.
+- **Groups:** one global comp anyone can join, with friend groups inside it. A group shows its own ladder, last man standing and Dally M over the same tips. Up to 10 groups each.
+- **The Model is a tipper.** It tips its prediction of record, never uses an auto-tip, and is placed on the ladder without being ranked.
+- **Predicted scores never contradict the tip.** The winner comes from the win probability.
+- **Technical metrics** (log loss, calibration) appear only on the model and market pages. Everywhere else leads with the plain call ("Storm by 8") and the win probability.
+
+### Constraints
+
+- No official NRL or club logos. Teams are shown by name, three-letter code and their two colours. Player headshots load straight from nrl.com and fall back to the team when missing.
+- Free hosting plans only.
 - `noindex` on every page and a `robots.txt` that blocks crawlers.
-- The site stores only email addresses, display names, favourite teams, auto-tip choices and tips. Users can delete their account and tips. Google sign-in metadata (name, avatar) is not kept.
+- The site stores only email addresses, display names, favourite teams, auto-tip choices, tips, picks, votes and groups. Users can delete their account, which removes their profile, tips, picks and votes. Google names and photos are not kept.
+- Pages are fast on a phone: the targets and the work behind them are in [PLAN_PERF.md](docs/PLAN_PERF.md).
+- Light and dark themes. Light is the default and is designed first (decided 19 December 2026); dark stays a full theme, chosen in the account settings, where "follow my device" is also an option.
 
 ## Brand Commitments
 
-[DESIGN_BRIEF.md](docs/DESIGN_BRIEF.md) is **binding** for look, feel and voice. Later design work builds inside it and only fills in details it leaves open (the exact accent, fonts, spacing). Where it and PLAN_WEB.md disagree on look or feel, the brief wins. Summary of what it fixes:
-
-- **Name:** rugbyleague-tipper, shown as a wordmark with a small "personal project" tag. No logo.
-- **Voice:** clean data editorial (FiveThirtyEight, The Athletic) with a mates' footy-comp voice. Trash talk appears in only four places: the ladder, the round recap, the home tipping strip, and empty and error states. It is generated from results with templates. Predictions, odds, Elo and about pages stay straight.
-- **The Model** is a light character, called plainly "the Model", with its own badge and the occasional smug line in the recap.
-- **Visual rules:** dark by default with a light "day game" mode, "night game under lights", one bright accent, condensed scoreboard-style display type with fixed-width figures, two-colour team badges with 3-letter codes (team colours lightened where needed), minimal motion that respects reduced motion.
-- **Numbers:** lead with the plain call ("Storm by 8"), show win probability as a bar, and keep technical metrics (log loss, calibration) to the model pages.
+- **Name:** Full Credit, with the line "to the boys". The logo is a goal kick between the posts (`web/components/app-nav.tsx`, `web/app/icon.svg`).
+- **Voice:** plain, calm and honest, with a mates' footy-comp voice in four places only: the ladder, the round recap, the home tipping strip and to-dos, and empty and error states. Those lines are generated from results with templates (`web/lib/copy.ts`). Predictions, odds, ratings and about pages stay straight.
+- **The opponent** is called plainly "the Model".
 - **Footer on every page:** "Tipping comp and predictor for the boys. I'm not responsible if you lose money."
-- **Odds:** shown plainly, with no disclaimer or gambling message. Bookmaker names as plain text, with no logos, colours or links.
+- **Odds** are shown plainly, with no gambling message. Bookmaker names are plain text, with no logos, colours or links.
+
+**Visual direction:** Hum, chosen on 19 December 2026 and recorded in [DESIGN.md](DESIGN.md). The colours, type and components still in `web/` are the old look being replaced, not a system to follow.
 
 ## Evidence on Hand
 
-- **Model results:** [reports/backtest.md](reports/backtest.md) (2023–25 backtest: 0.621 log loss for the with-odds ensemble against 0.638 for Elo and 0.633 for the opening market), [reports/final_2026.md](reports/final_2026.md) (the unseen 2026 season), [reports/betting.md](reports/betting.md) and [reports/betting_2026.md](reports/betting_2026.md), and the experiment reports in `reports/`.
-- **Frozen models:** `models/2027/` (version `2027.1`, trained on 2021–2026) and `models/2026/` for replays.
-- **Data:** scraped nrl.com results, match stats and team lists in `data/`, and the historical odds sheet.
-- **Not yet available, never invent:** live weekly predictions, a graded season record, live odds, tipping data, users, ladder standings or recap lines. Until the pipeline publishes them, any page that shows them uses clearly labelled sample or replay data (2026 replays are the honest source).
+- **Model results:** [reports/backtest.md](reports/backtest.md) (2023–25 backtest: 0.621 log loss for the with-odds ensemble against 0.638 for Elo and 0.633 for the opening market), [reports/final_2026.md](reports/final_2026.md) (the unseen 2026 season), [reports/betting.md](reports/betting.md) and [reports/betting_2026.md](reports/betting_2026.md).
+- **Sample data:** real 2026 replay predictions and results with invented tippers (`web/lib/sample*.ts`). The sample bar switches between every state of the NRL week.
+- **Never invent** results, records, odds, tippers or ladder standings. Anything that isn't live is labelled as sample data.
 
 ## Product Principles
 
@@ -74,4 +97,13 @@ The opponent in this comp is a real, tested model, not a pundit. The Model tips 
 2. **Honest numbers.** Show the Model's record plainly, losses included, against the market and Elo. Never overstate the edge.
 3. **Built for the phone, on a weeknight.** Tipping a whole round should take under a minute with one thumb.
 4. **Rules are enforced, not trusted.** Lockout, hidden tips and scoring live in the database, so the comp stays fair among friends.
-5. **Banter is placed, not sprinkled.** The mates' voice appears only where the brief allows it; everywhere else the site is calm and straight.
+5. **Banter is placed, not sprinkled.**
+
+## Accessibility & Inclusion
+
+- Text contrast of at least 4.5:1 (3:1 for large text) in both themes, on tinted rows too.
+- Colour is never the only signal: right, wrong, live and hot or cold also have a word or a symbol.
+- Touch targets of at least 44 by 44px, and a visible focus ring on every control.
+- Nothing moves with "reduce motion" on.
+- Tables keep captions and header scopes, and compressed figures have a full reading for screen readers.
+- Pages work at 390px with no sideways scroll; a wide grid scrolls inside its own container.

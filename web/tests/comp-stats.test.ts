@@ -1,7 +1,8 @@
-// Hot and Cold on the ladder (formFor): form over the last three finished rounds.
+// Hot and Cold on the ladder (formFor): form over the last three finished rounds. And the viewer's
+// own figures at the top of it (standingFigures).
 
 import { describe, expect, it } from "vitest";
-import { formFor } from "../lib/comp-stats";
+import { formFor, standingFigures } from "../lib/comp-stats";
 import type { LadderEntry } from "../lib/scoring";
 
 function entry(id: string, perRound: number[], opts: { model?: boolean; partialLast?: boolean } = {}): LadderEntry {
@@ -50,5 +51,33 @@ describe("formFor", () => {
 
   it("fewer than three tippers: none", () => {
     expect(formFor([entry("A", [8, 8, 8]), entry("B", [1, 1, 1])]).size).toBe(0);
+  });
+});
+
+describe("standingFigures", () => {
+  const at = (e: LadderEntry, position: number, tied = false): LadderEntry => ({ ...e, position, tied });
+  const model = entry("M", [8], { model: true });
+  const line = (entries: LadderEntry[], you: string) => standingFigures(entries, you).map((f) => `${f.label} ${f.value}`);
+
+  it("behind: off the lead and behind the Model", () => {
+    expect(line([model, at(entry("A", [6]), 1), at(entry("B", [4]), 2)], "B")).toEqual(["You’re 2nd", "Off the lead 2", "Behind the Model 4"]);
+  });
+
+  it("in front: clear of the next tipper", () => {
+    expect(line([at(entry("A", [8]), 1), model, at(entry("B", [5]), 2)], "A")).toEqual(["You’re 1st", "Points clear 3", "Level with the Model 0"]);
+  });
+
+  it("level on points but second on margin is still off the lead, by none", () => {
+    expect(line([at(entry("A", [6]), 1), at(entry("B", [6]), 2)], "B")).toEqual(["You’re 2nd", "Off the lead 0"]);
+  });
+
+  it("equal first, ahead of the Model", () => {
+    const m = entry("M", [3], { model: true });
+    expect(line([at(entry("A", [6]), 1, true), at(entry("B", [6]), 1, true), m], "B")).toEqual(["You’re equal 1st", "Points clear 0", "Ahead of the Model 3"]);
+  });
+
+  it("alone, or not on this ladder", () => {
+    expect(line([at(entry("A", [6]), 1)], "A")).toEqual(["You’re 1st"]);
+    expect(line([at(entry("A", [6]), 1)], "Z")).toEqual([]);
   });
 });

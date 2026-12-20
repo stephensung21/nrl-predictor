@@ -9,6 +9,8 @@ const FORMATS = {
   weekday: { weekday: "short" },
   /** Fri 8 May */
   day: { weekday: "short", day: "numeric", month: "short" },
+  /** Friday 8 May */
+  longDay: { weekday: "long", day: "numeric", month: "long" },
   /** Tue 12 May 5:15pm */
   dayDateTime: { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;

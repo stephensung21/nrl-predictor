@@ -1,39 +1,70 @@
-# Design system master: rugbyleague-tipper
+# Accessibility, mobile and stack guide: Full Credit
 
-**`DESIGN.md` is the design system of record and wins every conflict.** This file adds UX, accessibility and stack guidance on top of it. It defines no colours, typefaces or components of its own: use the tokens in `DESIGN.md` (implemented in `web/app/globals.css`) and nothing else.
+**`DESIGN.md` is the design system of record and wins every conflict.** This file covers how pages must behave: access, touch, states, loading and the Next.js side. It sets no colours, typefaces or component styles.
 
-Derived 2026-11-21 from `DESIGN.md`, `PRODUCT.md` and the ui-ux-pro-max guideline database (`ux` domain, `nextjs` stack). Its generated palette and type (red/gold, Barlow) were discarded as conflicting with `DESIGN.md`.
+Written on 19 December 2026 from `PRODUCT.md`, `DESIGN.md` and the ui-ux-pro-max guideline data (its `ux` set and its `nextjs` set). The palette and typefaces that tool suggests were left out on purpose.
 
-## Carried from DESIGN.md (summary; read DESIGN.md for values)
+## Who and where
 
-- **Theme:** dark "under lights" by default; a light "Day Game" theme. Every new surface must work in both: use tokens, never raw colours, and check contrast in both themes.
-- **Colour roles:** `ground` / `raised` / `raised-2` surfaces; `line` / `line-soft` rules; `ink` / `ink-2` / `ink-3` text; `lime` the only accent (you, your tips, primary actions, right calls), `lime-ink` for text on lime, `lime-fg` for lime used as a mark on the ground; `miss` for wrong calls; `live` for in-progress; `series-model` / `series-market` / `series-elo` for the three data series.
-- **Type:** Saira Extra Condensed with tabular lining figures for display, headings and every score or number; Sofia Sans for body.
-- **Form:** scoreboard tables and hairline rows, not cards and avatars. Plain-English call first, then the numbers.
+Mates tipping on a phone, mostly on Tuesday or Wednesday night, then checking scores during games. Design at 390px wide first, then check 320px, 768px and 1440px.
 
-## Users and context (PRODUCT.md)
+## Reading
 
-A few invited friends in one private comp, mostly on phones: tipping Tuesday/Wednesday night, checking scores and the ladder during and after games. Pages must read at a glance at 390px wide.
+1. Text is at least 4.5:1 against what is actually behind it, or 3:1 from 24px up. Check both themes, and check tinted rows as well as plain ones.
+2. Body text is 16px. Nothing on a redesigned page goes under 13px.
+3. Colour never carries meaning alone. Right, wrong, live, in and out each have a word or a symbol too.
+4. One `h1` a page, then `h2` for each section. Don't skip levels to get a size.
+5. Times show in the viewer's own zone through `LocalTime`. Anything grouped by day has to use the same zone as its times.
 
-## UX rules
+## Touch and keyboard
 
-1. **Contrast:** text ≥ 4.5:1 (large text, ≥ 24px or 19px bold, ≥ 3:1) against its actual background, including tinted rows and cells, in both themes. No grey-on-grey: `ink-3` only on `ground`/`raised`, never on a tint that lowers it below 4.5:1.
-2. **Text size:** body 15px; nothing functional below 11px (labels, tags, table cells, meta rows).
-3. **Colour is never the only signal:** pair it with a word, symbol or position (`HOT`/`COLD` labels, `+`/`*` marks, `=` on ties).
-4. **Tables on mobile:** keep the main table within 390px with no horizontal scroll; wide secondary grids scroll inside their own `overflow-x-auto` container with a sticky first column. Numbers right-aligned in tabular figures.
-5. **Touch:** interactive targets ≥ 44×44px with ≥ 8px between them.
-6. **Focus:** visible `lime-fg` focus rings on every interactive element; never remove outlines.
-7. **Motion:** 150–300ms, meaningful only; everything still under `prefers-reduced-motion`.
-8. **Screen readers:** tables keep captions, header scopes and `sr-only` expansions of compressed figures ("5 of 8, plus a bonus point").
-9. **Accents:** no side-stripe borders on rounded boxes; mark a row with a full tint instead.
-10. **Layout checks:** every page at 1440px, 768px and 390px before moving on.
+1. Everything you can tap is at least 44 by 44px, with 8px between neighbours. A link inside a sentence is the exception.
+2. Hover is a bonus. Nothing may appear only on hover.
+3. Every control shows a focus ring at once. Never remove an outline without a replacement.
+4. Fixed bars must not cover what has focus. `scroll-padding-block` on `html` handles this, so keep it in step with the height of the tabs.
+5. Menus close on Escape, on a tap outside and on navigation. Escape puts focus back on the button that opened them.
+6. Tab order follows the order on screen.
 
-## Stack (Next.js 15 App Router, React 19, Tailwind 4)
+## Forms and saving
 
-- Server Components by default; fetch data in async pages (`lib/source.ts` picks database or sample). Client components only for interaction.
-- Style with Tailwind utilities on the `globals.css` theme tokens (`bg-raised`, `text-ink-3`, `font-score`…). A computed value that needs a token (e.g. a tint strength) uses `color-mix()` or `oklch(from var(--color-…) …)` on the CSS variable, never a hard-coded colour, so the light theme follows.
-- Pages render per request; no client-side fetching for initial data.
+1. Every field has a visible label. Placeholder text is never the label.
+2. Use the right keyboard: `inputMode="numeric"` for margins, `type="email"` for email.
+3. Field text is 16px or more, so iPhones don't zoom in.
+4. A tip, vote or pick answers straight away, then says "Saving…" and "Saved" beside itself in an `aria-live` region.
+5. A failed save puts the old choice back and says what to do next: "Couldn't save. Tap again."
+6. A locked control is `disabled` and says why in words nearby.
+7. A button that removes something names what it removes, and asks first when it can't be undone.
 
-## Page overrides
+## Loading, empty and error
 
-Per-page notes live in `.impeccable/surfaces/` (one file per route). They refine this file; `DESIGN.md` still wins.
+1. Each slow route has a `loading.tsx` with the page's own frame in blank blocks, from `components/skeleton.tsx`. No shimmer and no spinner.
+2. Late content must not push the page around. Keep room for photos and for lines that appear after a save.
+3. Empty and error pages say what happened, then give one way on.
+
+## Tables and charts
+
+1. Keep the main table inside 390px. A wider grid scrolls inside its own `overflow-x-auto` box with the first column fixed. The page itself never scrolls sideways.
+2. Figures are tabular and sit on the right.
+3. Tables keep `caption`, header `scope` and hidden full wording for shortened figures.
+4. Charts follow the `dataviz` skill and need the same numbers as text or a table.
+
+## Motion
+
+Keys press, switches slide and colours change. Nothing else moves apart from the logo's kick and a perfect round's marks. Animate only `transform`, `translate`, `opacity` and the key's edge. Everything stops under `prefers-reduced-motion`.
+
+## Stack: Next.js 15, React 19, Tailwind 4
+
+1. Server Components by default. Add `"use client"` only to the part that needs a tap or the browser, and keep it small.
+2. Data loads on the server through `lib/source.ts`, which chooses the database or the sample.
+3. Colours come from the tokens in `web/app/globals.css`, and shapes used more than once from its component classes (`key`, `sheet`, `tile`, `panel`, `pill`, `rows`, `trio`). Use Tailwind utilities for spacing and layout.
+4. The tokens under "The old design's names" are for pages not redesigned yet. A redesigned page uses none of them. Delete each one when its last use goes.
+5. Fonts load through `next/font/local` in `app/layout.tsx`. `scripts/fonts.mjs` fetches the files before a build, because their licence keeps them out of this public repo.
+6. Keep Supabase's client out of the shared layout. Load it when it's needed, as the More menu does.
+7. Player photos stay plain `img` tags pointing at nrl.com, lazy loaded, with the team's tile as the fallback.
+
+## Before a page counts as done
+
+- 320, 390, 768 and 1440px in both themes, with no sideways scroll.
+- Signed in, signed out, not in the comp, empty, live, locked and error, where the page has them.
+- Every link, field and action the old page had (`sloplint --kept`).
+- `npm test`, `npm run lint` and `npm run build`.

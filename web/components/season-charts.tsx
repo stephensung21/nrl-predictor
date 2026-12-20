@@ -23,7 +23,7 @@ export function TipsVsMarketChart({
       series={series}
       zero
       yFormat={signed}
-      xLabel={(p) => `Game ${p.x} · ${p.round}`}
+      xLabel={(p) => `Game ${p.x}, ${p.round}`}
       xTicks={roundStarts}
       label="Correct tips compared with the bookies' favourite over the 2026 season"
       table={{

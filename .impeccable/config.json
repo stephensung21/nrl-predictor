@@ -38,6 +38,42 @@
         ],
         "createdAt": "2026-10-09T22:52:33.709Z",
         "reason": "Claude: decision-round sketch the user did not pick; not shipping UI"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "design/directions/piste/home.html"
+        ],
+        "createdAt": "2026-12-18T23:47:56.277Z",
+        "reason": "Claude: mockup of a direction the user did not pick (they chose Hum), kept for comparison; not shipping UI"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "design/directions/piste/tips.html"
+        ],
+        "createdAt": "2026-12-18T23:47:56.346Z",
+        "reason": "Claude: mockup of a direction the user did not pick (they chose Hum), kept for comparison; not shipping UI"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "design/directions/newsprint/home.html"
+        ],
+        "createdAt": "2026-12-18T23:47:56.416Z",
+        "reason": "Claude: mockup of a direction the user did not pick (they chose Hum), kept for comparison; not shipping UI"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "design/directions/newsprint/tips.html"
+        ],
+        "createdAt": "2026-12-18T23:47:56.490Z",
+        "reason": "Claude: mockup of a direction the user did not pick (they chose Hum), kept for comparison; not shipping UI"
       }
     ]
   }

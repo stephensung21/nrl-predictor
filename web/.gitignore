@@ -10,6 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
+# fonts, fetched by scripts/fonts.mjs (their licence keeps them out of a public repo)
+/app/fonts/
+
 # testing
 /coverage
 

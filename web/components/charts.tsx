@@ -36,10 +36,10 @@ export function ticks(min: number, max: number, count = 4) {
 export function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null;
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-2">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem] text-ink-2">
       {series.map((s) => (
         <li key={s.key} className="flex items-center gap-1.5">
-          <span className="h-0.5 w-3.5 rounded-full" style={{ backgroundColor: s.colour }} aria-hidden />
+          <span className="h-1 w-4 rounded-full" style={{ backgroundColor: s.colour }} aria-hidden />
           {s.label}
         </li>
       ))}
@@ -83,14 +83,21 @@ export function LineChart({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { top: 12, right: 64, bottom: 26, left: 40 };
-  const w = Math.max(0, width - pad.left - pad.right);
-  const h = height - pad.top - pad.bottom;
   const values = data.flatMap((d) => series.map((s) => d[s.key] as number));
   const [lo, hi] = [Math.min(...values), Math.max(...values)];
   const widen = Math.max(0, minSpan - (hi - lo)) / 2;
   const yt = fromZero ? ticks(Math.min(0, lo), Math.max(0, hi)) : ticks(lo - widen, hi + widen);
   const [y0, y1] = [yt[0], yt.at(-1)!];
+  // Room for the longest label on each side: "+$290.50" is twice the width of "1500".
+  const longest = (v: number[]) => Math.max(...v.map((x) => yFormat(x).length));
+  const pad = {
+    top: 12,
+    right: Math.max(64, longest(series.map((s) => data.at(-1)![s.key] as number)) * 8.5 + 14),
+    bottom: 28,
+    left: Math.max(44, longest(yt) * 8 + 12),
+  };
+  const w = Math.max(0, width - pad.left - pad.right);
+  const h = height - pad.top - pad.bottom;
   const xs = (i: number) => pad.left + (data.length < 2 ? 0 : (i / (data.length - 1)) * w);
   const ys = (v: number) => pad.top + h - ((v - y0) / (y1 - y0 || 1)) * h;
   const path = (k: string) => data.map((d, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(d[k] as number).toFixed(1)}`).join("");
@@ -118,7 +125,7 @@ export function LineChart({
             role="img"
             aria-label={label}
             tabIndex={0}
-            className="block touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-lime-fg focus-visible:ring-offset-2 focus-visible:ring-offset-ground"
+            className="block touch-pan-y"
             onPointerMove={(e) => setHover(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
             onPointerLeave={() => setHover(null)}
             onFocus={() => setHover(last)}
@@ -135,19 +142,19 @@ export function LineChart({
                   x2={pad.left + w}
                   y1={ys(t)}
                   y2={ys(t)}
-                  stroke={zero && t === 0 ? "var(--color-ink-3)" : "var(--color-line-soft)"}
+                  stroke={zero && t === 0 ? "var(--color-muted)" : "var(--color-rule)"}
                   strokeWidth={1}
                 />
-                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="fill-ink-3 font-score text-[12px]">
+                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="charttext">
                   {yFormat(t)}
                 </text>
               </g>
             ))}
             {xTicks
               // Drop a label that would crowd the next one; the last (e.g. Finals) always stays.
-              .filter((t, k, all) => k === all.length - 1 || xs(all[k + 1].i) - xs(t.i) >= 40)
+              .filter((t, k, all) => k === all.length - 1 || xs(all[k + 1].i) - xs(t.i) >= 46)
               .map((t) => (
-              <text key={t.i} x={xs(t.i)} y={height - 8} textAnchor="middle" className="fill-ink-3 text-[11px]">
+              <text key={t.i} x={xs(t.i)} y={height - 8} textAnchor="middle" className="charttext">
                 {t.text}
               </text>
             ))}
@@ -155,18 +162,18 @@ export function LineChart({
               <path key={s.key} d={path(s.key)} fill="none" stroke={s.colour} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             ))}
             {series.map((s) => (
-              <circle key={s.key} cx={xs(last)} cy={ys(data[last][s.key] as number)} r={5} fill={s.colour} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
+              <circle key={s.key} cx={xs(last)} cy={ys(data[last][s.key] as number)} r={5} fill={s.colour} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
             ))}
             {ends.map(({ s, y, v }) => (
-              <text key={s.key} x={xs(last) + 10} y={y} dy="0.32em" className="fill-ink-2 font-score text-[13px] font-semibold">
+              <text key={s.key} x={xs(last) + 10} y={y} dy="0.32em" className="charttext chartend">
                 {yFormat(v)}
               </text>
             ))}
             {hover != null && (
               <g pointerEvents="none">
-                <line x1={xs(hover)} x2={xs(hover)} y1={pad.top} y2={pad.top + h} stroke="var(--color-ink-3)" strokeWidth={1} />
+                <line x1={xs(hover)} x2={xs(hover)} y1={pad.top} y2={pad.top + h} stroke="var(--color-muted)" strokeWidth={1} />
                 {series.map((s) => (
-                  <circle key={s.key} cx={xs(hover)} cy={ys(data[hover][s.key] as number)} r={5} fill={s.colour} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
+                  <circle key={s.key} cx={xs(hover)} cy={ys(data[hover][s.key] as number)} r={5} fill={s.colour} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
                 ))}
               </g>
             )}
@@ -175,15 +182,15 @@ export function LineChart({
         {hover != null && width > 0 && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 z-10 min-w-36 rounded-md bg-raised-2 px-3 py-2 text-[12px] shadow-[0_6px_20px_color-mix(in_oklab,var(--color-shadow)_45%,transparent)] ring-1 ring-line"
+            className="pointer-events-none absolute top-0 z-10 min-w-36 charttip"
             style={{ left: Math.min(Math.max(xs(hover) - 72, 0), width - 150) }}
           >
-            <p className="text-ink-3">{xLabel(data[hover])}</p>
+            <p className="text-muted">{xLabel(data[hover])}</p>
             {series.map((s) => (
               <p key={s.key} className="mt-1 flex items-center gap-2">
                 <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: s.colour }} aria-hidden />
-                <span className="font-score text-[15px] font-semibold text-ink">{yFormat(data[hover][s.key] as number)}</span>
-                <span className="text-ink-3">{s.label}</span>
+                <span className="font-semibold text-ink">{yFormat(data[hover][s.key] as number)}</span>
+                <span className="text-muted">{s.label}</span>
               </p>
             ))}
           </div>
@@ -202,7 +209,7 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<{ key: string; i: number } | null>(null);
   const size = Math.min(width, 340);
-  const pad = { top: 12, right: 12, bottom: 34, left: 40 };
+  const pad = { top: 12, right: 20, bottom: 34, left: 44 };
   const w = size - pad.left - pad.right;
   const h = size - pad.top - pad.bottom;
   const [lo, hi] = [0.4, 1];
@@ -220,25 +227,25 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
           <svg width={size} height={size} role="group" aria-label={label} className="block">
             {grid.map((t) => (
               <g key={t}>
-                <line x1={xs(t)} x2={xs(t)} y1={pad.top} y2={pad.top + h} stroke="var(--color-line-soft)" />
-                <text x={xs(t)} y={size - 18} textAnchor="middle" className="fill-ink-3 font-score text-[12px]">
+                <line x1={xs(t)} x2={xs(t)} y1={pad.top} y2={pad.top + h} stroke="var(--color-rule)" />
+                <text x={xs(t)} y={size - 18} textAnchor="middle" className="charttext">
                   {pct(t)}
                 </text>
               </g>
             ))}
             {[0.4, ...grid].map((t) => (
               <g key={t}>
-                <line x1={pad.left} x2={pad.left + w} y1={ys(t)} y2={ys(t)} stroke="var(--color-line-soft)" />
-                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="fill-ink-3 font-score text-[12px]">
+                <line x1={pad.left} x2={pad.left + w} y1={ys(t)} y2={ys(t)} stroke="var(--color-rule)" />
+                <text x={pad.left - 8} y={ys(t)} dy="0.32em" textAnchor="end" className="charttext">
                   {pct(t)}
                 </text>
               </g>
             ))}
-            <text x={pad.left + w / 2} y={size - 2} textAnchor="middle" className="fill-ink-3 text-[11px]">
+            <text x={pad.left + w / 2} y={size - 2} textAnchor="middle" className="charttext">
               Chance given to the favourite
             </text>
             {/* Perfect calibration: the favourite wins exactly as often as predicted. */}
-            <line x1={xs(0.5)} y1={ys(0.5)} x2={xs(1)} y2={ys(1)} stroke="var(--color-ink-3)" strokeWidth={1} />
+            <line x1={xs(0.5)} y1={ys(0.5)} x2={xs(1)} y2={ys(1)} stroke="var(--color-muted)" strokeWidth={1} />
             {series.map((s) => (
               <g key={s.key}>
                 <path
@@ -254,7 +261,7 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
                 {bins[s.key].map((b, i) =>
                   b.n ? (
                     <g key={i}>
-                      <circle cx={xs(b.predicted)} cy={ys(b.actual)} r={5} fill={s.colour} stroke="var(--color-ground)" strokeWidth={4} paintOrder="stroke" />
+                      <circle cx={xs(b.predicted)} cy={ys(b.actual)} r={5} fill={s.colour} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" />
                       {/* A hit target bigger than the dot. */}
                       <circle
                         cx={xs(b.predicted)}
@@ -267,7 +274,7 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
                         onPointerLeave={() => setHover(null)}
                         onFocus={() => setHover({ key: s.key, i })}
                         onBlur={() => setHover(null)}
-                        className="cursor-default outline-none focus-visible:[stroke-width:2] focus-visible:[stroke:var(--color-lime-fg)]"
+                        className="cursor-default outline-none focus-visible:[stroke-width:2] focus-visible:[stroke:var(--color-focus)]"
                       />
                     </g>
                   ) : null,
@@ -279,17 +286,17 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
         {hb && hover && (
           <div
             role="status"
-            className="pointer-events-none absolute z-10 rounded-md bg-raised-2 px-3 py-2 text-[12px] shadow-[0_6px_20px_color-mix(in_oklab,var(--color-shadow)_45%,transparent)] ring-1 ring-line"
+            className="pointer-events-none absolute z-10 charttip"
             style={{ left: Math.min(xs(hb.predicted) + 10, size - 170), top: Math.max(0, ys(hb.actual) - 70) }}
           >
-            <p className="flex items-center gap-2 text-ink-3">
+            <p className="flex items-center gap-2 text-muted">
               <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: series.find((s) => s.key === hover.key)!.colour }} aria-hidden />
-              {series.find((s) => s.key === hover.key)!.label}, favourites at {pct(hb.lo)}&ndash;{pct(hb.hi)}
+              {series.find((s) => s.key === hover.key)!.label}, favourites at {pct(hb.lo)} to {pct(hb.hi)}
             </p>
             <p className="mt-1 text-ink">
-              Said <span className="font-score text-[15px] font-semibold">{pct(hb.predicted)}</span>, won{" "}
-              <span className="font-score text-[15px] font-semibold">{pct(hb.actual)}</span>
-              <span className="text-ink-3"> of {hb.n} games</span>
+              Said <span className="font-semibold">{pct(hb.predicted)}</span>, won{" "}
+              <span className="font-semibold">{pct(hb.actual)}</span>
+              <span className="text-muted"> of {hb.n} games</span>
             </p>
           </div>
         )}
@@ -298,10 +305,10 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
         table={{
           columns: ["Favourite's chance", ...series.flatMap((s) => [`${s.label}: said`, "won", "games"])],
           rows: bins[series[0].key].map((b, i) => [
-            `${pct(b.lo)}–${pct(b.hi)}`,
+            `${pct(b.lo)} to ${pct(b.hi)}`,
             ...series.flatMap((s) => {
               const x = bins[s.key][i];
-              return x.n ? [pct(x.predicted), pct(x.actual), x.n] : ["–", "–", 0];
+              return x.n ? [pct(x.predicted), pct(x.actual), x.n] : ["", "", 0];
             }),
           ]),
         }}
@@ -314,27 +321,27 @@ export function CalibrationChart({ bins, series, label }: { bins: Record<string,
 
 export function TableView({ table }: { table: { columns: string[]; rows: (string | number)[][] } }) {
   return (
-    <details className="group mt-2 text-[13px]">
-      <summary className="inline-flex cursor-pointer items-center gap-1 py-1 font-semibold text-ink-3 hover:text-ink-2">
+    <details className="group mt-2">
+      <summary className="link link-row list-none [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">Show as table</span>
         <span className="hidden group-open:inline">Hide table</span>
       </summary>
       <div className="mt-2 max-h-72 overflow-auto">
-        <table className="w-full border-collapse text-left">
-          <thead className="sticky top-0 bg-ground">
-            <tr className="border-b border-line text-[12px] text-ink-3">
-              {table.columns.map((c) => (
-                <th key={c} scope="col" className="py-1.5 pr-3 font-semibold whitespace-nowrap">
+        <table className="w-full border-collapse text-left text-[0.875rem]">
+          <thead className="sticky top-0 bg-paper">
+            <tr className="border-b border-rule text-muted">
+              {table.columns.map((c, i) => (
+                <th key={i} scope="col" className="py-2 pr-4 font-medium whitespace-nowrap">
                   {c}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="font-score text-[14px] text-ink-2">
+          <tbody className="text-ink-2">
             {table.rows.map((r, i) => (
-              <tr key={i} className="border-b border-line-soft">
+              <tr key={i} className="border-b border-rule">
                 {r.map((c, j) => (
-                  <td key={j} className="py-1 pr-3 whitespace-nowrap">
+                  <td key={j} className="py-1.5 pr-4 whitespace-nowrap">
                     {c}
                   </td>
                 ))}

@@ -5,14 +5,12 @@
 // kicked off can't be picked, and once the picked game has kicked off the pick is locked in. Saved to
 // the viewer's PickStore (this browser for the sample, the database live).
 
-import { Pictogram } from "./art/pictogram";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { LocalTime } from "@/components/local-time";
-import { TeamBadge } from "@/components/team-badge";
 import { createPickStore, type SavedPick } from "@/lib/lms-store";
-import type { TeamName } from "@/lib/teams";
+import { teamVars, type TeamName } from "@/lib/teams";
 import { LockedError } from "@/lib/tip-store";
 import { clockFrom } from "@/lib/time";
 
@@ -20,7 +18,9 @@ export type PickGame = { id: string; kickoff: string; home: TeamName; away: Team
 
 type Status = "loading" | "idle" | "saving" | "saved" | "error" | "locked";
 
-export function LmsPicker({ season, round, now, games, used }: { season: number; round: number; now: string; games: PickGame[]; used: TeamName[] }) {
+export function LmsPicker({
+  season, round, now, games, used, note,
+}: { season: number; round: number; now: string; games: PickGame[]; used: TeamName[]; note?: string }) {
   const clock = useMemo(() => clockFrom(now), [now]);
   const kickoff = useMemo(() => new Map(games.map((g) => [g.id, Date.parse(g.kickoff)])), [games]);
   const started = (id: string) => clock() >= (kickoff.get(id) ?? 0);
@@ -59,62 +59,76 @@ export function LmsPicker({ season, round, now, games, used }: { season: number;
     }
   }
 
+  const nextLock = games.filter((g) => !started(g.id)).map((g) => g.kickoff).sort()[0];
+  const problem = status === "error" ? "Couldn’t save. Try again." : status === "locked" ? "That game has kicked off." : null;
+
   return (
-    <div className="mt-3" aria-busy={status === "loading"}>
-      <p role="status" className="min-h-5 text-[14px] text-ink-2">
-        {status === "error" ? (
-          <span className="text-miss">Couldn&rsquo;t save. Try again.</span>
-        ) : status === "locked" ? (
-          <span className="text-miss">That game has kicked off.</span>
+    <section aria-labelledby="your-pick" className="mt-6" aria-busy={status === "loading"}>
+      {pick == null ? (
+        // No pick yet, so it's the next thing to do. While it loads, the sheet only holds its place.
+        <div className={`sheet ${status === "loading" ? "invisible" : ""}`}>
+          <div className="sheet-in">
+            <h2 id="your-pick">Pick for Round {round}</h2>
+            <p className="mt-2 max-w-[45ch]">
+              Tap the team you&rsquo;re sure will win.
+              {nextLock && (
+                <>
+                  {" "}The next game locks <LocalTime iso={nextLock} />.
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <h2 id="your-pick" className="title">
+            Round {round}: {pick.team}
+          </h2>
+          <p className="mt-2">{lockedIn ? "Your pick’s locked in." : "That’s your pick. You can change it until its game kicks off."}</p>
+        </>
+      )}
+      {note && <p className="support mt-3">{note}</p>}
+      <p role="status" className="mt-2 min-h-6 font-semibold">
+        {problem ? (
+          <span className="text-miss">{problem}</span>
         ) : status === "saving" ? (
           "Saving…"
-        ) : pick == null ? (
-          status === "loading" ? null : "No pick yet. Tap the team you're sure will win."
-        ) : lockedIn ? (
-          <>
-            Locked in: <span className="font-semibold text-ink">{pick.team}</span>.
-          </>
-        ) : (
-          <>
-            {status === "saved" ? "Saved. " : ""}Your pick: <span className="font-semibold text-ink">{pick.team}</span>. You can change it until
-            its game kicks off.
-          </>
-        )}
+        ) : status === "saved" ? (
+          <span className="flex items-center gap-1 text-mint-deep">
+            <Check className="size-4" strokeWidth={3} aria-hidden />
+            Saved
+          </span>
+        ) : null}
       </p>
-      <ul className="mt-2 grid gap-3">
+      <ul className="mt-4 grid gap-x-10 gap-y-6 xl:grid-cols-2">
         {games.map((g) => {
           const off = started(g.id) || lockedIn;
           return (
             <li key={g.id}>
-              <p className="text-[13px] text-ink-3">
+              <p className="support">
                 <LocalTime iso={g.kickoff} />
               </p>
-              <div role="group" aria-label={`${g.home} v ${g.away}`} className="mt-1 grid grid-cols-2 gap-2">
-                {([g.home, g.away] as const).map((t, i) => {
+              <div role="group" aria-label={`${g.home} v ${g.away}`} className="duel mt-2">
+                {([g.home, g.away] as const).map((t) => {
                   const chosen = pick?.team === t && pick.matchId === g.id;
                   const spent = usedSet.has(t);
-                  const disabled = off || spent || status === "saving" || status === "loading";
                   return (
                     <button
                       key={t}
                       type="button"
                       aria-pressed={chosen}
-                      disabled={disabled}
-                      onClick={() => void choose(g.id, t)}
-                      className={`flex min-h-14 items-center gap-2.5 rounded-lg px-3 text-left text-[15px] font-semibold transition-[background-color,box-shadow] ${
-                        chosen
-                          ? "bg-lime-wash text-ink ring-2 ring-lime-fg ring-inset"
-                          : disabled
-                            ? "text-ink-3 ring-1 ring-line-soft ring-inset"
-                            : "text-ink-2 ring-1 ring-line ring-inset hover:bg-raised hover:text-ink"
-                      } ${i === 1 ? "flex-row-reverse text-right" : ""}`}
+                      disabled={off || spent || status === "loading"}
+                      onClick={() => status !== "saving" && void choose(g.id, t)}
+                      className="side"
+                      style={teamVars(t)}
                     >
-                      <TeamBadge name={t} size="md" dim={(disabled && !chosen) || spent} />
-                      <span className="min-w-0 flex-1 leading-tight">
-                        {t}
-                        {spent && <span className="block text-[12px] font-normal text-ink-3">Used this game</span>}
+                      <span className="stub" aria-hidden>
+                        {chosen && <Check className="size-4" strokeWidth={3.5} />}
                       </span>
-                      {chosen && <Check className="tick-pop size-5 shrink-0 text-lime-fg" strokeWidth={3} aria-hidden />}
+                      <span className="min-w-0 flex-1">
+                        {t}
+                        {spent && <span className="caption block">Used this game</span>}
+                      </span>
                     </button>
                   );
                 })}
@@ -123,7 +137,7 @@ export function LmsPicker({ season, round, now, games, used }: { season: number;
           );
         })}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -142,14 +156,11 @@ export function LmsNudge({ season, round }: { season: number; round: number }) {
   }, [season, round]);
   if (!show) return null;
   return (
-    <p className="mt-2 flex items-start gap-2.5 text-[14px] text-ink-2">
-      <Pictogram name="crown" size={20} className="mt-px text-ink-3" />
-      <span>
-        <Link href="/last-man-standing" className="font-semibold text-ink underline underline-offset-2 hover:text-lime-fg">
-          You&rsquo;re still in last man standing
-        </Link>
-        . Pick a team for Round {round}.
-      </span>
+    <p>
+      <Link href="/last-man-standing" className="link">
+        You&rsquo;re still in last man standing
+      </Link>
+      . Pick a team for Round {round}.
     </p>
   );
 }

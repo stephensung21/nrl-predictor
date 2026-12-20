@@ -3,23 +3,16 @@
 // The groups page (docs/superpowers/specs/2026-11-24-tipping-groups-design.md): your groups, each
 // with its share link and members; the owner's controls; leaving; and starting a new group.
 
-import { Spot } from "./art/spot";
 import { RuleStrip } from "./art/diagrams";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, Copy, Check } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { createAuthStore } from "@/lib/auth";
 import { createGroupStore, groupCookie, groupNameProblem, joinLink, MAX_GROUPS, type Group } from "@/lib/groups";
 import { YOU_ID } from "@/lib/sample";
+import { PageSheet } from "./page-message";
 import { tippingLive } from "@/lib/supabase";
-
-const pill =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-lime px-5 py-3 text-[15px] font-bold text-lime-ink hover:bg-lime-hover disabled:opacity-60";
-const quiet =
-  "inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-semibold text-ink-2 ring-1 ring-line ring-inset hover:text-ink hover:ring-ink-3";
-const field =
-  "h-12 w-full rounded-lg bg-raised px-3 text-[16px] text-ink ring-1 ring-line ring-inset placeholder:text-ink-3 focus:ring-2 focus:ring-lime-fg focus:outline-none";
 
 type State = { kind: "loading" } | { kind: "signed-out" } | { kind: "no-profile" } | { kind: "ready"; you: string; groups: Group[] };
 
@@ -51,45 +44,36 @@ export function GroupsPanel() {
     }
   };
 
-  if (state.kind === "loading") return <p className="pt-10 text-[15px] text-ink-3">Loading&hellip;</p>;
+  if (state.kind === "loading") return <p className="pt-10 text-muted">Loading&hellip;</p>;
   if (state.kind === "signed-out" || state.kind === "no-profile") {
     const out = state.kind === "signed-out";
     return (
-      <section className="pt-12">
-        <Spot name={out ? "whistle" : "huddle"} className="mb-5" />
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold uppercase">{out ? "Sign in for groups." : "Join the comp first."}</h1>
-        <p className="mt-4 max-w-[38ch] text-[16px] leading-relaxed text-ink-2">
+      <PageSheet title={out ? "Sign in for groups." : "Join the comp first."}>
+        <p className="mt-2 mb-5 max-w-[45ch]">
           A group is a ladder of your own mates, alongside the global one. {out ? "Sign in to start one or see yours." : "Three quick things and you’re in."}
         </p>
-        <Link href={out ? "/sign-in" : "/join"} className={`${pill} mt-6`}>
-          {out ? "Sign in" : "Join the comp"} <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
+        <Link href={out ? "/sign-in" : "/join"} className="key key-press">
+          {out ? "Sign in" : "Join the comp"}
         </Link>
-      </section>
+      </PageSheet>
     );
   }
 
   const { you, groups } = state;
   return (
-    <section>
-      <h1 className="pt-4 pb-3 font-display text-[26px] leading-none font-bold uppercase">Groups</h1>
-      {groups.length === 0 && <Spot name="huddle" className="mb-4" />}
-      <RuleStrip
-        label="How groups work"
-        steps={[
-          { icon: "people", title: "Start a group", note: "Or join one from a link" },
-          { icon: "link", title: "Share its link", note: "Anyone with it can join" },
-          { icon: "crown", title: "Your own ladder", note: "Plus last man standing and the Dally M" },
-          { icon: "tick", title: "Same tips everywhere", note: "Nothing to tip twice" },
-        ]}
-      />
+    <section className="pt-4">
+      <h1 className="headline">Groups</h1>
+      <p className="support mt-1">
+        {groups.length === 0 ? "Your own ladder, with just your mates" : groups.length === 1 ? "You’re in one group" : `You’re in ${groups.length} groups`}
+      </p>
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-miss">
+        <p role="alert" className="mt-4 font-semibold text-miss">
           {error}
         </p>
       )}
 
       {groups.length > 0 && (
-        <ul className="mt-6 border-t border-line">
+        <ul className="lg:grid lg:grid-cols-2 lg:gap-x-16">
           {groups.map((g) => (
             <GroupRow key={g.id} group={g} you={you} act={act} />
           ))}
@@ -99,8 +83,18 @@ export function GroupsPanel() {
       {groups.length < MAX_GROUPS ? (
         <StartGroup first={groups.length === 0} onStart={(name) => act(() => store.create(name))} />
       ) : (
-        <p className="mt-8 text-[14px] text-ink-3">You&rsquo;re in {MAX_GROUPS} groups, the most you can be. Leave one to start another.</p>
+        <p className="support mt-10">You&rsquo;re in {MAX_GROUPS} groups, the most you can be. Leave one to start another.</p>
       )}
+
+      <RuleStrip
+        label="How groups work"
+        steps={[
+          { icon: "people", title: "Start a group", note: "Or join one from a link" },
+          { icon: "link", title: "Share its link", note: "Anyone with it can join" },
+          { icon: "crown", title: "Your own ladder", note: "Plus last man standing and the Dally M" },
+          { icon: "tick", title: "Same tips everywhere", note: "Nothing to tip twice" },
+        ]}
+      />
     </section>
   );
 }
@@ -110,7 +104,8 @@ function StartGroup({ first, onStart }: { first: boolean; onStart: (name: string
   const [problem, setProblem] = useState<string | null>(null);
   return (
     <form
-      className="mt-8"
+      // With no groups yet, starting one is the page's job, so it's on the pear sheet.
+      className={`max-w-[34rem] ${first ? "sheet mt-6" : "mt-12"}`}
       onSubmit={async (e) => {
         e.preventDefault();
         const p = groupNameProblem(name);
@@ -120,33 +115,35 @@ function StartGroup({ first, onStart }: { first: boolean; onStart: (name: string
         setName("");
       }}
     >
-      <h2 className="font-display text-[24px] leading-none font-bold uppercase">{first ? "Start a group" : "Start another"}</h2>
-      <label htmlFor="group-name" className="mt-4 block text-[13px] font-semibold text-ink-2">
-        Its name
-      </label>
-      <div className="mt-1.5 flex gap-2">
-        <input
-          id="group-name"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setProblem(null);
-          }}
-          maxLength={30}
-          placeholder="e.g. The boys"
-          className={field}
-          aria-invalid={!!problem}
-          aria-describedby={problem ? "group-name-problem" : undefined}
-        />
-        <button type="submit" className={`${pill} shrink-0`}>
-          Start it
-        </button>
+      <div className={first ? "sheet-in" : ""}>
+        <h2 className={first ? undefined : "title"}>{first ? "Start a group" : "Start another group"}</h2>
+        <label htmlFor="group-name" className="mt-4 block font-semibold">
+          Its name
+        </label>
+        <div className="mt-2 flex gap-3">
+          <input
+            id="group-name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setProblem(null);
+            }}
+            maxLength={30}
+            placeholder="e.g. The boys"
+            className="field min-w-0 flex-1 px-3"
+            aria-invalid={!!problem}
+            aria-describedby={problem ? "group-name-problem" : undefined}
+          />
+          <button type="submit" className={`key ${first ? "key-press" : ""}`}>
+            Start it
+          </button>
+        </div>
+        {problem && (
+          <p id="group-name-problem" className={`mt-2 font-semibold ${first ? "" : "text-miss"}`}>
+            {problem}
+          </p>
+        )}
       </div>
-      {problem && (
-        <p id="group-name-problem" className="mt-1.5 text-[13px] text-miss">
-          {problem}
-        </p>
-      )}
     </form>
   );
 }
@@ -165,36 +162,38 @@ function GroupRow({ group, you, act }: { group: Group; you: string; act: (fn: ()
   const members = [...group.members].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <li className="border-b border-line-soft py-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="font-display text-[22px] leading-none font-bold uppercase">{group.name}</h2>
-        <p className="text-[13px] text-ink-3">
-          {group.members.length} {group.members.length === 1 ? "tipper" : "tippers"}
-          {owner ? " · you run it" : ""}
-        </p>
-      </div>
+    <li className="mt-10">
+      <h2 className="title">{group.name}</h2>
+      <p className="support mt-1">
+        {group.members.length} {group.members.length === 1 ? "tipper" : "tippers"}
+        {owner ? ", and you run it" : ""}
+      </p>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={quiet}
-          onClick={() => {
-            document.cookie = groupCookie(group.id);
-            router.push("/tipping/ladder");
-          }}
-        >
-          See its ladder
-        </button>
-      </div>
+      <button
+        type="button"
+        className="key mt-4"
+        onClick={() => {
+          document.cookie = groupCookie(group.id);
+          router.push("/tipping/ladder");
+        }}
+      >
+        See its ladder
+      </button>
 
-      <label htmlFor={`link-${group.id}`} className="mt-4 block text-[13px] font-semibold text-ink-2">
+      <label htmlFor={`link-${group.id}`} className="mt-5 block font-semibold">
         Its link: anyone with it can join
       </label>
-      <div className="mt-1.5 flex gap-2">
-        <input id={`link-${group.id}`} readOnly value={link} className={`${field} text-[14px]`} onFocus={(e) => e.currentTarget.select()} />
+      <div className="mt-2 flex gap-3">
+        <input
+          id={`link-${group.id}`}
+          readOnly
+          value={link}
+          className="field min-w-0 flex-1 px-3 text-ellipsis"
+          onFocus={(e) => e.currentTarget.select()}
+        />
         <button
           type="button"
-          className={`${quiet} shrink-0 gap-1.5`}
+          className="key gap-2"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(link);
@@ -203,22 +202,24 @@ function GroupRow({ group, you, act }: { group: Group; you: string; act: (fn: ()
             } catch {}
           }}
         >
-          {copied ? <Check className="size-4 text-lime-fg" strokeWidth={3} aria-hidden /> : <Copy className="size-4" aria-hidden />}
+          {copied ? <Check className="size-4 text-mint-deep" strokeWidth={3} aria-hidden /> : <Copy className="size-4" aria-hidden />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
 
-      <h3 className="mt-5 text-[13px] font-semibold text-ink-2">Who&rsquo;s in</h3>
-      <ul className="mt-1">
+      <h3 className="mt-5 font-semibold">Who&rsquo;s in</h3>
+      <ul className="rows">
         {members.map((m) => (
-          <li key={m.id} className="flex min-h-11 items-center justify-between gap-3 border-b border-line-soft last:border-b-0">
-            <span className={`text-[15px] ${m.id === you ? "font-semibold text-ink" : "text-ink-2"}`}>
-              {m.name}
-              {m.id === you ? " (you)" : ""}
-              {m.id === group.owner ? <span className="ml-1.5 text-[12px] font-normal text-ink-3">runs it</span> : null}
+          <li key={m.id}>
+            <span className="min-w-0 flex-1">
+              {m.id === you ? <mark className="font-semibold">{m.name}</mark> : m.name}
+              <span className="caption">
+                {m.id === you ? " you" : ""}
+                {m.id === group.owner ? " runs it" : ""}
+              </span>
             </span>
             {owner && m.id !== you && (
-              <button type="button" className="min-h-11 px-2 text-[13px] font-semibold text-ink-3 hover:text-miss" onClick={() => act(() => store.remove(group.id, m.id))}>
+              <button type="button" className="link-row px-1 text-muted underline hover:text-miss" onClick={() => act(() => store.remove(group.id, m.id))}>
                 Remove<span className="sr-only"> {m.name}</span>
               </button>
             )}
@@ -228,63 +229,64 @@ function GroupRow({ group, you, act }: { group: Group; you: string; act: (fn: ()
 
       {owner && renaming && (
         <form
-          className="mt-4 flex gap-2"
+          className="mt-4"
           onSubmit={async (e) => {
             e.preventDefault();
             await act(() => store.rename(group.id, name));
             setRenaming(false);
           }}
         >
-          <label htmlFor={`rename-${group.id}`} className="sr-only">
+          <label htmlFor={`rename-${group.id}`} className="font-semibold">
             New name for {group.name}
           </label>
-          <input id={`rename-${group.id}`} value={name} onChange={(e) => setName(e.target.value)} maxLength={30} className={field} />
-          <button type="submit" className={`${pill} shrink-0`}>
-            Save
-          </button>
+          <div className="mt-2 flex gap-3">
+            <input id={`rename-${group.id}`} value={name} onChange={(e) => setName(e.target.value)} maxLength={30} className="field min-w-0 flex-1 px-3" />
+            <button type="submit" className="key">
+              Save
+            </button>
+          </div>
         </form>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {owner && !renaming && (
-          <button type="button" className={quiet} onClick={() => setRenaming(true)}>
-            Rename
-          </button>
-        )}
-        {owner && (
-          <button type="button" className={quiet} onClick={() => act(() => store.resetCode(group.id))}>
-            New link
-          </button>
-        )}
-        {confirm ? (
-          <>
+      {confirm ? (
+        <div className="panel mt-4 p-5">
+          <p className="font-semibold">{confirm === "delete" ? `Delete ${group.name} for everyone in it?` : `Leave ${group.name}?`}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
-              className={`${quiet} text-miss ring-miss`}
+              className="key key-miss"
               onClick={() => act(() => (confirm === "delete" ? store.deleteGroup(group.id) : store.leave(group.id)))}
             >
-              {confirm === "delete" ? `Yes, delete ${group.name}` : `Yes, leave ${group.name}`}
+              {confirm === "delete" ? "Yes, delete it" : "Yes, leave"}
             </button>
-            <button type="button" className={quiet} onClick={() => setConfirm(null)}>
+            <button type="button" className="key" onClick={() => setConfirm(null)}>
               Keep it
             </button>
-          </>
-        ) : (
-          <>
-            <button type="button" className={quiet} onClick={() => setConfirm("leave")}>
-              Leave
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2">
+          {owner && !renaming && (
+            <button type="button" className="key key-small" onClick={() => setRenaming(true)}>
+              Rename
             </button>
-            {owner && (
-              <button type="button" className={quiet} onClick={() => setConfirm("delete")}>
-                Delete group
-              </button>
-            )}
-          </>
-        )}
-      </div>
-      {owner && (
-        <p className="mt-2 text-[13px] text-ink-3">A new link stops the old one working. If you leave, the longest-standing member runs it.</p>
+          )}
+          {owner && (
+            <button type="button" className="key key-small" onClick={() => act(() => store.resetCode(group.id))}>
+              New link
+            </button>
+          )}
+          <button type="button" className="key key-small" onClick={() => setConfirm("leave")}>
+            Leave
+          </button>
+          {owner && (
+            <button type="button" className="key key-small" onClick={() => setConfirm("delete")}>
+              Delete group
+            </button>
+          )}
+        </div>
       )}
+      {owner && <p className="support mt-3">A new link stops the old one working. If you leave, the longest-standing member runs it.</p>}
     </li>
   );
 }

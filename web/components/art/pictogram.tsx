@@ -154,7 +154,9 @@ export function Pictogram({
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}
       data-pictogram={name}
-      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
     >
       {PATHS[name]}
     </svg>

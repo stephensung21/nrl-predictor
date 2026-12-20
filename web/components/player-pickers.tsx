@@ -6,17 +6,14 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
-const field =
-  "h-11 rounded-md bg-raised px-2 text-[15px] font-semibold text-ink ring-1 ring-line ring-inset transition-shadow hover:ring-ink-3 focus:ring-2 focus:ring-lime-fg focus:outline-none";
-
 /** A select that sets one query parameter, keeping the others. */
 export function QuerySelect({
-  label, param, value, options, query, path = "/players",
-}: { label: string; param: string; value: string; options: { value: string; label: string }[]; query: Record<string, string>; path?: string }) {
+  label, param, value, options, query, path = "/players", hideLabel = false,
+}: { label: string; hideLabel?: boolean; param: string; value: string; options: { value: string; label: string }[]; query: Record<string, string>; path?: string }) {
   const router = useRouter();
   return (
-    <label className="flex items-center gap-2 text-[13px] text-ink-3">
-      {label}
+    <label className="support flex items-center gap-2">
+      <span className={hideLabel ? "sr-only" : ""}>{label}</span>
       <select
         value={value}
         onChange={(e) => {
@@ -27,7 +24,7 @@ export function QuerySelect({
           }
           router.push(`${path}?${q}`, { scroll: false });
         }}
-        className={`${field} font-score text-[16px]`}
+        className="field px-3 font-semibold text-ink"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -64,7 +61,7 @@ export function PlayerSearch({
         setMiss(!open(text));
       }}
     >
-      <label htmlFor={`${listId}-input`} className="block text-[13px] font-semibold text-ink-3">
+      <label htmlFor={`${listId}-input`} className="font-semibold">
         Find a player
       </label>
       <input
@@ -79,7 +76,8 @@ export function PlayerSearch({
         placeholder="Start typing a name"
         autoComplete="off"
         aria-describedby={miss ? `${listId}-miss` : undefined}
-        className={`${field} mt-1.5 w-full px-3 font-sans font-medium placeholder:font-normal placeholder:text-ink-3`}
+        aria-invalid={miss}
+        className="field mt-2 w-full px-3"
       />
       <datalist id={listId}>
         {players.map((p) => (
@@ -87,7 +85,7 @@ export function PlayerSearch({
         ))}
       </datalist>
       {miss && (
-        <p id={`${listId}-miss`} className="mt-1.5 text-[13px] text-miss">
+        <p id={`${listId}-miss`} className="mt-2 font-semibold text-miss">
           No player by that name this season. Try part of a surname.
         </p>
       )}

@@ -20,6 +20,8 @@ export interface TipStore {
   setTip(season: number, round: number, matchId: string, team: TeamName): Promise<void>;
   /** Saves several tips at once (Auto Pick), all or none. Rejects if any game has locked. */
   setTips(season: number, round: number, tips: Record<string, TeamName>): Promise<void>;
+  /** Takes tips back (undoing Auto Pick), each with its margin. Rejects if any game has locked. */
+  clearTips(season: number, round: number, matchIds: string[]): Promise<void>;
   setMargin(season: number, round: number, margin: number | null): Promise<void>;
 }
 
@@ -60,6 +62,11 @@ export class BrowserTipStore implements TipStore {
   async setTips(season: number, round: number, tips: Record<string, TeamName>) {
     if (Object.keys(tips).some(this.isLocked)) throw new LockedError();
     await this.write(season, round, (r) => ({ ...r, tips: { ...r.tips, ...tips } }));
+  }
+
+  async clearTips(season: number, round: number, matchIds: string[]) {
+    if (matchIds.some(this.isLocked)) throw new LockedError();
+    await this.write(season, round, (r) => ({ ...r, tips: Object.fromEntries(Object.entries(r.tips).filter(([id]) => !matchIds.includes(id))) }));
   }
 
   async setMargin(season: number, round: number, margin: number | null) {
@@ -128,6 +135,16 @@ export class SupabaseTipStore implements TipStore {
     const { error } = await this.sb.from("tips").upsert(rows, { onConflict: "user_id,match_id" });
     if (error?.code === RLS_DENIED) throw new LockedError();
     if (error) throw error;
+  }
+
+  async clearTips(_season: number, _round: number, matchIds: string[]) {
+    if (matchIds.some(this.isLocked)) throw new LockedError();
+    const user = await this.userId();
+    const { data, error } = await this.sb
+      .from("tips").delete().eq("user_id", user).in("match_id", matchIds.map(Number)).select("match_id");
+    if (error) throw error;
+    // Row-level security hides a locked row from a delete rather than refusing it.
+    if (data.length < matchIds.length) throw new LockedError();
   }
 
   async setMargin(season: number, round: number, margin: number | null) {
