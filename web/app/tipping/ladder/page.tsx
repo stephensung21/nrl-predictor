@@ -110,9 +110,17 @@ function Ladder({ view, youId, groups }: { view: LadderView; youId: string; grou
       <GroupSwitcher choice={choiceOf(groups)} />
 
       <Standing ladder={ladder} youId={youId} />
-      <LadderTable ladder={ladder} tags={tags} form={formFor(ladder)} round={latest.round} youId={youId} />
-      <RoundGrid ladder={ladder} youId={youId} />
-      <Stats stats={stats} />
+      <div className="split">
+        <div>
+          <LadderTable ladder={ladder} tags={tags} form={formFor(ladder)} round={latest.round} youId={youId} />
+        </div>
+        <div className="lg:col-span-2">
+          <RoundGrid ladder={ladder} youId={youId} />
+        </div>
+        <div className="lg:col-start-2 lg:row-start-1">
+          <Stats stats={stats} />
+        </div>
+      </div>
     </>
   );
 }
@@ -122,7 +130,7 @@ function Standing({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) {
   const figures = standingFigures(ladder, youId);
   if (!figures.length) return null;
   return (
-    <dl className="trio mt-5 items-end">
+    <dl className="trio mt-5 max-w-[34rem] items-end">
       {figures.map((f) => (
         <div key={f.label}>
           <dt>{f.label}</dt>

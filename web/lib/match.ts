@@ -6,7 +6,7 @@ import { buildRound, type Game, type RoundView } from "./round";
 import { ARCHIVE, MATCH_DETAILS } from "./sample-archive";
 import { ladderBefore } from "./ladder";
 import { round10, SAMPLE_NOW, tippers, tips } from "./sample";
-import type { MatchDetail, RoundData, Tip } from "./types";
+import type { MatchDetail, RoundData, Tip, Tipper } from "./types";
 import type { TeamName } from "./teams";
 
 export type VoiceId = "model" | "noOdds" | "market" | "elo";
@@ -79,6 +79,22 @@ export function verdictFor(voices: Voice[], past: boolean): Verdict {
     dissent: cap(clause(against, voices.find((v) => v.backs !== model.backs)!.backs)),
     gap: market && market.backs !== model.backs ? Math.abs(Math.round((model.homeProb - market.homeProb) * 100)) : undefined,
   };
+}
+
+export type TeamTips = { team: TeamName; tippers: { name: string; you: boolean }[] };
+
+/** Who in the comp tipped each side, home first. Only once the game has kicked off: until then
+ *  everyone's tips are hidden. The Model isn't in it, since the page already leads with its call. */
+export function tipsOn(game: Game, tips: Tip[], tippers: Tipper[], youId?: string): TeamTips[] | null {
+  if (game.status === "upcoming" || game.status === "postponed") return null;
+  const on = tips.filter((t) => t.matchId === game.match.id);
+  const sides = [game.match.home, game.match.away].map((team) => ({
+    team,
+    tippers: tippers
+      .filter((t) => !t.isModel && on.some((x) => x.tipperId === t.id && x.team === team))
+      .map((t) => ({ name: t.name, you: t.id === youId })),
+  }));
+  return sides.some((s) => s.tippers.length) ? sides : null;
 }
 
 /* ---------- Sample lookup (until Supabase) ---------- */

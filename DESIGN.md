@@ -151,7 +151,7 @@ components:
 
 # Design System: Full Credit
 
-The direction is Hum, chosen by the owner on 19 December 2026 from three working mockups. The reference pages are `design/directions/hum/`: Home and Tips, each in light and dark. Colour values here were read from that folder's `tokens.css`. Home, Tips and the Ladder are built in `web/` from these rules: tokens and shared classes are in `web/app/globals.css`. The other pages are still to be designed, so anything marked *provisional* below is a plan, not yet seen on a page.
+The direction is Hum, chosen by the owner on 19 December 2026 from three working mockups. The reference pages are `design/directions/hum/`: Home and Tips, each in light and dark. Colour values here were read from that folder's `tokens.css`. Every page in `web/` is built from these rules: tokens and shared classes are in `web/app/globals.css`. The site has two layouts, one for phones and tablets and one for laptops and up (see Layout). The mockups show only the first.
 
 ## Overview
 
@@ -220,7 +220,7 @@ Chillax is free from Fontshare, and its licence allows hosting it on the site bu
 
 ### Hierarchy
 - **Display** (600, 2.3rem, 1.02): the line on the pear sheet, such as "4 games left to tip".
-- **Headline** (600, 2.074rem, 1.05): the page title. One a page.
+- **Headline** (600, 2.074rem, 1.05): the page title. One a page. 2.6rem from 64rem.
 - **Title** (600, 1.728rem, 1.05): section heads. On a page of many groups, such as the days on Tips, a step down to 1.44rem.
 - **Figure** (600, 2.1rem, 1.1): the numbers people came for. The label goes above, a step smaller.
 - **Body** (500, 1rem, 1.45): everything read, up to 65 characters a line. Supporting lines are 0.9375rem.
@@ -233,11 +233,32 @@ Chillax is free from Fontshare, and its licence allows hosting it on the site bu
 
 ## Layout
 
-One column, 34rem wide and centred, with a 16px gutter. Wide screens get more paper at the sides, not more columns. Charts and wide tables may need more room on the Teams, Players and Odds pages, and that is *provisional*. A wide grid scrolls inside its own box, and the page never scrolls sideways at 390px or at 320px.
+The same pages in two layouts, switching at 64rem (1024px). A wide grid scrolls inside its own box, and the page never scrolls sideways at any width down to 320px.
+
+**Phones and tablets.** One column, 34rem wide and centred, with a 16px gutter. Teams and Model vs market use up to 60rem on a tablet, because their tables and games need it.
+
+**Laptops and up.** The column is 76rem with a 32px gutter, and stops growing there. A page has a main column and a 25rem side column, 64px apart (`split`), or two equal ones (`split-even`). The main column holds what people came to do or read; the side holds what they check beside it:
+
+| Page | Main | Side |
+|---|---|---|
+| Home | the to-do sheet, your tips, this round's games | ladder, last man standing, Dally M |
+| Home, signed out | the other games | the margin game |
+| Tips | the games | the Model's pick switch and Auto Pick, which stay in view |
+| Ladder | the table, then the rounds grid across both | bragging rights |
+| Round | the games | how everyone went |
+| Match | the call, your tip, team lists and the other tabs | win chances, who tipped whom, what drove it |
+| Last man standing | the picks | this game, games won |
+| Dally M (equal) | your votes, the last round's votes | the leaderboard |
+| The Model (equal) | round by round | best calls, worst misses |
+| Players | the rankings | what the numbers mean |
+
+Teams, Model vs market, News, Groups, Admin and a player's stats use the full width in two or three columns. How the Model works has each heading in a left column beside its text. Sign in and join keep the pear sheet at 34rem in the middle.
+
+Games go two abreast in a main column only from 80rem, where the team names fit. Sheets stay inside a column and never run the full 76rem. On a phone the side column follows the main one, except where it has to come first (the Auto Pick panel, a match's win chances).
 
 Spacing uses the 4px scale above. Sections sit 40px apart with no line between them. Rows inside a list are at least 56px tall and split by a Pencil Rule. Everything you can tap is at least 44 by 44px, and the team keys are 64px tall.
 
-At 48rem the bottom tab bar moves under the header and its icons sit beside their names. Nothing else changes place.
+At 48rem the bottom tab bar moves under the header and its icons sit beside their names. At 64rem the name and the tabs share one bar.
 
 A page opens with its title and one line of facts, then the next thing to do, then the rest in order of how often people check it. The full-width band comes last, before the footer.
 
@@ -271,7 +292,7 @@ Torn edges are for paper that runs the width of the column or the page: the head
 ### Buttons
 Thick card that goes down when you press it.
 - **Press key** (54px, Press Ink on pear): the one main action, on the pear sheet. Its label says what happens: "Tip 4 games".
-- **Card key** (46px, or 44px in a row of three): every other button.
+- **Card key** (46px, or 44px in a row of three): every other button. One that deletes something has its label in Miss Red.
 - **Hover and press:** up 2px with a 7px edge, then down 4px with a 1px edge, over 120ms. No scaling.
 - **Focus:** a 2px ring, 2px clear of the key, shown at once.
 - **Disabled:** flat, with no edge and no press: Faded Ink on the pressed step of paper.
@@ -303,16 +324,23 @@ A grid of rounded cells, each with its score written in it. The fill is one gree
 - **Text and number:** card fill, a one-pixel Faded Ink outline, 14px corners, at least 48px tall, text at 16px or more.
 - **Stepper:** the number with a 44px minus and plus either side, on Sugar Paper.
 - **Switch:** 56 by 30px in a 44px target. Faded Ink when off, Deep Mint when on.
-- **Error:** *provisional.* A Miss Red outline with the reason in words under the field.
+- **Choice:** a list of radio rows, each a name with a line under it. The whole row can be tapped.
+- **Error:** a Miss Red outline with the reason in words under the field.
 
 ### Navigation
-Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. Icons are Lucide, 22px, drawn in the text colour. More opens a card menu with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
+Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. From 64rem the tabs are names only, beside the logo in one torn bar that stays at the top, with room for more of them: Last man standing, Teams and Players too, then Groups and News from 80rem. A page with a tab of its own leaves More. Icons are Lucide, 22px, drawn in the text colour. More opens a card menu with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
 
 ### Notices
 A short ink bar above the tab bar for something that just happened. A saved tip says "Saved" beside its own game instead, in Deep Mint.
 
 ### Messages
 A page that is only a message, such as "Sign in to tip.", is the pear sheet when there is something to do. When there is nothing to do, it is a headline on the paper under a small line drawing of posts, a ball or a team sheet.
+
+### Scoreboard
+The top of a match page: the two clubs' tiles at either side with their names below, and the score between them, labelled as the Model's until the game is played. The same shape holds the margin game on the signed-out home page.
+
+### Charts
+Lines on paper with faint rules and no frame. The Model is blue, the bookies' favourite green and Elo orange (`#3987e5`, `#199e70`, `#d95926`), which were checked for colour blindness on both papers; a club's line takes its own colour. Each line ends in a dot with its name and value, a chart of two or more has a key, pointing or the arrow keys show the figures, and "Show as table" gives the same numbers in a table.
 
 ### Win chance bar
 A rounded bar filled from each end in the two clubs' colours, with the underdog's side faded and an ink mark at halfway. The figure is always written beside or below it.

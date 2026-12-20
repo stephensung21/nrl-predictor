@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GameRow, WeatherCredit } from "@/components/game-row";
+import { Spot } from "@/components/art/spot";
 import { RecapPanel, RoundHeading, StepLink } from "@/components/home-sections";
 import { SampleNote } from "@/components/sample-note";
 import { emptyCopy } from "@/lib/copy";
@@ -45,18 +46,19 @@ export default async function RoundPage({ params }: Props) {
     const future = round > CURRENT_ROUND;
     return (
       <main>
-        <div className="flex items-center justify-between gap-3 pt-4 pb-3">
-          <h1 className="font-display text-[26px] leading-none font-bold">Round {round}</h1>
+        <div className="flex items-center justify-between gap-3 pt-4">
+          <h1 className="headline">Round {round}</h1>
           <nav aria-label="Rounds" className="flex gap-2">
             <StepLink to={prev} dir="prev" />
             <StepLink to={next} dir="next" />
           </nav>
         </div>
-        <section className="pt-10 pb-4">
-          <p className="font-display text-[40px] leading-[0.92] font-bold">
+        <section className="pt-10">
+          <Spot name={future ? "team-sheet" : "empty-pitch"} className="mb-6" />
+          <h2 className="title">
             {future ? (round === CURRENT_ROUND + 1 ? emptyCopy.pending.title : "Not predicted yet.") : "No sample for this round."}
-          </p>
-          <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">
+          </h2>
+          <p className="mt-3 max-w-[45ch] text-ink-2">
             {future
               ? round === CURRENT_ROUND + 1
                 ? emptyCopy.pending.body
@@ -75,13 +77,19 @@ export default async function RoundPage({ params }: Props) {
   return (
     <main>
       <RoundHeading view={view} prev={prev} next={next} />
-      <RecapPanel view={view} signedIn youId={YOU_ID} tipsBy={tipsBy} heading={false} />
-      <h2 className="mt-9 mb-1 font-display text-[24px] leading-none font-bold">Results</h2>
-      <ul className="divide-y divide-line-soft">
-        {view.games.map((g) => (
-          <GameRow key={g.match.id} game={g} />
-        ))}
-      </ul>
+      <div className="split">
+        <div className="lg:col-start-2 lg:row-start-1">
+          <RecapPanel view={view} signedIn youId={YOU_ID} tipsBy={tipsBy} heading={false} />
+        </div>
+        <div>
+          <h2 className="title mt-10">Results</h2>
+          <ul className="gamegrid mt-2 max-lg:divide-y max-lg:divide-rule">
+            {view.games.map((g) => (
+              <GameRow key={g.match.id} game={g} />
+            ))}
+          </ul>
+        </div>
+      </div>
       <SampleNote>
         The real 2026 Round {round} replay: Tuesday predictions and the actual results. Tippers, tips and the ladder are made up.
       </SampleNote>
@@ -104,32 +112,38 @@ function LiveRoundPage({ live, comp }: { live: LiveRound; comp: RoundComp | null
   const prev = to(live.rounds.filter((r) => r.round < round).at(-1));
   const next = to(live.rounds.find((r) => r.round > round));
   const done = view.games.filter((g) => g.status === "final");
+  const scored = comp != null && view.phase === "recap";
   const tipsBy = (id: string) => view.games.map((g) => comp?.tips.find((t) => t.tipperId === id && t.matchId === g.match.id)?.team);
   return (
     <main>
       <RoundHeading view={view} prev={prev} next={next} />
-      {comp && view.phase === "recap" ? (
-        <>
-          {comp.groups && <GroupSwitcher choice={comp.groups} />}
-          <RecapPanel view={view} signedIn youId={comp.youId} tipsBy={tipsBy} heading={false} />
-        </>
-      ) : (
-        done.length > 0 && (
-          <p className="mt-1 text-[15px] text-ink-2">
-            The Model tipped {done.filter((g) => g.modelCorrect).length} of {done.length}
-            {done.length < view.games.length ? " so far" : ""}
-            {comp && `; you ${done.filter((g) => g.yourCorrect).length}`}.
-          </p>
-        )
-      )}
-      {live.recap && <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{live.recap}</p>}
-      <h2 className="mt-9 mb-1 font-display text-[24px] leading-none font-bold">{done.length ? "Results" : "Games"}</h2>
-      <ul className="divide-y divide-line-soft">
-        {view.games.map((g) => (
-          <GameRow key={g.match.id} game={g} />
-        ))}
-      </ul>
-      <WeatherCredit games={view.games} />
+      {scored && comp.groups && <GroupSwitcher choice={comp.groups} />}
+      {/* Everyone's scores sit beside the games on a wide screen; with none to show, the games get the whole width. */}
+      <div className={scored ? "split" : ""}>
+        <div className={scored ? "lg:col-start-2 lg:row-start-1" : ""}>
+          {scored ? (
+            <RecapPanel view={view} signedIn youId={comp.youId} tipsBy={tipsBy} heading={false} />
+          ) : (
+            done.length > 0 && (
+              <p className="mt-4">
+                The Model tipped {done.filter((g) => g.modelCorrect).length} of {done.length}
+                {done.length < view.games.length ? " so far" : ""}
+                {comp && `; you ${done.filter((g) => g.yourCorrect).length}`}.
+              </p>
+            )
+          )}
+          {live.recap && <p className="mt-4 max-w-[56ch] text-ink-2">{live.recap}</p>}
+        </div>
+        <div>
+          <h2 className="title mt-10">{done.length ? "Results" : "Games"}</h2>
+          <ul className="gamegrid mt-2 max-lg:divide-y max-lg:divide-rule">
+            {view.games.map((g) => (
+              <GameRow key={g.match.id} game={g} />
+            ))}
+          </ul>
+          <WeatherCredit games={view.games} />
+        </div>
+      </div>
     </main>
   );
 }

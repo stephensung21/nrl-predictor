@@ -15,14 +15,15 @@ const ITEMS: Item[] = [
 ];
 
 // Teams (the Elo ratings, until November 2026 at /elo) moved here to make room for the Dally M (a layout
-// with room for more tabs: PLAN_WEB.md §3.1a).
-const MORE = [
-  { href: "/teams", label: "Teams" },
-  { href: "/last-man-standing", label: "Last man standing" },
-  { href: "/groups", label: "Groups" },
-  { href: "/players", label: "Players" },
+// with room for more tabs: PLAN_WEB.md §3.1a). `tab`: the screen width from which it has a tab of its own
+// (lg is 64rem, xl is 80rem) and leaves this menu.
+const MORE: { href: string; label: string; tab?: "lg" | "xl"; adminOnly?: boolean }[] = [
+  { href: "/last-man-standing", label: "Last man standing", tab: "lg" },
+  { href: "/teams", label: "Teams", tab: "lg" },
+  { href: "/players", label: "Players", tab: "lg" },
+  { href: "/groups", label: "Groups", tab: "xl" },
+  { href: "/news", label: "News", tab: "xl" },
   { href: "/odds", label: "Model vs market" },
-  { href: "/news", label: "News" },
   { href: "/model", label: "The Model" },
   { href: "/about", label: "How the Model works" },
   { href: "/account", label: "Your account" },
@@ -51,7 +52,7 @@ function MoreMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
-  const active = MORE.some((m) => pathname.startsWith(m.href));
+  const active = MORE.find((m) => pathname.startsWith(m.href));
   // The last answer shows straight away; a fresh one replaces it (signing in or out changes it).
   const [admin, setAdmin] = useState(false);
   const toggle = () => {
@@ -61,7 +62,7 @@ function MoreMenu() {
     }
     setOpen((o) => !o);
   };
-  const items = MORE.filter((m) => !("adminOnly" in m) || admin);
+  const items = MORE.filter((m) => !m.adminOnly || admin);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -89,7 +90,7 @@ function MoreMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={toggle}
-        data-on={active ? "" : undefined}
+        data-on={active ? (active.tab ?? "") : undefined}
         className="tab"
       >
         <Ellipsis strokeWidth={2} aria-hidden />
@@ -98,7 +99,13 @@ function MoreMenu() {
       {open && (
         <div role="menu" className="menu">
           {items.map((m) => (
-            <Link key={m.href} href={m.href} role="menuitem" aria-current={pathname.startsWith(m.href) ? "page" : undefined}>
+            <Link
+              key={m.href}
+              href={m.href}
+              role="menuitem"
+              aria-current={pathname.startsWith(m.href) ? "page" : undefined}
+              className={m.tab === "lg" ? "lg:hidden" : m.tab === "xl" ? "xl:hidden" : undefined}
+            >
               {m.label}
             </Link>
           ))}
@@ -125,13 +132,14 @@ function FullCreditMark() {
   );
 }
 
-/** The header, and the tabs: fixed to the bottom on a phone, a row under the header from 48rem. */
+/** The header, and the tabs: fixed to the bottom on a phone, a row under the header from 48rem, and beside the
+ *  name in one bar from 64rem, where there's room for more of them. */
 export function AppNav() {
   const pathname = usePathname();
   return (
-    <>
+    <div className="bar">
       <header className="top">
-        <div className="mx-auto w-full max-w-[34rem] px-4">
+        <div className="mx-auto w-full max-w-[34rem] px-4 lg:p-0">
           <Link href="/" className="fc-logo inline-flex min-h-11 items-center gap-3" aria-label="Full Credit, home">
             <FullCreditMark />
             <span>
@@ -151,8 +159,18 @@ export function AppNav() {
             </Link>
           );
         })}
+        {MORE.filter((m) => m.tab).map((m) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            aria-current={pathname.startsWith(m.href) ? "page" : undefined}
+            className={`tab hidden ${m.tab === "lg" ? "lg:flex" : "xl:flex"}`}
+          >
+            {m.label}
+          </Link>
+        ))}
         <MoreMenu />
       </nav>
-    </>
+    </div>
   );
 }

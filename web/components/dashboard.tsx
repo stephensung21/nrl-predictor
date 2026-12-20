@@ -11,6 +11,7 @@ import type { RoundView } from "@/lib/round";
 import { ordinal } from "@/lib/round";
 import { team, teamVars } from "@/lib/teams";
 import { sydney } from "@/lib/time";
+import { GameRow, WeatherCredit } from "./game-row";
 import { GroupSwitcher } from "./group-switcher";
 import { RoundHeading } from "./home-sections";
 import { PlayerPhoto } from "./player-photo";
@@ -268,12 +269,29 @@ export function Dashboard({
     <>
       <RoundHeading view={view} />
       {groups && <GroupSwitcher choice={groups} />}
-      <TodoSheet items={items} view={view} firstLock={firstLock} />
-      {!tilesOnSheet && <TipsGlance view={view} />}
-      <LadderGlance view={view} youId={youId} />
-      {lms && <LmsGlanceSection lms={lms} />}
-      {dallyM && <DallyMGlanceSection dallyM={dallyM} />}
-      <Link href={`/round/${view.season}/${view.round}`} className="roundlink mt-10">
+      <div className="split">
+        <div>
+          <TodoSheet items={items} view={view} firstLock={firstLock} />
+          {!tilesOnSheet && <TipsGlance view={view} />}
+          {/* A wide screen has room for the games themselves; a phone links to them at the end. */}
+          <div className="hidden lg:block">
+            <Section id="games" title="This round" link={{ href: `/round/${view.season}/${view.round}`, label: "Round page" }}>
+              <ul className="gamegrid mt-4">
+                {view.games.map((g) => (
+                  <GameRow key={g.match.id} game={g} />
+                ))}
+              </ul>
+              <WeatherCredit games={view.games} />
+            </Section>
+          </div>
+        </div>
+        <div>
+          <LadderGlance view={view} youId={youId} />
+          {lms && <LmsGlanceSection lms={lms} />}
+          {dallyM && <DallyMGlanceSection dallyM={dallyM} />}
+        </div>
+      </div>
+      <Link href={`/round/${view.season}/${view.round}`} className="roundlink mt-10 lg:hidden">
         Every game this round
         <ChevronRight className="size-5 shrink-0" aria-hidden />
       </Link>

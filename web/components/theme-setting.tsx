@@ -24,15 +24,15 @@ export function ThemeSetting() {
   const pending = loaded !== null && choice !== loaded;
 
   return (
-    <section className="mt-10 border-t border-line-soft pt-5">
+    <section className="mt-10">
       <fieldset>
-        <legend className="text-[16px] font-semibold text-ink">Appearance</legend>
-        <p className="mt-1 text-[13px] text-ink-3">Saved in this browser. Changes apply when you refresh the page.</p>
-        <div className="mt-2 space-y-1 border-y border-line-soft py-1">
+        <legend className="title-s font-semibold">Appearance</legend>
+        <p className="support mt-2">Saved in this browser. Changes apply when you refresh the page.</p>
+        <div className="mt-2 lg:grid lg:grid-cols-3 lg:gap-x-10">
           {OPTIONS.map((o) => {
             const on = choice === o.value;
             return (
-              <label key={o.value} className={`flex cursor-pointer items-start gap-3 rounded-md px-2 py-3 ${on ? "bg-lime-wash" : ""}`}>
+              <label key={o.value} className="choice lg:border-t-0">
                 <input
                   type="radio"
                   name="theme"
@@ -42,24 +42,23 @@ export function ThemeSetting() {
                     saveThemeChoice(o.value);
                     setChoice(o.value);
                   }}
-                  className="mt-1 size-4 accent-[var(--color-lime-fg)]"
                 />
                 <span>
-                  <span className={`block text-[15px] font-semibold ${on ? "text-ink" : "text-ink-2"}`}>{o.label}</span>
-                  <span className="block text-[13px] text-ink-3">{o.explain}</span>
+                  <span className="block font-semibold">{o.label}</span>
+                  <span className="support">{o.explain}</span>
                 </span>
               </label>
             );
           })}
         </div>
       </fieldset>
-      <p aria-live="polite" className="mt-3 flex min-h-9 items-center gap-3 text-[14px] font-semibold text-ink-2">
+      <p aria-live="polite" className="mt-2 flex min-h-11 items-center gap-3 font-semibold">
         {pending && (
           <>
             Saved. Refresh to apply.
             <button
               type="button"
-              className="text-ink underline decoration-line hover:decoration-ink-3"
+              className="link link-row"
               onClick={() => window.location.reload()}
             >
               Refresh now

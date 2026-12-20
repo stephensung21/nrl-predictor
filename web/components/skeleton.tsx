@@ -67,12 +67,24 @@ function Board({ tall = false }: { tall?: boolean }) {
   );
 }
 
+/** A wide screen's two columns; on a phone, one under the other. */
+function Split({ children, side }: { children: React.ReactNode; side: React.ReactNode }) {
+  return (
+    <div className="split">
+      <div>{children}</div>
+      <div className="max-lg:hidden">{side}</div>
+    </div>
+  );
+}
+
 /** Any page: a heading and rows. The site-wide fallback (app/loading.tsx). */
 export function PageSkeleton() {
   return (
     <Frame label="the page">
       <Heading />
-      <Rows count={6} />
+      <Split side={<Rows count={4} />}>
+        <Rows count={6} />
+      </Split>
     </Frame>
   );
 }
@@ -82,10 +94,12 @@ export function RoundSkeleton() {
   return (
     <Frame label="the round">
       <Heading wide />
-      <Board />
-      <div className="mt-2">
-        <Rows count={6} pitch />
-      </div>
+      <Split side={<Rows count={5} />}>
+        <Board />
+        <div className="mt-2">
+          <Rows count={6} pitch />
+        </div>
+      </Split>
     </Frame>
   );
 }
@@ -95,10 +109,12 @@ export function MatchSkeleton() {
   return (
     <Frame label="the game">
       <Heading />
-      <Board tall />
-      <div className="mt-6">
-        <Rows count={4} />
-      </div>
+      <Split side={<Rows count={4} pitch />}>
+        <Board tall />
+        <div className="mt-6">
+          <Rows count={4} />
+        </div>
+      </Split>
     </Frame>
   );
 }
@@ -108,18 +124,24 @@ export function TipsSkeleton() {
   return (
     <Frame label="your tips">
       <Heading wide />
-      <div aria-hidden className="panel h-[68px]" />
-      <ul aria-hidden className="mt-10 space-y-6">
-        {Array.from({ length: 5 }, (_, i) => (
-          <li key={i}>
-            <Block className="h-4 w-1/2" />
-            <div className="duel mt-2">
-              <span className="panel block min-h-16 rounded-stock" />
-              <span className="panel block min-h-16 rounded-stock" />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="split">
+        <div className="lg:col-start-2 lg:row-start-1">
+          <div aria-hidden className="panel h-[130px]" />
+        </div>
+        <div className="lg:col-start-1 lg:row-start-1">
+          <ul aria-hidden className="mt-10 grid gap-x-10 gap-y-6 xl:grid-cols-2">
+            {Array.from({ length: 6 }, (_, i) => (
+              <li key={i}>
+                <Block className="h-4 w-1/2" />
+                <div className="duel mt-2">
+                  <span className="panel block min-h-16 rounded-stock" />
+                  <span className="panel block min-h-16 rounded-stock" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </Frame>
   );
 }
@@ -129,14 +151,16 @@ export function LadderSkeleton() {
   return (
     <Frame label="the ladder">
       <Heading />
-      <div aria-hidden className="trio">
+      <div aria-hidden className="trio max-w-[34rem]">
         {[0, 1, 2].map((i) => (
           <Block key={i} className="h-14" />
         ))}
       </div>
-      <div className="mt-8">
-        <Rows count={6} />
-      </div>
+      <Split side={<Rows count={3} />}>
+        <div className="mt-8">
+          <Rows count={6} />
+        </div>
+      </Split>
     </Frame>
   );
 }
@@ -146,7 +170,7 @@ export function ChartSkeleton() {
   return (
     <Frame label="the page">
       <Heading wide />
-      <div aria-hidden className="panel h-[200px]" />
+      <div aria-hidden className="panel h-[200px] lg:h-[280px]" />
       <div className="mt-4">
         <Rows count={5} />
       </div>

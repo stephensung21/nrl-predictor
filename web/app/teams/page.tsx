@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RuleStrip } from "@/components/art/diagrams";
 import Link from "next/link";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Flame, Snowflake } from "lucide-react";
 import { EloSeasonChart, EloTeamChart, SeasonPicker } from "@/components/elo-charts";
 import { TableView } from "@/components/charts";
 import { FormLamps } from "@/components/form-lamps";
@@ -14,8 +14,8 @@ import { TEAMS, type TeamName } from "@/lib/teams";
 
 export const metadata: Metadata = { title: "Teams · Full Credit" };
 
-/** Data pages get a wider column on desktop (DESIGN.md, wide data pages). */
-const WIDE = "md:relative md:left-1/2 md:w-[min(60rem,calc(100vw-4rem))] md:-translate-x-1/2";
+/** The ratings table and its charts need more room than one column on a wide screen (DESIGN.md, Layout). */
+const WIDE = "md:relative md:left-1/2 md:w-[min(60rem,calc(100vw-4rem))] md:-translate-x-1/2 lg:static lg:w-auto lg:translate-x-0";
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
@@ -27,8 +27,7 @@ function signed1(n: number) {
   return r === 0 ? "0.0" : `${r > 0 ? "+" : "−"}${Math.abs(r).toFixed(1)}`;
 }
 
-/** "18–6", with draws as a third figure ("10–5–1"). */
-const recordText = ({ won, lost, drawn }: EloRow["record"]) => `${won}–${lost}${drawn ? `–${drawn}` : ""}`;
+const recordText = ({ won, lost, drawn }: EloRow["record"]) => `Won ${won}, lost ${lost}${drawn ? `, drew ${drawn}` : ""}`;
 
 export default async function TeamsPage({ searchParams }: Props) {
   const q = await searchParams;
@@ -52,68 +51,45 @@ export default async function TeamsPage({ searchParams }: Props) {
 
   return (
     <main className={WIDE}>
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 pt-4">
         <div>
-          <h1 className="font-display text-[26px] leading-none font-bold">Teams</h1>
-          <p className="mt-1.5 text-[13px] text-ink-3">
+          <h1 className="headline">Teams</h1>
+          <p className="support mt-1">
             {current ? `Elo ratings after ${lastLabel}, ${season}` : `${season}, final Elo ratings after ${lastLabel}`}
           </p>
         </div>
         <SeasonPicker seasons={src.seasons} value={season} team={pickedTeam} />
       </div>
 
-      <RuleStrip
-        className="mt-3 max-w-[48rem]"
-        label="How Elo works"
-        steps={[
-          { icon: "ratings", title: "Results move ratings", note: "Beating a strong team earns more" },
-          { icon: "dial", title: `100 points ≈ ${gap100}%`, note: "Chance of winning, before home advantage" },
-          { icon: "posts", title: `Home: +${HOME_ADVANTAGE} points`, note: "Added for a team at its own ground" },
-          { icon: "calendar", title: "Back toward 1500", note: "Every rating drifts over the off-season" },
-        ]}
-      />
-
-      <section aria-labelledby="ratings" className="mt-5">
+      <section aria-labelledby="ratings" className="mt-6">
         <h2 id="ratings" className="sr-only">
           Ratings
         </h2>
-        <table className="w-full border-collapse text-left">
+        <table className="ladder ladder-wide">
           <thead>
-            <tr className="border-b border-line text-[12px] font-semibold text-ink-3">
-              <th scope="col" className="w-8 py-2 pl-2 font-semibold md:w-12 md:pl-3">
+            <tr>
+              <th scope="col">
                 <span className="sr-only">Rank</span>
               </th>
-              <th scope="col" className="py-2 font-semibold">
-                Team
+              <th scope="col">Team</th>
+              <th scope="col" className="wide">
+                Last five
               </th>
-              <th scope="col" className="w-12 py-2 text-right font-semibold md:w-16">
-                Elo
+              <th scope="col" className="wide">
+                Close games won
               </th>
-              <th scope="col" className="w-12 py-2 text-right font-semibold md:w-16">
-                {current ? "Week" : "Season"}
+              <th scope="col" className="wide">
+                Points diff
               </th>
-              <th scope="col" className="w-12 py-2 text-right font-semibold md:w-16">
-                <span aria-hidden>W–L</span>
-                <span className="sr-only">Won–lost</span>
+              <th scope="col" className="wide">
+                Start
               </th>
-              <th scope="col" className="hidden w-16 py-2 text-right font-semibold md:table-cell">
-                <span aria-hidden>PD</span>
-                <span className="sr-only">Points difference</span>
-              </th>
-              <th scope="col" className="w-14 py-2 pr-2 text-right font-semibold md:w-16 md:pr-0">
+              <th scope="col">{current ? "Week" : "Season"}</th>
+              <th scope="col">
                 <span aria-hidden>v Elo</span>
                 <span className="sr-only">Wins against Elo&rsquo;s expectation</span>
               </th>
-              <th scope="col" className="hidden w-16 py-2 text-right font-semibold md:table-cell">
-                <span aria-hidden>Close</span>
-                <span className="sr-only">Record in close games</span>
-              </th>
-              <th scope="col" className="hidden w-28 py-2 text-right font-semibold md:table-cell">
-                Last 5
-              </th>
-              <th scope="col" className="hidden w-[4.25rem] py-2 pr-3 text-right font-semibold md:table-cell">
-                Start
-              </th>
+              <th scope="col">Elo</th>
             </tr>
           </thead>
           <tbody>
@@ -123,133 +99,132 @@ export default async function TeamsPage({ searchParams }: Props) {
               // Both from the printed (rounded) numbers, so the column always equals what's shown.
               const change = current ? r.change : Math.round(r.rating) - Math.round(r.start);
               const bye = current && r.bye;
+              const close = r.record.closeWon + r.record.closeLost;
               return (
-                <tr key={r.team} className={`border-b border-line-soft ${picked ? "bg-raised" : ""}`}>
-                  <td className="py-2 pl-2 font-score text-[16px] font-semibold text-ink-3 md:pl-3">{r.rank}</td>
-                  <td className="py-2">
-                    <Link
-                      href={teamHref(r.team)}
-                      scroll={false}
-                      className="flex items-center gap-2 text-[14px] text-ink hover:underline"
-                      aria-current={picked ? "true" : undefined}
-                    >
+                <tr key={r.team}>
+                  <td className="rank">{r.rank}</td>
+                  <th scope="row">
+                    <Link href={teamHref(r.team)} scroll={false} className="flex min-h-11 items-center gap-3 hover:underline" aria-current={picked ? "true" : undefined}>
                       <TeamBadge name={r.team} size="sm" />
-                      <span className="flex min-w-0 flex-col md:flex-row md:items-center md:gap-2">
-                        <span className={`whitespace-nowrap ${picked ? "font-semibold" : ""}`}>{r.team}</span>
-                        {r.team === yours && <span className="text-[11px] font-bold text-lime-fg">Yours</span>}
+                      <span className="min-w-0">
+                        {r.team}
+                        <span className="caption block font-medium">{recordText(r.record)}</span>
+                        {r.team === yours && <span className="caption block font-medium text-mint-deep">Your team</span>}
                       </span>
                     </Link>
+                  </th>
+                  <td className="wide">
+                    <FormLamps games={r.record.form} />
                   </td>
-                  <td className="py-2 text-right font-score text-[19px] font-bold text-ink">{Math.round(r.rating)}</td>
-                  <td className="py-2 text-right">
+                  <td className="wide">{close ? `${r.record.closeWon} of ${close}` : "None"}</td>
+                  <td className="wide">{signed(r.pointsDiff)}</td>
+                  <td className="wide">{Math.round(r.start)}</td>
+                  <td>
                     {bye ? (
-                      <span className="text-[12px] text-ink-3">Bye</span>
+                      "Bye"
                     ) : change == null || Math.round(change) === 0 ? (
-                      <span className="text-[12px] text-ink-3">
-                        –<span className="sr-only">no change</span>
-                      </span>
+                      <>
+                        0<span className="sr-only">, no change</span>
+                      </>
                     ) : (
-                      <span className="inline-flex items-center justify-end gap-0.5 font-score text-[14px] text-ink-2">
+                      <span className="inline-flex items-center justify-end gap-0.5">
                         {change > 0 ? <ArrowUp className="size-3" strokeWidth={2.5} aria-hidden /> : <ArrowDown className="size-3" strokeWidth={2.5} aria-hidden />}
                         {Math.abs(Math.round(change))}
                         <span className="sr-only">{change > 0 ? " up" : " down"}</span>
                       </span>
                     )}
                   </td>
-                  <td className="py-2 text-right font-score text-[16px] font-semibold whitespace-nowrap text-ink-2">
-                    {recordText(r.record)}
-                    <span className="sr-only">
-                      {" "}
-                      ({r.record.won} won, {r.record.lost} lost{r.record.drawn ? `, ${r.record.drawn} drawn` : ""})
-                    </span>
-                  </td>
-                  <td className="hidden py-2 text-right font-score text-[16px] font-semibold text-ink-2 md:table-cell">{signed(r.pointsDiff)}</td>
-                  <td className="py-2 pr-2 text-right font-score text-[16px] font-semibold text-ink md:pr-0">
+                  <td>
                     <span title={`${r.record.won + r.record.drawn / 2} wins; Elo expected ${r.expectedWins.toFixed(1)}`}>{signed1(r.vsElo)}</span>
                   </td>
-                  <td className="hidden py-2 text-right font-score text-[16px] font-semibold text-ink-3 md:table-cell">
-                    {r.record.closeWon}–{r.record.closeLost}
-                    <span className="sr-only"> in close games</span>
-                  </td>
-                  <td className="hidden py-2 text-right md:table-cell">
-                    <FormLamps games={r.record.form} />
-                  </td>
-                  <td className="hidden py-2 pr-3 text-right font-score text-[14px] text-ink-3 md:table-cell">{Math.round(r.start)}</td>
+                  <td className="figure">{Math.round(r.rating)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="mt-2 max-w-[60ch] text-[12px] text-ink-3">
-          {current ? "Week: change in the latest round (Bye: didn't play)." : "Season: change from the start of the season."} W–L: this
-          season{withFinals ? ", finals included" : ""}. v Elo: wins above the wins Elo expected, from each team&rsquo;s chance going into
-          every game (a draw counts half).
+        <p className="caption mt-3 max-w-[56ch]">
+          {current ? "Week is the change in the latest round." : "Season is the change from the start of the season."} v Elo is wins above what
+          Elo expected, going by each team&rsquo;s chance in every game (a draw counts half).
+          {withFinals && " Records include finals."}
           <span className="hidden md:inline">
             {" "}
-            PD: points difference. Close: record in games decided by 6 points or fewer. Last 5: oldest first, filled for a win. Start:
-            rating going into {season}.
+            Last five runs oldest first, filled for a win. Close games were decided by 6 points or fewer. Start is the rating going into{" "}
+            {season}.
           </span>
         </p>
       </section>
 
-      <div className="mt-8 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:items-start md:gap-x-10">
+      <div className="mt-10 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] md:items-start md:gap-x-10 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-16">
         <section aria-labelledby="season-chart">
-          <h2 id="season-chart" className="text-[16px] font-semibold text-ink">
+          <h2 id="season-chart" className="title">
             {season} round by round
           </h2>
           <EloSeasonChart key={`${season}-${pickedTeam}`} season={season} rounds={s.rounds} ratings={s.ratings} initial={initial} order={byRank} />
         </section>
 
-        <section aria-labelledby="hot-cold" className="mt-8 md:mt-0">
-          <h2 id="hot-cold" className="text-[16px] font-semibold text-ink">
+        <section aria-labelledby="hot-cold" className="mt-10 md:mt-0">
+          <h2 id="hot-cold" className="title">
             Hot and cold
           </h2>
           {form ? (
             <>
-              <p className="mt-1 text-[13px] text-ink-3">
-                Elo gained or lost over each team&rsquo;s last five games{withFinals ? ", finals included" : ""}.
-              </p>
-              <FormList title="Hot" rows={form.hot} href={teamHref} empty="No team has gained over its last five." />
-              <FormList title="Cold" rows={form.cold} href={teamHref} empty="No team has lost ground over its last five." />
+              <p className="support mt-2">Elo gained or lost over each team&rsquo;s last five games{withFinals ? ", finals included" : ""}.</p>
+              <FormList title="Hot" icon={Flame} rows={form.hot} href={teamHref} empty="No team has gained over its last five." />
+              <FormList title="Cold" icon={Snowflake} rows={form.cold} href={teamHref} empty="No team has lost ground over its last five." />
             </>
           ) : (
-            <p className="mt-1 text-[13px] text-ink-3">Starts after Round {FORM_FROM_ROUND}, once every team has a few games behind it.</p>
+            <p className="support mt-2">Starts after Round {FORM_FROM_ROUND}, once every team has a few games behind it.</p>
           )}
         </section>
       </div>
 
-      <section id="team" aria-labelledby="team-view" className="mt-10 scroll-mt-20 md:max-w-[40rem]">
-        <h2 id="team-view" className="flex items-center gap-2.5 font-display text-[24px] leading-none font-bold">
+      <section id="team" aria-labelledby="team-view" className="mt-10 scroll-mt-20 md:max-w-[34rem] lg:grid lg:max-w-none lg:scroll-mt-28 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-16 lg:[&>:is(h2,p)]:col-span-2">
+        <h2 id="team-view" className="title flex items-center gap-3">
           <TeamBadge name={pickedTeam} size="md" />
           {tv.points.length ? `${pickedTeam} since ${tv.points[0].season}` : pickedTeam}
         </h2>
-        {!tv.points.length && <p className="mt-1.5 text-[14px] text-ink-2">No games rated yet.</p>}
-        {tv.points.length > 0 && <>
-        <p className="mt-1.5 text-[13px] text-ink-3">Game by game. Tap a team in the table to switch. Numbered: the biggest rises and falls.</p>
-        <EloTeamChart name={pickedTeam} points={tv.points} swings={tv.swings} colour={lineColours([pickedTeam])[pickedTeam]} />
-        <ol className="mt-2 border-t border-line-soft">
-          {tv.swings.map((i, k) => {
-            const p = tv.points[i];
-            return (
-              <li key={i} className="flex items-baseline gap-3 border-b border-line-soft py-2 text-[14px]">
-                <span className="w-4 shrink-0 font-score text-[14px] font-semibold text-ink-3">{k + 1}</span>
-                <span className="w-12 shrink-0 font-score text-[17px] font-bold text-ink">{signed(p.change)}</span>
-                <span className="min-w-0 flex-1 text-ink-2">{p.text}</span>
-                <span className="shrink-0 text-[12px] text-ink-3">
-                  {p.label === "Finals" ? "Finals" : p.label.replace("Round ", "R")} {p.season}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <TableView
-          table={{
-            columns: ["Season", "Round", "Game", "Change", "Rating"],
-            rows: tv.points.map((p) => [p.season, p.label, p.text, signed(p.change), Math.round(p.rating)]),
-          }}
-        />
-        </>}
+        {!tv.points.length && <p className="mt-2">No games rated yet.</p>}
+        {tv.points.length > 0 && (
+          <>
+            <p className="support mt-2">Game by game, with the biggest rises and falls numbered. Tap a team in the table to switch.</p>
+            <EloTeamChart name={pickedTeam} points={tv.points} swings={tv.swings} colour={lineColours([pickedTeam])[pickedTeam]} />
+            <ol className="rows mt-2 lg:row-span-2">
+              {tv.swings.map((i, k) => {
+                const p = tv.points[i];
+                return (
+                  <li key={i}>
+                    <span className="rank">{k + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      {p.text.replace("–", " to ")}
+                      <span className="caption block">
+                        {p.label}, {p.season}
+                      </span>
+                    </span>
+                    <span className="figure">{signed(p.change)}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            <TableView
+              table={{
+                columns: ["Season", "Round", "Game", "Change", "Rating"],
+                rows: tv.points.map((p) => [p.season, p.label, p.text.replace("–", " to "), signed(p.change), Math.round(p.rating)]),
+              }}
+            />
+          </>
+        )}
       </section>
+
+      <RuleStrip
+        label="How Elo works"
+        steps={[
+          { icon: "ratings", title: "Results move ratings", note: "Beating a strong team earns more" },
+          { icon: "dial", title: `100 points is about ${gap100}%`, note: "Chance of winning, before home advantage" },
+          { icon: "posts", title: `Home is worth ${HOME_ADVANTAGE} points`, note: "Added for a team at its own ground" },
+          { icon: "calendar", title: "Back toward 1500", note: "Every rating drifts over the off-season" },
+        ]}
+      />
 
       {!src.live && (
         <SampleNote>
@@ -262,20 +237,25 @@ export default async function TeamsPage({ searchParams }: Props) {
 }
 
 /** Hot or cold: the team, its last five as lamps and its rating change over them. */
-function FormList({ title, rows, href, empty }: { title: string; rows: EloRow[]; href: (t: TeamName) => string; empty: string }) {
+function FormList({
+  title, icon: Icon, rows, href, empty,
+}: { title: string; icon: typeof Flame; rows: EloRow[]; href: (t: TeamName) => string; empty: string }) {
   return (
     <>
-      <h3 className="mt-4 text-[13px] font-semibold text-ink-2">{title}</h3>
+      <h3 className="title-s mt-5 flex items-center gap-2">
+        <Icon className={`size-5 ${title === "Hot" ? "text-mint-deep" : "text-miss"}`} strokeWidth={2.5} aria-hidden />
+        {title}
+      </h3>
       {rows.length ? (
-        <ol className="mt-1 border-t border-line-soft">
+        <ol className="rows mt-1">
           {rows.map((r) => (
-            <li key={r.team} className="flex items-center gap-3 border-b border-line-soft py-2">
-              <Link href={href(r.team)} scroll={false} className="flex min-w-0 flex-1 items-center gap-2 text-[14px] text-ink-2 hover:text-ink hover:underline">
+            <li key={r.team}>
+              <Link href={href(r.team)} scroll={false} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 hover:underline">
                 <TeamBadge name={r.team} size="sm" />
                 <span className="whitespace-nowrap">{r.team}</span>
               </Link>
               <FormLamps games={r.record.form} />
-              <span className="w-10 shrink-0 text-right font-score text-[17px] font-bold text-ink">
+              <span className="w-10 shrink-0 text-right font-semibold">
                 {signed(r.formChange)}
                 <span className="sr-only"> in Elo</span>
               </span>
@@ -283,7 +263,7 @@ function FormList({ title, rows, href, empty }: { title: string; rows: EloRow[];
           ))}
         </ol>
       ) : (
-        <p className="mt-1 text-[13px] text-ink-3">{empty}</p>
+        <p className="support mt-2">{empty}</p>
       )}
     </>
   );

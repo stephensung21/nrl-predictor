@@ -3,9 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { driverView, sampleDrivers } from "../lib/drivers";
 import { oddsMove, sampleOddsHistory } from "../lib/odds-history";
-import { SAMPLE_ROUNDS } from "../lib/match";
+import { SAMPLE_ROUNDS, tipsOn } from "../lib/match";
 import { SAMPLE_DRIVERS } from "../lib/sample-drivers";
-import type { OddsHistory } from "../lib/types";
+import type { Game } from "../lib/round";
+import type { OddsHistory, Tip, Tipper } from "../lib/types";
 
 describe("what drove the prediction", () => {
   const d = {
@@ -74,5 +75,34 @@ describe("how the price moved", () => {
     expect(s.points[0].at).toBeNull();
     expect(s.points.length).toBeGreaterThanOrEqual(1);
     expect(sampleOddsHistory("nope")).toBeNull();
+  });
+});
+
+describe("who tipped whom", () => {
+  const game = (status: Game["status"]) => ({ status, match: { id: "m1", home: "Broncos", away: "Storm" } }) as Game;
+  const tippers: Tipper[] = [
+    { id: "a", name: "Ann" }, { id: "b", name: "Bob" }, { id: "c", name: "Cat" }, { id: "model", name: "The Model", isModel: true },
+  ];
+  const tips: Tip[] = [
+    { tipperId: "a", matchId: "m1", team: "Storm" },
+    { tipperId: "b", matchId: "m1", team: "Broncos" },
+    { tipperId: "c", matchId: "m2", team: "Broncos" },
+    { tipperId: "model", matchId: "m1", team: "Broncos" },
+  ];
+
+  it("keeps everyone's tips hidden until kickoff, and when the game is postponed", () => {
+    expect(tipsOn(game("upcoming"), tips, tippers, "a")).toBeNull();
+    expect(tipsOn(game("postponed"), tips, tippers, "a")).toBeNull();
+  });
+
+  it("lists this game's tippers home side first, marks you and leaves the Model out", () => {
+    expect(tipsOn(game("final"), tips, tippers, "a")).toEqual([
+      { team: "Broncos", tippers: [{ name: "Bob", you: false }] },
+      { team: "Storm", tippers: [{ name: "Ann", you: true }] },
+    ]);
+  });
+
+  it("is nothing when only the Model tipped it", () => {
+    expect(tipsOn(game("final"), tips.filter((t) => t.tipperId === "model"), tippers)).toBeNull();
   });
 });

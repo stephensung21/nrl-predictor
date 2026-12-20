@@ -21,7 +21,7 @@ const href = (state: SampleState, signedIn: boolean) => `/?state=${state}${signe
 export function SampleBar({ state, signedIn }: { state: SampleState; signedIn: boolean }) {
   return (
     <aside aria-label="Sample data" className="mt-10">
-      <p className="caption">
+      <p className="caption max-w-[56ch]">
         <span className="font-semibold text-ink">Sample data.</span> The real 2026 Round 10 replay: Tuesday predictions and
         the actual results. Tippers, tips and the ladder are made up.
       </p>

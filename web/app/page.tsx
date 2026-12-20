@@ -71,16 +71,22 @@ function RoundView({ view, nextRound, recap }: { view: Round; nextRound?: typeof
   const games = over ? view.games : view.games.filter((g) => !g.featured);
   return (
     <>
-      {over ? <RecapPanel view={view} signedIn={false} tipsBy={() => []} nextRound={nextRound} /> : <RoundHeading view={view} />}
-      {over && recap && <p className="mt-4 max-w-[65ch] text-ink-2">{recap}</p>}
-      {!over && <FeaturedGame game={view.featured} />}
-      <h2 className="title mt-10">{over ? "Results" : "Other games"}</h2>
-      <ul className="mt-2 divide-y divide-rule">
-        {games.map((g) => (
-          <GameRow key={g.match.id} game={g} />
-        ))}
-      </ul>
-      <WeatherCredit games={games} />
+      {!over && <RoundHeading view={view} />}
+      <div className="split">
+        <div className="lg:col-start-2 lg:row-start-1">
+          {over ? <RecapPanel view={view} signedIn={false} tipsBy={() => []} nextRound={nextRound} /> : <FeaturedGame game={view.featured} />}
+          {over && recap && <p className="mt-4 max-w-[56ch] text-ink-2">{recap}</p>}
+        </div>
+        <div>
+          <h2 className="title mt-10">{over ? "Results" : "Other games"}</h2>
+          <ul className="gamegrid mt-2 max-lg:divide-y max-lg:divide-rule">
+            {games.map((g) => (
+              <GameRow key={g.match.id} game={g} />
+            ))}
+          </ul>
+          <WeatherCredit games={games} />
+        </div>
+      </div>
     </>
   );
 }

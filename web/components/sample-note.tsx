@@ -4,7 +4,7 @@ import Link from "next/link";
 export function SampleNote({ children, states }: { children: React.ReactNode; states?: { href: string; label: string; on: boolean }[] }) {
   return (
     <aside aria-label="Sample data" className="mt-10">
-      <p className="caption">
+      <p className="caption max-w-[56ch]">
         <span className="font-semibold text-ink">Sample data.</span> {children}
       </p>
       {states && (

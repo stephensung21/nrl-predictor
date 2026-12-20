@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T00:16:19+00:00",
+  "generatedAt": "2026-12-19T03:56:26+00:00",
   "title": "Design System: Full Credit",
   "extensions": {
     "colorMeta": {
@@ -433,8 +433,16 @@
     ],
     "breakpoints": [
       {
-        "name": "wide",
+        "name": "tablet",
         "value": "48rem"
+      },
+      {
+        "name": "laptop",
+        "value": "64rem"
+      },
+      {
+        "name": "wide",
+        "value": "80rem"
       }
     ],
     "textures": [

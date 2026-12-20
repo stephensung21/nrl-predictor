@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Signing in · Full Credit" };
 export default function Page() {
   return (
     <main>
-      <Suspense fallback={<p className="pt-10 text-[15px] text-ink-3">Signing you in…</p>}>
+      <Suspense fallback={<p className="pt-10 text-muted">Signing you in…</p>}>
         <AuthCallback />
       </Suspense>
     </main>

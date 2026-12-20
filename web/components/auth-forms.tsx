@@ -1,11 +1,10 @@
 "use client";
 
-import { Spot } from "./art/spot";
 import { RuleStrip } from "./art/diagrams";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, Lock, Mail } from "lucide-react";
+import { Check, Lock, Mail } from "lucide-react";
 import {
   AUTO_TIP_OPTIONS,
   createAuthStore,
@@ -21,12 +20,8 @@ import {
 import { CLEAR_GROUP_COOKIE, createGroupStore, groupCookie } from "@/lib/groups";
 import { LATE_JOIN_MAX_POINTS, type AutoTip } from "@/lib/rules";
 import { TEAMS, type TeamName } from "@/lib/teams";
+import { PageSheet } from "./page-message";
 import { TeamBadge } from "./team-badge";
-
-const pill =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-lime px-5 py-3 text-[15px] font-bold text-lime-ink hover:bg-lime-hover";
-const field =
-  "h-12 w-full rounded-lg bg-raised px-3 text-[16px] text-ink ring-1 ring-line ring-inset placeholder:text-ink-3 focus:ring-2 focus:ring-lime-fg focus:outline-none";
 
 /** Moves focus to an element when it appears, so swapping a panel never drops focus to the page. */
 function useFocusOnMount<T extends HTMLElement>() {
@@ -51,22 +46,19 @@ function GoogleMark() {
 function EmailSent({ email, intent, returnTo, onBack }: { email: string; intent: Intent; returnTo: string; onBack: () => void }) {
   const heading = useFocusOnMount<HTMLParagraphElement>();
   return (
-    <div className="mt-5 rounded-lg bg-raised px-4 py-4">
-      <p ref={heading} tabIndex={-1} className="flex items-center gap-2 text-[16px] font-semibold text-ink outline-none">
-        <Mail className="size-5 text-ink-2" aria-hidden />
+    <div className="mt-5">
+      <p ref={heading} tabIndex={-1} className="title-s flex items-center gap-2 font-semibold outline-none">
+        <Mail className="size-6" aria-hidden />
         Check your email
       </p>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
-        We sent a sign-in link to <span className="font-semibold text-ink">{email.trim()}</span>. Tap it on this phone and
-        you&rsquo;re in. No password, ever.
+      <p className="mt-2">
+        We sent a sign-in link to <span className="font-semibold wrap-anywhere">{email.trim()}</span>. Tap it on this phone and you&rsquo;re
+        in. No password, ever.
       </p>
-      <Link
-        href={sampleEmailLink(email, intent, returnTo)}
-        className="mt-4 block w-full rounded-lg border border-dashed border-line py-3 text-center text-[14px] font-semibold text-ink-2 hover:text-ink"
-      >
+      <Link href={sampleEmailLink(email, intent, returnTo)} className="key mt-5 w-full">
         Sample only: open the link
       </Link>
-      <button type="button" className="mt-3 text-[13px] font-semibold text-ink-3 underline decoration-line hover:text-ink-2 hover:decoration-ink-3" onClick={onBack}>
+      <button type="button" className="link-row mt-2 underline" onClick={onBack}>
         Use a different email
       </button>
     </div>
@@ -103,18 +95,14 @@ export function SignInPanel({ intent, returnTo }: { intent: Intent; returnTo: st
       <button
         type="button"
         onClick={() => store.startSignIn({ provider: "google" }, { intent, returnTo }).catch((e) => setError(e.message))}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-ink text-[15px] font-semibold text-ground hover:bg-ink-max"
+        className="key key-press w-full gap-3"
       >
         <GoogleMark />
         Continue with Google
       </button>
       {EMAIL_SIGN_IN && (
       <>
-      <p className="my-4 flex items-center gap-3 text-[12px] text-ink-3">
-        <span className="h-px flex-1 bg-line-soft" />
-        or
-        <span className="h-px flex-1 bg-line-soft" />
-      </p>
+      <p className="my-4 text-center">or</p>
       <form
         // The page's own message, not the browser's bubble, says what's wrong with the address.
         noValidate
@@ -130,7 +118,7 @@ export function SignInPanel({ intent, returnTo }: { intent: Intent; returnTo: st
           }
         }}
       >
-        <label htmlFor="email" className="text-[13px] font-semibold text-ink-2">
+        <label htmlFor="email" className="font-semibold">
           Email
         </label>
         <input
@@ -142,18 +130,18 @@ export function SignInPanel({ intent, returnTo }: { intent: Intent; returnTo: st
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className={`${field} mt-1.5`}
+          className="field mt-2 w-full px-3"
           aria-invalid={!!error}
           aria-describedby={error ? "auth-error" : undefined}
         />
-        <button type="submit" className={`${pill} mt-3 w-full`}>
+        <button type="submit" className="key mt-3 w-full">
           Email me a link
         </button>
       </form>
       </>
       )}
       {error && (
-        <p id="auth-error" role="alert" className="mt-3 text-[14px] text-miss">
+        <p id="auth-error" role="alert" className="mt-3 font-semibold">
           {error}
         </p>
       )}
@@ -168,21 +156,21 @@ const TEAM_NAMES = (Object.keys(TEAMS) as TeamName[]).sort();
 function TeamPicker({ value, onChange }: { value?: TeamName; onChange: (t: TeamName) => void }) {
   // One of 17, so native radios: screen readers announce the choice and its position, and arrow keys move between teams.
   return (
-    <fieldset>
-      <legend className="text-[13px] font-semibold text-ink-2">Favourite team</legend>
-      <div className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+    <fieldset className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <legend className="title-s font-semibold">Favourite team</legend>
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
         {TEAM_NAMES.map((t) => {
           const on = value === t;
           return (
             <label
               key={t}
-              className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lime-fg ${
-                on ? "bg-lime-wash text-ink ring-2 ring-lime-fg ring-inset" : "text-ink-3 ring-1 ring-line-soft ring-inset hover:text-ink-2"
+              className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-stock px-1 text-[0.875rem] leading-none font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+                on ? "bg-ink text-paper" : "bg-card ring-1 ring-rule ring-inset hover:bg-paper-2 active:bg-paper-3"
               }`}
             >
               <input type="radio" name="favTeam" value={t} checked={on} onChange={() => onChange(t)} className="sr-only" />
               <TeamBadge name={t} size="md" />
-              <span className="w-full truncate text-center">{t}</span>
+              <span className="text-center">{t}</span>
             </label>
           );
         })}
@@ -200,16 +188,15 @@ function AutoTipPicker({ value, onChange, mode }: { value?: AutoTip; onChange: (
   }[mode];
   return (
     <fieldset disabled={locked}>
-      <legend className="text-[13px] font-semibold text-ink-2">If you forget to tip a game</legend>
-      <p className="mt-1 text-[13px] text-ink-3">{note}</p>
-      <div className="mt-2 space-y-1 border-y border-line-soft py-1">
+      <legend className="title-s font-semibold">If you forget to tip a game</legend>
+      <p className="support mt-2">{note}</p>
+      <div className="mt-2">
         {AUTO_TIP_OPTIONS.map((o) => {
           const on = value === o.value;
           return (
             <label
               key={o.value}
-              // The chosen option is yours, so it's lit like your tip and your ladder row.
-              className={`flex items-start gap-3 rounded-md px-2 py-3 ${on ? "bg-lime-wash" : ""} ${locked ? "cursor-not-allowed" : "cursor-pointer"} ${!on && locked ? "opacity-60" : ""}`}
+              className={`choice ${locked ? "cursor-not-allowed" : ""} ${!on && locked ? "text-muted" : ""}`}
             >
               <input
                 type="radio"
@@ -217,13 +204,12 @@ function AutoTipPicker({ value, onChange, mode }: { value?: AutoTip; onChange: (
                 value={o.value}
                 checked={on}
                 onChange={() => onChange(o.value)}
-                className="mt-1 size-4 accent-[var(--color-lime-fg)]"
               />
               <span>
-                <span className={`block text-[15px] font-semibold ${on ? "text-ink" : "text-ink-2"}`}>{o.label}</span>
-                <span className="block text-[13px] text-ink-3">{o.explain}</span>
+                <span className="block font-semibold">{o.label}</span>
+                <span className={`text-[0.9375rem] ${locked && !on ? "" : "text-ink-2"}`}>{o.explain}</span>
               </span>
-              {locked && on && <Lock className="ml-auto size-4 shrink-0 text-ink-3" aria-label="Locked" />}
+              {locked && on && <Lock className="ml-auto size-5 shrink-0 text-ink-2" aria-label="Locked" />}
             </label>
           );
         })}
@@ -243,9 +229,9 @@ function ProfileFields({
 }) {
   const problem = draft.name != null && draft.name !== "" ? nameProblem(draft.name) : null;
   return (
-    <div className="space-y-7">
+    <div className="grid gap-8 *:min-w-0 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16">
       <div>
-        <label htmlFor="name" className="text-[13px] font-semibold text-ink-2">
+        <label htmlFor="name" className="title-s font-semibold">
           Your name on the ladder
         </label>
         <input
@@ -255,11 +241,11 @@ function ProfileFields({
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           placeholder="e.g. Sully"
           maxLength={24}
-          className={`${field} mt-1.5`}
+          className="field mt-3 w-full px-3"
           aria-invalid={!!problem}
           aria-describedby="name-help"
         />
-        <p id="name-help" className={`mt-1.5 text-[13px] ${problem ? "text-miss" : "text-ink-3"}`}>
+        <p id="name-help" className={`mt-2 text-[0.9375rem] ${problem ? "font-semibold text-miss" : "text-ink-2"}`}>
           {problem ?? "What everyone sees on the ladder and in the recap."}
         </p>
       </div>
@@ -303,13 +289,13 @@ function JoinForm({ session, join }: { session: Session; join: JoinWith }) {
         }
       }}
     >
-      <p ref={heading} tabIndex={-1} className="mb-5 flex items-start gap-2 text-[14px] text-ink-2 outline-none">
-        <Check className="mt-0.5 size-4 shrink-0 text-lime-fg" strokeWidth={3} aria-hidden />
+      <p ref={heading} tabIndex={-1} className="mb-6 flex items-start gap-2 outline-none">
+        <Check className="mt-1 size-4 shrink-0 text-mint-deep" strokeWidth={3} aria-hidden />
         <span>
-          Signed in as <span className="font-semibold text-ink">{session.email}</span>.{" "}
+          Signed in as <span className="font-semibold wrap-anywhere">{session.email}</span>.{" "}
           <button
             type="button"
-            className="font-semibold text-ink underline decoration-line hover:decoration-ink-3"
+            className="link"
             onClick={async () => {
               // Wrong account: sign out and come back here to pick another.
               await store.signOut();
@@ -330,12 +316,12 @@ function JoinForm({ session, join }: { session: Session; join: JoinWith }) {
         autoTipMode={underWay ? "joining-mid-season" : "open"}
       />
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-miss">
+        <p role="alert" className="mt-4 font-semibold text-miss">
           {error}
         </p>
       )}
-      <button type="submit" className={`${pill} mt-6 w-full`}>
-        Join the comp <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
+      <button type="submit" className="key key-press mt-6 w-full lg:w-auto">
+        Join the comp
       </button>
     </form>
   );
@@ -349,7 +335,7 @@ function JoinGroupButton({ group }: { group: JoiningGroup }) {
     <>
       <button
         type="button"
-        className={`${pill} mt-6`}
+        className="key key-press"
         onClick={async () => {
           setError(null);
           try {
@@ -361,10 +347,10 @@ function JoinGroupButton({ group }: { group: JoiningGroup }) {
           }
         }}
       >
-        Join {group.name} <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
+        Join {group.name}
       </button>
       {error && (
-        <p role="alert" className="mt-3 text-[14px] text-miss">
+        <p role="alert" className="mt-3 font-semibold">
           {error}
         </p>
       )}
@@ -388,29 +374,22 @@ export function JoinFlow({ invite: inviteCode, group }: { invite?: string; group
     store.profile().then((p) => setHasProfile(!!p));
   }, [store, inviteCode]);
 
-  if (invite === undefined || session === undefined) return <p className="pt-10 text-[15px] text-ink-3">Checking&hellip;</p>;
+  if (invite === undefined || session === undefined) return <p className="pt-10 text-muted">Checking&hellip;</p>;
   const validInvite = invite?.status === "valid" ? invite : null;
   const returnTo = group ? `/groups/join/${encodeURIComponent(group.code)}` : inviteCode ? `/join/${encodeURIComponent(inviteCode)}` : "/join";
 
   if (session && hasProfile) {
-    return (
-      <section className="pt-12">
-        <h1 className="font-display text-[40px] leading-[0.92] font-bold">
-          {group ? `Join ${group.name}.` : "You’re already in."}
-        </h1>
-        {group ? (
-          <>
-            <p className="mt-4 max-w-[38ch] text-[16px] leading-relaxed text-ink-2">
-              {tippersIn(group.members)}. Your tips count there as they are: nothing to tip twice.
-            </p>
-            <JoinGroupButton group={group} />
-          </>
-        ) : (
-          <Link href="/tipping" className={`${pill} mt-6`}>
-            Go to your tips <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
-          </Link>
-        )}
-      </section>
+    return group ? (
+      <PageSheet title={`Join ${group.name}.`}>
+        <p className="mt-2 mb-5 max-w-[45ch]">{tippersIn(group.members)}. Your tips count there as they are: nothing to tip twice.</p>
+        <JoinGroupButton group={group} />
+      </PageSheet>
+    ) : (
+      <PageSheet title="You’re already in.">
+        <Link href="/tipping" className="key key-press mt-5">
+          Go to your tips
+        </Link>
+      </PageSheet>
     );
   }
 
@@ -419,32 +398,31 @@ export function JoinFlow({ invite: inviteCode, group }: { invite?: string; group
     : validInvite
       ? `${validInvite.invitedBy}’s invited you to the comp.`
       : "Join the comp.";
+  const pitch = `${group ? `${tippersIn(group.members)}. ` : ""}Tip every NRL game and see if you can beat the Model.`;
   return (
-    <section className="pt-6">
-      <Spot name="kick" className="mb-4" />
-      <h1 className="font-display text-[36px] leading-[0.92] font-bold">{title}</h1>
-      <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
-        {group ? `${tippersIn(group.members)}. ` : ""}
-        Tip every NRL game and see if you can beat the Model.
-      </p>
+    <>
+      {!session ? (
+        <PageSheet title={title}>
+          <p className="mt-2 max-w-[45ch]">{pitch}</p>
+          <SignInPanel intent="join" returnTo={returnTo} />
+          <p className="mt-5 text-[0.9375rem]">No passwords. We keep your email, what you pick here, and your tips.</p>
+        </PageSheet>
+      ) : (
+        <section className="pt-4">
+          <h1 className="headline">{title}</h1>
+          <p className="mt-3 max-w-[45ch]">{pitch}</p>
+          <JoinForm session={session} join={{ ...(validInvite ? { invite: validInvite.code } : {}), ...(group ? { group: group.code } : {}) }} />
+        </section>
+      )}
       <RuleStrip
-        className="mt-5"
-        label="Joining"
+        label="How joining works"
         steps={[
           { icon: "whistle", title: "Sign in", note: "Google, no password" },
           { icon: "lineup", title: "Three answers", note: "Name, team, auto-tip" },
           { icon: "ball", title: "Tip", note: group ? `On the global ladder and ${group.name}’s` : "On the global ladder; start a group any time" },
         ]}
       />
-      {!session ? (
-        <>
-          <SignInPanel intent="join" returnTo={returnTo} />
-          <p className="mt-5 text-[13px] text-ink-3">No passwords. We keep your email, what you pick here, and your tips.</p>
-        </>
-      ) : (
-        <JoinForm session={session} join={{ ...(validInvite ? { invite: validInvite.code } : {}), ...(group ? { group: group.code } : {}) }} />
-      )}
-    </section>
+    </>
   );
 }
 
@@ -463,7 +441,7 @@ export function AuthCallback() {
     started.current = true;
     store.completeSignIn(new URLSearchParams(params.toString())).then(({ next }) => router.replace(next));
   }, [store, params, router]);
-  return <p className="pt-10 text-[15px] text-ink-3">Signing you in…</p>;
+  return <p className="pt-10 text-muted">Signing you in…</p>;
 }
 
 /* ---------- Returning friends ---------- */
@@ -478,39 +456,37 @@ export function SignInPage() {
   }, [noAccount, linkFailed]);
 
   return (
-    <section className="pt-6">
-      <Spot name="kick" className="mb-4" />
-      <h1 className="font-display text-[36px] leading-[0.92] font-bold">Sign in</h1>
-      <p className="mt-3 text-[15px] text-ink-2">Welcome back. {EMAIL_SIGN_IN ? "Same email or Google account" : "The same Google account"} you joined with.</p>
-      {linkFailed && (
-        <div className="mt-6 rounded-lg bg-raised px-4 py-4">
-          <p ref={heading} tabIndex={-1} className="text-[16px] font-semibold text-ink outline-none">
-            That sign-in didn&rsquo;t work.
-          </p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
-            The link may have expired or been opened in a different browser. Try again below.
-          </p>
-        </div>
-      )}
-      {noAccount && (
-        <div className="mt-6 rounded-lg bg-raised px-4 py-4">
-          <p ref={heading} tabIndex={-1} className="text-[16px] font-semibold text-ink outline-none">
-            No account for that one.
-          </p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
-            Try the address you joined with, or join the comp now: it&rsquo;s open to everyone.
-          </p>
-        </div>
-      )}
-      <SignInPanel intent="sign-in" returnTo="/tipping" />
-      <p className="mt-6 text-[14px] text-ink-2">
+    <>
+      <PageSheet title="Sign in">
+        {linkFailed && (
+          <div className="mt-4">
+            <p ref={heading} tabIndex={-1} className="font-semibold outline-none">
+              That sign-in didn&rsquo;t work.
+            </p>
+            <p>The link may have expired or been opened in a different browser. Try again below.</p>
+          </div>
+        )}
+        {noAccount && (
+          <div className="mt-4">
+            <p ref={heading} tabIndex={-1} className="font-semibold outline-none">
+              No account for that one.
+            </p>
+            <p>Try the address you joined with, or join the comp now: it&rsquo;s open to everyone.</p>
+          </div>
+        )}
+        {!linkFailed && !noAccount && (
+          <p className="mt-2">Welcome back. {EMAIL_SIGN_IN ? "Same email or Google account" : "The same Google account"} you joined with.</p>
+        )}
+        <SignInPanel intent="sign-in" returnTo="/tipping" />
+      </PageSheet>
+      <p className="mt-8 max-w-[34rem] lg:mx-auto">
         New here?{" "}
-        <Link href="/join" className="font-semibold text-ink underline decoration-line">
+        <Link href="/join" className="link link-row font-semibold">
           Join the comp
         </Link>
         : it&rsquo;s open to everyone.
       </p>
-    </section>
+    </>
   );
 }
 
@@ -549,52 +525,50 @@ export function AccountPanel() {
 
   if (deleted) {
     return (
-      <section className="pt-12">
-        <h1 ref={goneRef} tabIndex={-1} className="font-display text-[40px] leading-[0.92] font-bold outline-none">
+      <section className="pt-10">
+        <h1 ref={goneRef} tabIndex={-1} className="headline outline-none">
           Gone.
         </h1>
-        <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">Your account and every tip are deleted. Thanks for playing.</p>
-        <Link href="/" className="mt-6 inline-flex items-center gap-1 text-[15px] font-semibold text-ink underline decoration-line">
+        <p className="mt-3 max-w-[45ch]">Your account and every tip are deleted. Thanks for playing.</p>
+        <Link href="/" className="link link-row mt-3 font-semibold">
           Back to the round
         </Link>
       </section>
     );
   }
-  if (session === undefined) return <p className="pt-10 text-[15px] text-ink-3">Loading…</p>;
+  if (session === undefined) return <p className="pt-10 text-muted">Loading…</p>;
   if (!session) {
     return (
-      <section className="pt-12">
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold">You&rsquo;re not signed in.</h1>
-        <Link href="/sign-in" className={`${pill} mt-6`}>
+      <PageSheet title="You’re not signed in.">
+        <Link href="/sign-in" className="key key-press mt-5">
           Sign in
         </Link>
-      </section>
+      </PageSheet>
     );
   }
   if (!hasProfile) {
     return (
-      <section className="pt-12">
-        <h1 className="font-display text-[36px] leading-[0.92] font-bold">Signed in, but not in the comp.</h1>
-        <p className="mt-4 max-w-[36ch] text-[16px] leading-relaxed text-ink-2">Three quick things and you&rsquo;re in.</p>
-        <Link href="/join" className={`${pill} mt-6`}>
-          Join the comp <ArrowRight className="size-4" strokeWidth={2.5} aria-hidden />
+      <PageSheet title="Signed in, but not in the comp.">
+        <p className="mt-2 mb-5">Three quick things and you&rsquo;re in.</p>
+        <Link href="/join" className="key key-press">
+          Join the comp
         </Link>
-      </section>
+      </PageSheet>
     );
   }
 
   return (
-    <section className="pt-6">
-      <h1 className="flex items-center gap-2.5 font-display text-[26px] leading-none font-bold">
-        {draft.favTeam && <TeamBadge name={draft.favTeam} size="sm" />}
+    <section className="pt-4">
+      <h1 className="headline flex items-center gap-3">
+        {draft.favTeam && <TeamBadge name={draft.favTeam} size="lg" />}
         Your account
       </h1>
-      <p className="mt-2 text-[13px] text-ink-3">
+      <p className="support mt-2 wrap-anywhere">
         Signed in with {session.provider === "google" ? "Google" : "an email link"} as {session.email}
       </p>
 
       <form
-        className="mt-6"
+        className="mt-8"
         onSubmit={async (e) => {
           e.preventDefault();
           try {
@@ -614,13 +588,13 @@ export function AccountPanel() {
           autoTipMode={autoTipLocked ? "locked" : "open"}
         />
         <div className="mt-6 flex items-center gap-4">
-          <button type="submit" className={pill}>
+          <button type="submit" className="key">
             Save changes
           </button>
-          <span aria-live="polite" className={`text-[14px] font-semibold ${saved === "error" ? "text-miss" : "text-ink-3"}`}>
+          <span aria-live="polite" className={`font-semibold ${saved === "error" ? "text-miss" : "text-mint-deep"}`}>
             {saved === "saved" && (
               <span className="inline-flex items-center gap-1">
-                <Check className="size-4" strokeWidth={2.5} aria-hidden />
+                <Check className="size-4" strokeWidth={3} aria-hidden />
                 Saved
               </span>
             )}
@@ -629,62 +603,53 @@ export function AccountPanel() {
         </div>
       </form>
 
-      <div className="mt-10 border-t border-line-soft pt-5">
-        <button
-          type="button"
-          className="text-[15px] font-semibold text-ink-2 underline decoration-line hover:text-ink"
-          onClick={async () => {
-            await store.signOut();
-            router.push("/");
-          }}
-        >
-          Sign out
-        </button>
-      </div>
+      <button
+        type="button"
+        className="key mt-10"
+        onClick={async () => {
+          await store.signOut();
+          router.push("/");
+        }}
+      >
+        Sign out
+      </button>
 
-      <div className="mt-8 border-t border-line-soft pt-5">
-        <h2 className="text-[16px] font-semibold text-ink">Delete your account</h2>
-        <p className="mt-1 max-w-[50ch] text-[14px] leading-relaxed text-ink-3">
-          Removes your account, your name from the ladder and every tip you&rsquo;ve made. It can&rsquo;t be undone.
-        </p>
-        {confirming ? (
-          <div className="mt-3 rounded-lg bg-miss-wash px-4 py-3 ring-1 ring-miss/50 ring-inset">
-            <p className="text-[15px] font-semibold text-ink">Delete everything for {draft.name}?</p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              <button
-                type="button"
-                className="rounded-full bg-miss px-4 py-2.5 text-[14px] font-bold text-ground transition-[filter] hover:brightness-110"
-                onClick={async () => {
-                  await store.deleteAccount();
-                  setDeleted(true);
-                }}
-              >
-                Yes, delete it all
-              </button>
-              <button
-                ref={keepRef}
-                type="button"
-                className="rounded-full px-4 py-2.5 text-[14px] font-semibold text-ink-2 ring-1 ring-line ring-inset hover:text-ink hover:ring-ink-3"
-                onClick={() => {
-                  setConfirming(false);
-                  requestAnimationFrame(() => deleteRef.current?.focus());
-                }}
-              >
-                Keep my account
-              </button>
-            </div>
+      <h2 className="title-s mt-10">Delete your account</h2>
+      <p className="mt-2 max-w-[56ch]">
+        Removes your account, your name from the ladder and every tip you&rsquo;ve made. It can&rsquo;t be undone.
+      </p>
+      {confirming ? (
+        <div className="panel mt-4 p-5">
+          <p className="font-semibold">Delete everything for {draft.name}?</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="key key-miss"
+              onClick={async () => {
+                await store.deleteAccount();
+                setDeleted(true);
+              }}
+            >
+              Yes, delete it all
+            </button>
+            <button
+              ref={keepRef}
+              type="button"
+              className="key"
+              onClick={() => {
+                setConfirming(false);
+                requestAnimationFrame(() => deleteRef.current?.focus());
+              }}
+            >
+              Keep my account
+            </button>
           </div>
-        ) : (
-          <button
-            ref={deleteRef}
-            type="button"
-            className="mt-3 text-[14px] font-semibold text-ink-2 underline decoration-line hover:text-ink"
-            onClick={() => setConfirming(true)}
-          >
-            Delete my account
-          </button>
-        )}
-      </div>
+        </div>
+      ) : (
+        <button ref={deleteRef} type="button" className="link-row mt-1 font-semibold text-miss underline" onClick={() => setConfirming(true)}>
+          Delete my account
+        </button>
+      )}
     </section>
   );
 }

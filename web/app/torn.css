@@ -1,5 +1,6 @@
 /* Torn paper edges: fixed jagged lines made once from seeded noise by design/directions/build.mjs. */
-.top {
+.top,
+.bar::before {
   clip-path: polygon(0 0, 100% 0, 100.0% calc(100% - 7.0px), 97.8% calc(100% - 5.5px), 95.7% calc(100% - 3.9px), 93.5% calc(100% - 5.7px), 91.3% calc(100% - 6.8px), 89.1% calc(100% - 4.4px), 87.0% calc(100% - 2.8px), 84.8% calc(100% - 1.7px), 82.6% calc(100% - 4.2px), 80.4% calc(100% - 2.1px), 78.3% calc(100% - 3.0px), 76.1% calc(100% - 0.6px), 73.9% calc(100% - 0.0px), 71.7% calc(100% - 2.1px), 69.6% calc(100% - 2.0px), 67.4% calc(100% - 0.0px), 65.2% calc(100% - 0.0px), 63.0% calc(100% - 1.5px), 60.9% calc(100% - 0.4px), 58.7% calc(100% - 0.0px), 56.5% calc(100% - 0.0px), 54.3% calc(100% - 1.6px), 52.2% calc(100% - 0.0px), 50.0% calc(100% - 0.5px), 47.8% calc(100% - 1.9px), 45.7% calc(100% - 2.0px), 43.5% calc(100% - 1.7px), 41.3% calc(100% - 1.2px), 39.1% calc(100% - 0.0px), 37.0% calc(100% - 0.0px), 34.8% calc(100% - 1.6px), 32.6% calc(100% - 2.2px), 30.4% calc(100% - 0.5px), 28.3% calc(100% - 0.0px), 26.1% calc(100% - 0.0px), 23.9% calc(100% - 1.1px), 21.7% calc(100% - 0.0px), 19.6% calc(100% - 0.0px), 17.4% calc(100% - 1.2px), 15.2% calc(100% - 1.3px), 13.0% calc(100% - 1.5px), 10.9% calc(100% - 1.4px), 8.7% calc(100% - 1.9px), 6.5% calc(100% - 0.0px), 4.3% calc(100% - 0.0px), 2.2% calc(100% - 0.6px), 0.0% calc(100% - 0.9px));
 }
 .sheet::before {

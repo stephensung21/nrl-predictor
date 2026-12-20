@@ -7,7 +7,8 @@ import type { ModelRecord } from "@/lib/types";
 import { team } from "@/lib/teams";
 import { LocalTime } from "./local-time";
 import { PitchBar } from "./pitch-bar";
-import { ModelBadge, TeamBadge } from "./team-badge";
+import { Scoreboard } from "./scoreboard";
+import { ModelBadge } from "./team-badge";
 
 /* ---------- Round heading ---------- */
 
@@ -29,7 +30,7 @@ export function RoundHeading({ view, title, prev, next }: { view: RoundView; tit
     <div className="flex items-start justify-between gap-3 pt-4">
       <div className="min-w-0">
         <h1 className="headline">{title ?? view.title}</h1>
-        <p className="mt-1 text-ink-2">
+        <p className="mt-1 text-balance text-ink-2">
           <LocalTime iso={view.firstKickoff} format="day" />
           {/* A one-game round (the Grand Final) has one date. */}
           {view.games.length > 1 && (
@@ -59,8 +60,6 @@ export function FeaturedGame({ game }: { game: Game }) {
   const upcoming = game.status === "upcoming";
   const tip = team(game.modelTip);
   const homePct = Math.round(prediction.homeWinProb * 100);
-  const homeScore = final ? match.homeScore! : prediction.homePred;
-  const awayScore = final ? match.awayScore! : prediction.awayPred;
   const when = { live: "Live now", awaiting: "Full time", final: "Full time", postponed: "Postponed" };
 
   return (
@@ -80,30 +79,8 @@ export function FeaturedGame({ game }: { game: Game }) {
           </p>
         )}
 
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-          <div className="flex flex-col items-start gap-2">
-            <TeamBadge name={match.home} size="lg" />
-            <span className="font-semibold">{match.home}</span>
-          </div>
-          {final || upcoming ? (
-            <div className="flex flex-col items-center">
-              <p
-                className="flex items-center gap-2 text-[clamp(1.728rem,9vw,2.3rem)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap"
-                aria-label={`${final ? "Final score" : "The Model's predicted score"}: ${match.home} ${homeScore}, ${match.away} ${awayScore}`}
-              >
-                <span className={homeScore >= awayScore ? "" : "text-muted"}>{homeScore}</span>
-                <span className="h-1 w-3 rounded-full bg-muted" />
-                <span className={awayScore >= homeScore ? "" : "text-muted"}>{awayScore}</span>
-              </p>
-              {upcoming && <span className="caption mt-1">The Model&rsquo;s score</span>}
-            </div>
-          ) : (
-            <p className="caption text-center">Score not in yet</p>
-          )}
-          <div className="flex flex-col items-end gap-2 text-right">
-            <TeamBadge name={match.away} size="lg" />
-            <span className="font-semibold">{match.away}</span>
-          </div>
+        <div className="mt-5">
+          <Scoreboard game={game} />
         </div>
 
         <div className="mt-5">
@@ -217,7 +194,7 @@ export function RecapPanel({
         </div>
       )}
 
-      <div className="mt-6">
+      <div className={heading ? "mt-6" : "mt-6 lg:mt-0"}>
         {signedIn ? (
           <>
             <p className="title-s leading-[1.15] font-semibold tracking-[-0.03em]">{perfectLine(perfect, n, view.round)}</p>

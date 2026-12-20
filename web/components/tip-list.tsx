@@ -167,65 +167,71 @@ export function TipList({
         </p>
       </div>
 
-      <div className="panel mt-4 px-4 py-2">
-        <div className="flex min-h-[52px] items-center justify-between gap-3 font-semibold">
-          <span id="hint-label">Show the Model&rsquo;s pick</span>
-          <button type="button" role="switch" aria-checked={showHint} aria-labelledby="hint-label" onClick={toggleHint} className="switch">
-            <span />
-          </button>
-        </div>
-        {(untipped.length > 0 || saves.autoPick) && (
-          <div className="border-t border-rule pt-3 pb-2">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              {untipped.length > 0 && (
-                <span id="auto-pick-label">
-                  Tip the {untipped.length} untipped {untipped.length === 1 ? "game" : "games"} with
-                </span>
-              )}
-              <SaveNote save={saves.autoPick} />
-            </p>
-            {untipped.length > 0 && (
-              <div role="group" aria-labelledby="auto-pick-label" className="mt-2 flex flex-wrap gap-2">
-                {AUTO_PICKS.map((o) => (
-                  <button key={o.value} type="button" onClick={() => autoPick(o.pick)} className="key key-small grow">
-                    {o.label}
-                  </button>
-                ))}
+      {/* The controls come first; on a wide screen they stay in view beside the games. */}
+      <div className="split">
+        <div className="lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1">
+          <div className="panel mt-4 px-4 py-2 lg:px-5 lg:py-3">
+            <div className="flex min-h-[52px] items-center justify-between gap-3 font-semibold">
+              <span id="hint-label">Show the Model&rsquo;s pick</span>
+              <button type="button" role="switch" aria-checked={showHint} aria-labelledby="hint-label" onClick={toggleHint} className="switch">
+                <span />
+              </button>
+            </div>
+            {(untipped.length > 0 || saves.autoPick) && (
+              <div className="border-t border-rule pt-3 pb-2">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  {untipped.length > 0 && (
+                    <span id="auto-pick-label">
+                      Tip the {untipped.length} untipped {untipped.length === 1 ? "game" : "games"} with
+                    </span>
+                  )}
+                  <SaveNote save={saves.autoPick} />
+                </p>
+                {untipped.length > 0 && (
+                  <div role="group" aria-labelledby="auto-pick-label" className="mt-2 flex flex-wrap gap-2">
+                    {AUTO_PICKS.map((o) => (
+                      <button key={o.value} type="button" onClick={() => autoPick(o.pick)} className="key key-small grow">
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
-      </div>
-
-      {days.map(({ day, games }) => (
-        <section key={day} aria-label={day} className="mt-10">
-          <h2 className="title-s">{day}</h2>
-          <ul>
-            {games.map((g) => (
-              <TipRow
-                key={g.matchId}
-                game={g}
-                tip={tips[g.matchId]}
-                save={saves[g.matchId]}
-                locked={locked.has(g.matchId)}
-                showHint={showHint}
-                onPick={(t) => pick(g, t)}
-              >
-                {g.featured && (
-                  <MarginInput
+        </div>
+        <div className="lg:col-start-1 lg:row-start-1">
+          {days.map(({ day, games }) => (
+            <section key={day} aria-label={day} className="mt-10">
+              <h2 className="title-s">{day}</h2>
+              <ul className="xl:grid xl:grid-cols-2 xl:gap-x-10">
+                {games.map((g) => (
+                  <TipRow
+                    key={g.matchId}
                     game={g}
                     tip={tips[g.matchId]}
-                    margin={margin}
+                    save={saves[g.matchId]}
                     locked={locked.has(g.matchId)}
-                    save={saves.margin}
-                    onChange={changeMargin}
-                  />
-                )}
-              </TipRow>
-            ))}
-          </ul>
-        </section>
-      ))}
+                    showHint={showHint}
+                    onPick={(t) => pick(g, t)}
+                  >
+                    {g.featured && (
+                      <MarginInput
+                        game={g}
+                        tip={tips[g.matchId]}
+                        margin={margin}
+                        locked={locked.has(g.matchId)}
+                        save={saves.margin}
+                        onChange={changeMargin}
+                      />
+                    )}
+                  </TipRow>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
     </>
   );
 }

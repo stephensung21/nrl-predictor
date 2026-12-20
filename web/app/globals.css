@@ -1,8 +1,9 @@
 /* Hallmark · shape: app screen · genre: playful · theme: Hum (DESIGN.md) · redesign: full · modes: light+dark
- * nav: bottom tab bar on a phone, a row under the header from 48rem · signature: team keys cut from card that turn their club's colours when tipped · v2.0.0 */
+ * nav: bottom tab bar on a phone, a row under the header from 48rem, one bar with the name from 64rem · signature: team keys cut from card that turn their club's colours when tipped · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the pear sheet is the only filled field so the to-do leads */
 /* Hallmark · waive 39b · only the two team buttons in a game, 64px high with the name inside · tipping is the one job of the page, done by thumb on a phone */
-/* Hallmark · dropped {href(o.state, signedIn)}, crown, podium · the sample bar's two link loops are one, and the two nudges lost their icons; every link is still there */
+/* Hallmark · dropped {href(o.state, signedIn)}, crown, podium, huddle, kick · the sample bar's two link loops are one, and the two nudges and the sign-in and groups messages lost their pictures; every link is still there */
+/* Hallmark · dropped /about, /odds?tab=season, {`/match/${e.matchId}`}, {`/match/${g.matchId}`}, onClick={() => void choose(g.id, t)} · all still there, written another way: the Model page's links come from a list, the odds games share GameLink, and a pick waits for the last one to save */
 /* Hallmark · reworded "to do · 2" to the job itself ("Pick for Round 10"), "your tips · round 10" to "Your tips", "ladder · the boys" to "Ladder" with the group in the line under it · 63, no middle dots */
 @import "tailwindcss";
 @import "./torn.css" layer(components);
@@ -28,6 +29,8 @@
   --color-mint: light-dark(oklch(82% 0.15 152), oklch(78% 0.13 152));
   --color-mint-deep: light-dark(oklch(48% 0.12 155), oklch(80% 0.13 155));
   --color-miss: light-dark(oklch(52% 0.19 27), oklch(76% 0.14 27));
+  --color-miss-ink: light-dark(oklch(97% 0.012 95), oklch(20% 0.014 255));
+  --color-miss-edge: light-dark(oklch(36% 0.13 27), oklch(54% 0.12 27));
   --color-sugar: light-dark(oklch(89% 0.035 236), oklch(31% 0.045 236));
   --color-hill-1: light-dark(oklch(94.5% 0.03 118), oklch(34% 0.04 135));
   --color-hill: light-dark(oklch(91.5% 0.045 135), oklch(28% 0.04 135));
@@ -43,30 +46,7 @@
   --color-band-ink: oklch(97% 0.012 95);
   --color-band-ink-2: oklch(91% 0.022 95);
 
-  /* The old design's names, pointed at Hum's colours, for pages not redesigned yet. Use the names
-     above in new work, and delete each of these once nothing uses it. */
-  --color-ground: var(--color-paper);
-  --color-raised: var(--color-card);
-  --color-raised-2: var(--color-paper-3);
-  --color-line: var(--color-rule);
-  --color-line-soft: var(--color-rule);
-  --color-pitch: var(--color-paper-3);
-  --color-pitch-line: var(--color-muted);
-  --color-tenline: var(--color-paper);
-  --color-shadow: var(--color-press);
-  --color-ink-3: var(--color-muted);
-  --color-ink-max: var(--color-ink);
-  --color-lime: var(--color-pear);
-  --color-lime-hover: var(--color-pear);
-  --color-lime-fg: var(--color-mint-deep);
-  --color-lime-ink: var(--color-press);
-  --color-lime-wash: color-mix(in oklab, var(--color-pear) 22%, transparent);
-  --color-miss-wash: color-mix(in oklab, var(--color-miss) 12%, transparent);
-  --color-live: var(--color-miss);
-
   --font-sans: var(--font-chillax), ui-rounded, ui-sans-serif, sans-serif;
-  /* Also old: Chillax scaled down to the width of the condensed face those pages were laid out for. */
-  --font-display: var(--font-chillax-small), var(--font-sans);
   --font-weight-normal: 500;
   --font-weight-bold: 600;
   --font-weight-extrabold: 600;
@@ -78,6 +58,19 @@
   --radius-input: 14px;
   --radius-stock: 16px;
   --radius-card: 24px;
+}
+
+/* The column every page is laid out in. A phone and a tablet get one; from 64rem (a laptop) it's wide enough
+   for two or three abreast, and each page says how it uses them (`split`, `gamegrid`, or its own grid). */
+:root {
+  --col: 34rem;
+  --gutter: 16px;
+}
+@media (min-width: 64rem) {
+  :root {
+    --col: 76rem;
+    --gutter: 32px;
+  }
 }
 
 :root {
@@ -124,6 +117,9 @@
     overflow-wrap: break-word;
     text-wrap: balance;
   }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     background: var(--color-pear);
     color: var(--color-press);
@@ -157,12 +153,6 @@
   a {
     text-underline-offset: 0.16em;
   }
-}
-
-/* Figures in a column. */
-@utility font-score {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums lining-nums;
 }
 
 @layer components {
@@ -336,6 +326,12 @@
     box-shadow: 0 var(--edge) 0 0 var(--color-press-edge);
     color: var(--color-press-ink);
   }
+  /* For deleting something, after asking. */
+  .key-miss {
+    background: var(--color-miss);
+    box-shadow: 0 var(--edge) 0 0 var(--color-miss-edge);
+    color: var(--color-miss-ink);
+  }
   .key-small {
     min-height: 44px;
     padding: 0 12px;
@@ -367,6 +363,11 @@
   /* The blue ring can't be seen on pear or on the band, so each brings its own. */
   .sheet :focus-visible {
     outline-color: var(--color-press);
+  }
+  .sheet .key:disabled {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--color-press-edge);
+    color: var(--color-press-edge);
   }
   .inkband :focus-visible {
     outline-color: var(--color-band-ink);
@@ -514,11 +515,12 @@
     text-align: right;
     white-space: nowrap;
   }
-  .ladder td:is(:nth-child(3), :nth-child(4)) {
+  .ladder tr:not(.modelrow) > td:nth-child(n + 3):not(.figure) {
     color: var(--color-ink-2);
     font-size: 0.9375rem;
   }
   .ladder .figure {
+    padding-left: 12px;
     font-weight: 600;
   }
   .ladder .modelrow :is(td, th) {
@@ -545,6 +547,19 @@
   @media (max-width: 22.4rem) {
     .ladder :is(.tile, .blank-tile) {
       display: none;
+    }
+  }
+
+  /* Columns that only fit a wide screen, on the data pages. */
+  .ladder .wide {
+    display: none;
+  }
+  @media (min-width: 56rem) {
+    .ladder .wide {
+      display: table-cell;
+    }
+    .ladder-wide :is(td, th):nth-child(n + 3) {
+      padding-left: 24px;
     }
   }
 
@@ -585,6 +600,38 @@
     text-align: left;
     white-space: nowrap;
   }
+  /* ---- Charts (components/charts.tsx): text in ink, never in a line's colour ---- */
+  .charttext {
+    fill: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+  .chartend {
+    fill: var(--color-ink);
+    font-weight: 600;
+  }
+  .charttip {
+    padding: 8px 12px;
+    border-radius: var(--radius-input);
+    background: var(--color-card);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      var(--shadow-menu);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  /* Last man standing's picks by round share the grid's frame: tiles, not scores. */
+  .picks {
+    width: auto;
+    border-spacing: 4px;
+  }
+  .picks td {
+    height: 56px;
+    min-width: 46px;
+    vertical-align: top;
+  }
+  .picks tr > th:first-child {
+    padding-right: 12px;
+  }
   .roundlink {
     display: flex;
     align-items: center;
@@ -610,7 +657,7 @@
   }
   .inkband {
     margin-inline: calc(50% - 50cqw);
-    padding: 44px max(16px, calc(50cqw - 17rem + 16px)) 48px;
+    padding: 44px max(var(--gutter), calc(50cqw - var(--col) / 2 + var(--gutter))) 48px;
     background: var(--grain), var(--color-band);
     color: var(--color-band-ink);
   }
@@ -768,6 +815,25 @@
     color: var(--on);
   }
 
+  /* One of a few options, with a line explaining each: a whole row to tap. The dot says which is on. */
+  .choice {
+    display: flex;
+    gap: 12px;
+    min-height: 56px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .choice input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    accent-color: var(--color-ink);
+  }
+  .choice:first-child {
+    border-top: 0;
+  }
+
   /* ---- The margin ---- */
   .margin {
     border-radius: var(--radius-card);
@@ -801,7 +867,16 @@
     border: 1px solid var(--color-muted);
     border-radius: var(--radius-input);
     background: var(--color-card);
+    color: var(--color-ink);
     font-size: 1rem;
+  }
+  .field::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-miss);
+    box-shadow: inset 0 0 0 1px var(--color-miss);
   }
   .field[type="number"] {
     appearance: textfield;
@@ -836,6 +911,112 @@
     .menu {
       top: calc(100% + 8px);
       bottom: auto;
+    }
+  }
+
+  /* ---- A laptop and up: one bar for the name and the tabs, and pages in two columns ---- */
+  .bar {
+    display: contents;
+  }
+  @media (min-width: 64rem) {
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 8px max(var(--gutter), calc(50% - var(--col) / 2 + var(--gutter))) 20px;
+    }
+    /* The torn paper is a layer behind the bar, so the tear doesn't cut off the open menu. */
+    .bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--grain), var(--color-card);
+    }
+    .bar .top {
+      position: relative;
+      padding: 0;
+      background: none;
+      clip-path: none;
+    }
+    .bar .tabs {
+      position: relative;
+      inset: auto;
+      padding: 0;
+      background: none;
+    }
+    .bar .tabs > * {
+      flex: none;
+    }
+    .bar .tab {
+      width: auto;
+      min-height: 44px;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+    .bar .tab svg {
+      display: none;
+    }
+    /* The page has its own tab up here, so More isn't the current one. */
+    .bar .tab[data-on="lg"] {
+      background: none;
+      color: var(--color-ink-2);
+    }
+    .headline {
+      font-size: 2.6rem;
+    }
+
+    /* The page's main column, with a narrower one beside it. Each child is a div of sections. */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 25rem;
+      gap: 48px 64px;
+      align-items: start;
+      margin-top: 32px;
+    }
+    .split-even {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .split > div > :first-child {
+      margin-top: 0 !important;
+    }
+    /* Rows of games two abreast, ruled across the top of each. Beside another column that waits for 80rem:
+       below it the team names don't fit. */
+    .gamegrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+    }
+    .gamegrid > li {
+      border-top: 1px solid var(--color-rule);
+    }
+    @media (max-width: 79.99rem) {
+      .split .gamegrid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .inkband:has(.trio) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34rem;
+      column-gap: 64px;
+      align-items: center;
+    }
+    .inkband > dl {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      margin: 0;
+    }
+    .inkband > a {
+      justify-self: start;
+    }
+  }
+  @media (min-width: 80rem) {
+    .bar .tab[data-on="xl"] {
+      background: none;
+      color: var(--color-ink-2);
     }
   }
 }

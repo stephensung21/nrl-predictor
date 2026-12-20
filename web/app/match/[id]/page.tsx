@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   DriversSection, EloSection, HeadToHead, MatchHeading, MatchTabs, matchTab, OddsSection, PreviewSection, TeamLists, TipLine,
-  VoiceList, WeatherLine,
+  TipSheet, VoiceList, WeatherLine,
 } from "@/components/match-sections";
 import { SampleNote } from "@/components/sample-note";
 import { sampleDrivers } from "@/lib/drivers";
 import { matchElo } from "@/lib/elo";
 import { sampleOddsHistory } from "@/lib/odds-history";
-import { CURRENT_ROUND, findSampleMatch, sampleRoundView, verdictFor, voicesFor } from "@/lib/match";
+import { CURRENT_ROUND, findSampleMatch, sampleRoundView, tipsOn, verdictFor, voicesFor } from "@/lib/match";
 import { buildRound } from "@/lib/round";
-import { SAMPLE_NOW, YOUR_EARLY_TIP_COUNT } from "@/lib/sample";
-import { liveMatch, type LiveMatch } from "@/lib/source";
+import { SAMPLE_NOW, tippers, YOU_ID, YOUR_EARLY_TIP_COUNT } from "@/lib/sample";
+import { liveMatch, viewerRoundComp, type LiveMatch } from "@/lib/source";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -53,20 +53,29 @@ export default async function MatchPage({ params, searchParams }: Props) {
 
   return (
     <main>
-      <MatchHeading game={game} verdict={verdict} voices={voices} />
-      <VoiceList game={game} voices={voices} />
-      <TipLine game={game} />
-      {drivers && <DriversSection game={game} drivers={drivers} />}
-      <MatchTabs id={id} tab={tab} query={qs} />
-      {tab === "teams" ? (
-        <TeamLists game={game} detail={found.detail} before={game.status === "upcoming"} />
-      ) : tab === "odds" ? (
-        <OddsSection game={game} history={odds} />
-      ) : tab === "elo" ? (
-        <EloSection game={game} elo={matchElo(game.match, found.detail.neutral)} />
-      ) : (
-        <HeadToHead game={game} detail={found.detail} />
-      )}
+      <div className="split lg:grid-rows-[auto_1fr]">
+        <div>
+          <MatchHeading game={game} verdict={verdict} voices={voices} />
+          <TipSheet game={game} />
+        </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <VoiceList game={game} voices={voices} />
+          <TipLine game={game} sides={tipsOn(game, found.round.tips, tippers, YOU_ID)} />
+          {drivers && <DriversSection game={game} drivers={drivers} />}
+        </div>
+        <div className="lg:col-start-1">
+          <MatchTabs id={id} tab={tab} query={qs} />
+          {tab === "teams" ? (
+            <TeamLists game={game} detail={found.detail} before={game.status === "upcoming"} />
+          ) : tab === "odds" ? (
+            <OddsSection game={game} history={odds} />
+          ) : tab === "elo" ? (
+            <EloSection game={game} elo={matchElo(game.match, found.detail.neutral)} />
+          ) : (
+            <HeadToHead game={game} detail={found.detail} />
+          )}
+        </div>
+      </div>
       <SampleNote
         states={
           current
@@ -84,9 +93,11 @@ export default async function MatchPage({ params, searchParams }: Props) {
   );
 }
 
-/** A game from the database, as it stands now. Tips, the viewer's and everyone's, come with sign-in (step 10). */
-function LiveMatchPage({ id, live, query }: { id: string; live: LiveMatch; query: Record<string, string | undefined> }) {
-  const view = buildRound({ data: live.round, now: new Date(), tips: [], tippers: [], ladderBefore: [] });
+/** A game from the database, as it stands now. A signed-in tipper also gets their own tip, and everyone's
+ *  once it has kicked off (row-level security hides them until then). */
+async function LiveMatchPage({ id, live, query }: { id: string; live: LiveMatch; query: Record<string, string | undefined> }) {
+  const comp = await viewerRoundComp(live.round);
+  const view = buildRound({ data: live.round, now: new Date(), tips: comp?.tips ?? [], tippers: comp?.tippers ?? [], ladderBefore: [], youId: comp?.youId });
   const game = view.games.find((g) => g.match.id === id)!;
   const voices = voicesFor(game, live.detail);
   const verdict = verdictFor(voices, game.status === "final");
@@ -94,23 +105,32 @@ function LiveMatchPage({ id, live, query }: { id: string; live: LiveMatch; query
   const qs = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => e[1] != null)).toString();
   return (
     <main>
-      <MatchHeading game={game} verdict={verdict} voices={voices} />
-      <WeatherLine match={game.match} />
-      <VoiceList game={game} voices={voices} />
-      <TipLine game={game} />
-      {live.drivers && <DriversSection game={game} drivers={live.drivers} />}
-      {/* A preview is for before the game; once it's final the result says it all. */}
-      {live.preview && game.status !== "final" && <PreviewSection preview={live.preview} />}
-      <MatchTabs id={id} tab={tab} query={qs} />
-      {tab === "teams" ? (
-        <TeamLists game={game} detail={live.detail} before={game.status === "upcoming"} />
-      ) : tab === "odds" ? (
-        <OddsSection game={game} history={live.odds} />
-      ) : tab === "elo" ? (
-        <EloSection game={game} elo={live.elo} />
-      ) : (
-        <HeadToHead game={game} detail={live.detail} />
-      )}
+      <div className="split lg:grid-rows-[auto_1fr]">
+        <div>
+          <MatchHeading game={game} verdict={verdict} voices={voices} />
+          <WeatherLine match={game.match} />
+          <TipSheet game={game} />
+        </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <VoiceList game={game} voices={voices} />
+          <TipLine game={game} sides={comp && tipsOn(game, comp.tips, comp.tippers, comp.youId)} />
+          {live.drivers && <DriversSection game={game} drivers={live.drivers} />}
+          {/* A preview is for before the game; once it's final the result says it all. */}
+          {live.preview && game.status !== "final" && <PreviewSection preview={live.preview} />}
+        </div>
+        <div className="lg:col-start-1">
+          <MatchTabs id={id} tab={tab} query={qs} />
+          {tab === "teams" ? (
+            <TeamLists game={game} detail={live.detail} before={game.status === "upcoming"} />
+          ) : tab === "odds" ? (
+            <OddsSection game={game} history={live.odds} />
+          ) : tab === "elo" ? (
+            <EloSection game={game} elo={live.elo} />
+          ) : (
+            <HeadToHead game={game} detail={live.detail} />
+          )}
+        </div>
+      </div>
     </main>
   );
 }

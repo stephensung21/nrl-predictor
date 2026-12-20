@@ -22,14 +22,11 @@ type Props = { searchParams: Promise<Record<string, string | undefined>> };
 /** Empty and error states are one of the places the brief allows a little banter. */
 function Quiet({ title, body, retry, art }: { title: string; body: string; retry: string; art: SpotName }) {
   return (
-    <section className="pt-10 pb-8">
-      <Spot name={art} className="mb-5" />
-      <h1 className="font-display text-[52px] leading-[0.9] font-bold">{title}</h1>
-      <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">{body}</p>
-      <a
-        href={retry}
-        className="mt-6 inline-flex items-center gap-2 rounded-full bg-lime px-5 py-3 text-[15px] font-bold text-lime-ink hover:bg-lime-hover"
-      >
+    <section className="pt-10">
+      <Spot name={art} className="mb-6" />
+      <h1 className="headline">{title}</h1>
+      <p className="mt-3 max-w-[45ch]">{body}</p>
+      <a href={retry} className="key mt-6 gap-2">
         <RotateCw className="size-4" strokeWidth={2.5} aria-hidden />
         Try again
       </a>
@@ -86,26 +83,22 @@ export default async function NewsPage({ searchParams }: Props) {
   const known = !wanted || flairs.some((f) => f.flair === wanted);
   const active = wanted && known ? wanted : undefined;
   const shown = active ? posts.filter((p) => flairLabel(p) === active) : posts;
-  const chip = (on: boolean) =>
-    `inline-flex min-h-9 items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-colors ${
-      on ? "bg-ink text-ground" : "text-ink-2 ring-1 ring-line ring-inset hover:text-ink hover:ring-ink-3"
-    }`;
 
   return (
     <main>
       <div className="pt-4">
-        <h1 className="font-display text-[26px] leading-none font-bold">News</h1>
-        <p className="mt-1.5 text-[13px] text-ink-3">
-          From r/nrl · fetched {sydney(fetchedAt, "dayDateTime")}
-          {source.sample?.flairsGuessed && " · flairs guessed"}
+        <h1 className="headline">News</h1>
+        <p className="support mt-1">
+          From r/nrl, fetched {sydney(fetchedAt, "dayDateTime")}
+          {source.sample?.flairsGuessed && ", flairs guessed"}
         </p>
       </div>
 
-      <nav aria-label="Filter by flair" className="mt-4 -mx-4 overflow-x-auto px-4">
+      <nav aria-label="Filter by flair" className="relative mt-4 -mx-4 overflow-x-auto px-4">
         <ul className="flex gap-2 pb-1">
           <li>
-            <Link href="/news" scroll={false} aria-current={!active && known ? "page" : undefined} className={chip(!active && known)}>
-              All <span className="ml-1 font-normal opacity-70">{posts.length}</span>
+            <Link href="/news" scroll={false} aria-current={!active && known ? "page" : undefined} className="pill">
+              All <span className="ml-1.5 text-[0.875rem]">{posts.length}</span>
               <span className="sr-only"> posts</span>
             </Link>
           </li>
@@ -115,9 +108,9 @@ export default async function NewsPage({ searchParams }: Props) {
                 href={`/news?flair=${encodeURIComponent(f.flair)}`}
                 scroll={false}
                 aria-current={active === f.flair ? "page" : undefined}
-                className={chip(active === f.flair)}
+                className="pill"
               >
-                {f.flair} <span className="ml-1 font-normal opacity-70">{f.n}</span>
+                {f.flair} <span className="ml-1.5 text-[0.875rem]">{f.n}</span>
                 <span className="sr-only"> posts</span>
               </Link>
             </li>
@@ -126,26 +119,26 @@ export default async function NewsPage({ searchParams }: Props) {
       </nav>
 
       {!known ? (
-        <p className="mt-4 border-y border-line-soft py-4 text-[15px] text-ink-2">
+        <p className="mt-6">
           No &ldquo;{wanted}&rdquo; posts in this feed.{" "}
-          <Link href="/news" className="font-semibold text-ink underline decoration-line">
+          <Link href="/news" className="link">
             Show all {posts.length}
           </Link>
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line-soft border-y border-line-soft">
+        <ul className="mt-4 max-lg:divide-y max-lg:divide-rule lg:grid lg:grid-cols-2 lg:gap-x-16 lg:[&>li]:border-t lg:[&>li]:border-rule">
           {shown.map((p) => (
             <li key={p.id}>
-              <a href={p.link} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 py-3">
-                <Pictogram name={flairIcon(flairLabel(p))} size={24} className="mt-0.5 text-ink-3 group-hover:text-ink-2" />
+              <a href={p.link} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 py-4">
+                <Pictogram name={flairIcon(flairLabel(p))} size={24} className="text-ink-2" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] leading-snug font-semibold text-ink group-hover:underline">{p.title}</span>
-                  <span className="mt-1 block text-[12px] text-ink-3">
-                    {flairLabel(p)} · {sydney(p.published, "dayTime")}
-                    {domainLabel(p.domain) && <> · {domainLabel(p.domain)}</>}
+                  <span className="block leading-snug font-semibold group-hover:underline">{p.title}</span>
+                  <span className="caption mt-1 block">
+                    {flairLabel(p)}, {sydney(p.published, "dayTime")}
+                    {domainLabel(p.domain) && `, ${domainLabel(p.domain)}`}
                   </span>
                 </span>
-                <ExternalLink className="mt-1 size-4 shrink-0 text-ink-3" aria-hidden />
+                <ExternalLink className="mt-1 size-4 shrink-0 text-muted" aria-hidden />
                 <span className="sr-only"> (opens Reddit in a new tab)</span>
               </a>
             </li>
