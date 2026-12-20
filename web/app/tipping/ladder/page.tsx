@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, Flame, Snowflake } from "lucide-react";
 import { PageMessage } from "@/components/page-message";
 import { SampleNote } from "@/components/sample-note";
@@ -10,6 +11,7 @@ import { GroupSwitcher } from "@/components/group-switcher";
 import { choiceOf, sampleGroups, viewerGroups, type GroupView } from "@/lib/groups-server";
 import { groupLadder, ladder as buildLadder, seasonAt, statGames, type LadderEntry, type SampleState } from "@/lib/ladder";
 import { roundName } from "@/lib/round";
+import { BONUS_MIN_GAMES, DEFAULT_MARGIN } from "@/lib/rules";
 import { YOU_ID } from "@/lib/sample";
 import { tippingLive } from "@/lib/supabase";
 import { serverClient } from "@/lib/supabase-server";
@@ -113,9 +115,10 @@ function Ladder({ view, youId, groups }: { view: LadderView; youId: string; grou
       <div className="split">
         <div>
           <LadderTable ladder={ladder} tags={tags} form={formFor(ladder)} round={latest.round} youId={youId} />
+          <Rules />
         </div>
         <div className="lg:col-span-2">
-          <RoundGrid ladder={ladder} youId={youId} />
+          <RoundGrid ladder={ladder} youId={youId} latest={{ href: `/round/${view.season}/${latest.round}`, title: latest.title }} />
         </div>
         <div className="lg:col-start-2 lg:row-start-1">
           <Stats stats={stats} />
@@ -269,6 +272,27 @@ function LadderTable({
   );
 }
 
+/** How the points work, as the database scores them (lib/rules.ts). Tips links here. */
+function Rules() {
+  return (
+    <details id="points" className="mt-4">
+      <summary className="link link-row">How the points work</summary>
+      <ul className="support mt-1 max-w-[56ch] list-disc space-y-2 pl-5">
+        <li>One point for every winner you tip. A draw counts for both teams.</li>
+        <li>Each game locks at its own kickoff. Forget one and your auto-tip goes in: the home team, the crowd or the NRL ladder, whichever you chose in your account.</li>
+        <li>
+          Tip every winner in a round of {BONUS_MIN_GAMES} or more games, without an auto-tip, and you get a bonus point.
+        </li>
+        <li>
+          One game a round is the margin game. However far out you are adds to your margin, and the lowest margin wins a tie on points. Leave it
+          blank and it&rsquo;s {DEFAULT_MARGIN}.
+        </li>
+        <li>The Model tips too. It sits on the ladder but isn&rsquo;t ranked.</li>
+      </ul>
+    </details>
+  );
+}
+
 /** A round cell's fill: more of the heat colour for a bigger share of the round's games. Nobody gets
  *  fewer than a couple right, so the scale starts there. */
 const heat = (pts: number, games: number) => {
@@ -276,7 +300,7 @@ const heat = (pts: number, games: number) => {
   return `color-mix(in oklab, var(--color-heat) ${Math.round(100 * Math.max(0, (share - 0.2) / 0.8))}%, var(--color-paper-2))`;
 };
 
-function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) {
+function RoundGrid({ ladder, youId, latest }: { ladder: LadderEntry[]; youId: string; latest: { href: string; title: string } }) {
   const rounds = ladder[0].rounds.map((r) => r.round);
   const humans = ladder.filter((e) => !e.tipper.isModel);
   // A round's best score among the tippers (the Model isn't competing for it).
@@ -285,15 +309,21 @@ function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) 
   const key = [
     "Right tips each round: the stronger the green, the better the round.",
     "A bar under the score marks the best of the tippers.",
+    ...(any((s) => !!s.partial) ? ["An outlined round is still going."] : []),
     ...(any((s) => s.bonus > 0) ? ["+ is a perfect-round bonus."] : []),
     ...(any((s) => s.autoTips > 0) ? ["* means an auto-tip filled a forgotten game."] : []),
   ];
 
   return (
-    <section aria-labelledby="by-round" className="mt-10">
-      <h2 id="by-round" className="title">
-        Round by round
-      </h2>
+    <section className="mt-10">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="by-round" className="title">
+          Round by round
+        </h2>
+        <Link href={latest.href} className="link link-row text-right">
+          {latest.title} scores
+        </Link>
+      </div>
       <p className="caption mt-2">{key.join(" ")}</p>
       {/* Opens at the latest round; earlier ones are a swipe away. */}
       <ScrollToEnd labelledBy="by-round" className="relative mt-3 overflow-x-auto">
@@ -331,8 +361,9 @@ function RoundGrid({ ladder, youId }: { ladder: LadderEntry[]; youId: string }) 
                       <td
                         key={s.round}
                         title={`${name}, round ${s.round}: ${s.correct}${detail}`}
-                        data-best={!e.tipper.isModel && pts === best[s.round] ? "" : undefined}
-                        style={{ backgroundColor: heat(pts, s.games) }}
+                        data-best={!s.partial && !e.tipper.isModel && pts === best[s.round] ? "" : undefined}
+                        data-partial={s.partial ? "" : undefined}
+                        style={s.partial ? undefined : { backgroundColor: heat(pts, s.games) }}
                       >
                         {s.correct}
                         {s.bonus > 0 && "+"}

@@ -46,7 +46,7 @@ Website (`cd web`): `npm run dev` (runs on sample data with no env vars; it and 
 ## Conventions
 
 - Every modelling change is judged on the 2023–2025 backtest and logged as a numbered item in `docs/IMPROVEMENTS.md` (adopted or rejected, with its result). Experiments write reports to `reports/experiments/` via `python src/experiments.py --only <name>`.
-- Design context for the site: `PRODUCT.md` (what every page must do, rules, voice, accessibility). `DESIGN.md` (the look: Hum, chosen 19 December 2026; its reference pages are `design/directions/hum/`). `design-system/MASTER.md` (accessibility, mobile and stack guide; sets no look of its own). A full redesign is under way on the `redesign` branch: every page is in Hum, with one layout for phones and tablets and another from 64rem up. `.impeccable/` holds the impeccable design skill's config. Plans and history: `docs/PLAN_WEB.md` (pipeline and site), `docs/MODELLING_PLAN.md`.
+- Design context for the site: `PRODUCT.md` (what every page must do, rules, voice, accessibility). `DESIGN.md` (the look: Hum, chosen 19 December 2026; its reference pages are `design/directions/hum/`). `design-system/MASTER.md` (accessibility, mobile and stack guide; sets no look of its own). The December 2026 redesign put every page in Hum, with one layout for phones and tablets and another from 64rem up. `.impeccable/` holds the impeccable design skill's config. Plans and history: `docs/PLAN_WEB.md` (pipeline and site), `docs/MODELLING_PLAN.md`.
 - Module docstrings explain each file's role and usage in detail. Read them before changing a script.
 
 ## Website Redesign Pipeline

@@ -5,13 +5,14 @@
 import { playSeason, yourTurn, type LmsMatch, type LmsPick } from "./lms";
 import type { RoundView } from "./round";
 import type { TeamName } from "./teams";
-import { sydney } from "./time";
 
 export type Todo = {
   key: "tips" | "margin" | "lms" | "dallym";
   done: boolean;
   title: string;
   note?: string;
+  /** When it closes, for the page to show in the viewer's own time. */
+  closes?: string;
   action?: { href: string; label: string };
 };
 
@@ -34,22 +35,27 @@ export function todos({ view, now, yourMargin, lms, dallyM }: TodoInput): Todo[]
   const open = view.games.filter((g) => g.status === "upcoming" && new Date(g.match.kickoff) > now);
   const untipped = open.filter((g) => !g.yourTip);
   const tipped = view.games.filter((g) => g.yourTip).length;
+  const over = view.phase === "recap";
 
-  if (untipped.length) {
+  if (over) {
+    // The wrap shows how the round's tips went: they aren't on the list any more.
+  } else if (untipped.length) {
     out.push({
       key: "tips",
       done: false,
       title: `${plural(untipped.length, "game")} left to tip`,
       // The sheet adds when the next one locks.
       note: `${tipped} of ${view.games.length} tipped`,
-      action: { href: "/tipping", label: `Tip ${plural(untipped.length, "game")}` },
+      action: { href: `/tipping#game-${untipped[0].match.id}`, label: `Tip ${plural(untipped.length, "game")}` },
     });
   } else {
     out.push({ key: "tips", done: true, title: tipped === view.games.length ? `All ${view.games.length} tipped` : `${tipped} of ${view.games.length} tipped` });
   }
 
   const featured = view.featured;
-  if (featured.yourTip && yourMargin != null) {
+  if (over) {
+    // As the tips.
+  } else if (featured.yourTip && yourMargin != null) {
     out.push({ key: "margin", done: true, title: `Margin game: ${featured.yourTip} by ${yourMargin}` });
   } else if (featured.yourTip && open.includes(featured)) {
     out.push({
@@ -57,25 +63,26 @@ export function todos({ view, now, yourMargin, lms, dallyM }: TodoInput): Todo[]
       done: false,
       title: "Set your margin",
       note: `${featured.match.home} v ${featured.match.away}: closest margin breaks ladder ties`,
-      action: { href: "/tipping", label: "Set it" },
+      action: { href: `/tipping#game-${featured.match.id}`, label: "Set it" },
     });
   }
 
-  if (lms?.alive) {
+  // Once a round is over there's nothing left in it to pick.
+  if (lms?.alive && !(over && lms.round <= view.round)) {
     out.push(
       lms.picked
         ? { key: "lms", done: true, title: `Last man standing: ${lms.picked}` }
         : {
             key: "lms",
             done: false,
-            title: `Pick for Round ${lms.round}`,
-            note: "Last man standing: you're still in",
+            title: "Pick your last man standing",
+            note: `Round ${lms.round}, and you're still in`,
             action: { href: "/last-man-standing", label: "Pick" },
           },
     );
   }
 
-  if (dallyM) {
+  if (dallyM && new Date(dallyM.closes) > now) {
     out.push(
       dallyM.voted
         ? { key: "dallym", done: true, title: `Dally M votes in for Round ${dallyM.round}` }
@@ -83,7 +90,7 @@ export function todos({ view, now, yourMargin, lms, dallyM }: TodoInput): Todo[]
             key: "dallym",
             done: false,
             title: `Dally M votes, Round ${dallyM.round}`,
-            note: `Closes ${sydney(dallyM.closes)}`,
+            closes: dallyM.closes,
             action: { href: "/dally-m", label: "Vote" },
           },
     );

@@ -1,7 +1,7 @@
 import { Spot } from "./art/spot";
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, RotateCw, X } from "lucide-react";
-import { emptyCopy, modelRoundLine, perfectLine, roastLine } from "@/lib/copy";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { emptyCopy, modelRoundLine, noPerfectLine, roastLine, roundWinnerLine } from "@/lib/copy";
 import { ordinal, type Game, type RoundView } from "@/lib/round";
 import type { ModelRecord } from "@/lib/types";
 import { team } from "@/lib/teams";
@@ -78,6 +78,7 @@ export function FeaturedGame({ game }: { game: Game }) {
             The Model {final ? "said" : "says"} {tip.name} by {game.callMargin}
           </p>
         )}
+        <p className="support mt-1">Tippers pick the margin in this one, as well as the winner.</p>
 
         <div className="mt-5">
           <Scoreboard game={game} />
@@ -159,6 +160,8 @@ export function RecapPanel({
   tipsBy,
   nextRound,
   heading = true,
+  limit,
+  children,
 }: {
   view: RoundView;
   signedIn: boolean;
@@ -168,6 +171,10 @@ export function RecapPanel({
   nextRound?: { round: number; predictionsDue: string };
   /** The round page draws its own heading with round steppers. */
   heading?: boolean;
+  /** Show only this many of the round's scores (you and the Model always show), with a link to the rest. */
+  limit?: number;
+  /** Your own round, under your score. */
+  children?: React.ReactNode;
 }) {
   const n = view.games.length;
   const modelScore = view.games.filter((g) => g.modelCorrect).length;
@@ -176,14 +183,15 @@ export function RecapPanel({
     .sort((a, b) => b.score - a.score || a.s.position - b.s.position);
   const humans = scores.filter((x) => !x.s.tipper.isModel);
   const lowest = humans.at(-1)!;
-  const perfect = humans.filter((x) => x.score === n).map((x) => x.s.tipper.name);
+  const best = humans[0].score;
+  const winners = humans.filter((x) => x.score === best).map((x) => x.s.tipper.name);
+  const you = humans.find((x) => x.s.tipper.id === youId);
+  const shown = limit == null ? scores : scores.filter((x) => x === you || x.s.tipper.isModel || humans.indexOf(x) < limit);
   // What tipping every home team would have scored, so the roast never lies.
   const homeTeamScore = view.games.filter((g) => g.winners?.includes(g.match.home)).length;
   /** This round's placing among the tippers (the Model isn't ranked); "=" marks a tie. */
-  const placing = (score: number) => {
-    const tied = humans.filter((x) => x.score === score).length > 1;
-    return `${tied ? "=" : ""}${ordinal(1 + humans.filter((x) => x.score > score).length)}`;
-  };
+  const tied = (score: number) => humans.filter((x) => x.score === score).length > 1;
+  const place = (score: number) => ordinal(1 + humans.filter((x) => x.score > score).length);
 
   return (
     <section aria-label={`${view.title} recap`}>
@@ -197,9 +205,24 @@ export function RecapPanel({
       <div className={heading ? "mt-6" : "mt-6 lg:mt-0"}>
         {signedIn ? (
           <>
-            <p className="title-s leading-[1.15] font-semibold tracking-[-0.03em]">{perfectLine(perfect, n, view.round)}</p>
-            <p className="mt-2">{modelRoundLine(modelScore, n, { name: lowest.s.tipper.name, score: lowest.score })}</p>
-            <p className="support mt-1">{roastLine(lowest.s.tipper.name, lowest.score, homeTeamScore, view.round)}</p>
+            {/* A field of one has nobody to beat or to roast. */}
+            <h2 className="title">{humans.length > 1 ? roundWinnerLine(winners, best, n) : `${winners[0]} got ${best} of ${n}.`}</h2>
+            <p className="mt-2">
+              {modelRoundLine(modelScore, n, { name: lowest.s.tipper.name, score: lowest.score })}
+              {best < n && ` ${noPerfectLine(view.round)}`}
+            </p>
+            {humans.length > 1 && <p className="support mt-1">{roastLine(lowest.s.tipper.name, lowest.score, homeTeamScore, view.round)}</p>}
+            {children && (
+              <div className="mt-6">
+                {you && (
+                  <p className="mb-3 font-semibold">
+                    You got {you.score} of {n}
+                    {humans.length > 1 && `, ${tied(you.score) ? "equal " : ""}${place(you.score)} for the round`}.
+                  </p>
+                )}
+                {children}
+              </div>
+            )}
           </>
         ) : (
           <p className="title-s leading-[1.15] font-semibold tracking-[-0.03em]">
@@ -210,7 +233,7 @@ export function RecapPanel({
 
       {signedIn && (
         <ol className="rows mt-3">
-          {scores.map(({ s, score }) => {
+          {shown.map(({ s, score }) => {
             const you = s.tipper.id === youId;
             const results = view.games.map((g, i) => {
               const t = tipsBy(s.tipper.id)[i];
@@ -218,7 +241,7 @@ export function RecapPanel({
             });
             return (
               <li key={s.tipper.id}>
-                <span className="w-[46px] shrink-0">{s.tipper.isModel ? <ModelBadge size="sm" /> : <span className="rank">{placing(score)}</span>}</span>
+                <span className="w-[46px] shrink-0">{s.tipper.isModel ? <ModelBadge size="sm" /> : <span className="rank">{`${tied(score) ? "=" : ""}${place(score)}`}</span>}</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">
                   {s.tipper.isModel ? "The Model" : you ? <mark>{s.tipper.name}</mark> : s.tipper.name}
                   {you && <span className="caption"> you</span>}
@@ -232,6 +255,11 @@ export function RecapPanel({
             );
           })}
         </ol>
+      )}
+      {shown.length < scores.length && (
+        <Link href={`/round/${view.season}/${view.round}`} className="link link-row">
+          All {humans.length} scores
+        </Link>
       )}
 
       {nextRound && (
@@ -247,31 +275,22 @@ export function RecapPanel({
 /* ---------- Empty and error states ---------- */
 
 /** `lastRound`: in the off-season, the finished season's last round, to look back from. */
-export function EmptyState({ kind, lastRound }: { kind: keyof typeof emptyCopy; lastRound?: { season: number; round: number } }) {
+export function EmptyState({ kind, lastRound }: { kind: "pending" | "offseason"; lastRound?: { season: number; round: number } }) {
   const c = emptyCopy[kind];
   return (
-    <section className="pt-10" aria-live={kind === "error" ? "polite" : undefined}>
-      <Spot name={kind === "error" ? "knock-on" : kind === "pending" ? "team-sheet" : "empty-pitch"} className="mb-6" />
+    <section className="pt-10">
+      <Spot name={kind === "pending" ? "team-sheet" : "empty-pitch"} className="mb-6" />
       <h1 className="headline">{c.title}</h1>
       <p className="mt-3 max-w-[45ch] text-ink-2">{c.body}</p>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        {kind === "error" ? (
-          <a href="?state=error" className="key gap-2">
-            <RotateCw className="size-5" aria-hidden />
-            Try again
-          </a>
-        ) : (
-          <>
-            {lastRound && (
-              <Link href={`/round/${lastRound.season}/${lastRound.round}`} className="key">
-                Look back at {lastRound.season}&rsquo;s rounds
-              </Link>
-            )}
-            <Link href="/teams" className="link link-row">
-              {lastRound ? "Or the Elo ratings" : "Look at the Elo ratings instead"}
-            </Link>
-          </>
+        {lastRound && (
+          <Link href={`/round/${lastRound.season}/${lastRound.round}`} className="key">
+            Look back at {lastRound.season}&rsquo;s rounds
+          </Link>
         )}
+        <Link href="/teams" className="link link-row">
+          {lastRound ? "Or the Elo ratings" : "Look at the Elo ratings instead"}
+        </Link>
       </div>
     </section>
   );

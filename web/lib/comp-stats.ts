@@ -97,7 +97,8 @@ export function tagsFor(entries: LadderEntry[]): Map<string, string> {
     if (e === last) tags.push("Wooden spoon");
     if (e.position === 1 && !humans.some((x) => x !== e && x.position === 1)) tags.push("Top dog");
     if (soleWinner && roundBest(e) === best) tags.push(`Won round ${latest!.round}`);
-    if (e === secondLast && e.points - last.points <= 3) tags.push("Wooden spoon watch");
+    // In a field of three, second last is second.
+    if (humans.length > 3 && e === secondLast && e.points - last.points <= 3) tags.push("Wooden spoon watch");
     if ((e.movement ?? 0) >= 2) tags.push("Climbing");
     if ((e.movement ?? 0) <= -2) tags.push("Sliding");
     if (model && e.points > model.points) tags.push("Clear of the Model");

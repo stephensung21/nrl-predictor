@@ -117,7 +117,8 @@
     overflow-wrap: break-word;
     text-wrap: balance;
   }
-  p {
+  p,
+  dd {
     text-wrap: pretty;
   }
   ::selection {
@@ -198,6 +199,24 @@
     min-height: 44px;
   }
 
+  /* For the keyboard: the first stop on every page, out of sight until it has focus. */
+  .skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-stock);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .skip:not(:focus) {
+    translate: 0 -80px;
+  }
+
   /* ---- Header and tabs ---- */
   .top {
     padding-block: 12px 20px;
@@ -264,6 +283,19 @@
     box-shadow:
       inset 0 0 0 1px var(--color-rule),
       var(--shadow-menu);
+  }
+  .menu ul + ul {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-rule);
+  }
+  /* From 80rem the first group is all tabs, so the second one opens the menu. */
+  @media (min-width: 80rem) {
+    .menu ul:nth-child(2) {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
   }
   .menu a {
     display: flex;
@@ -584,6 +616,10 @@
   .heat td {
     height: 36px;
     border-radius: 6px;
+  }
+  /* A round still going has no colour yet: two from two isn't a perfect round. */
+  .heat td[data-partial] {
+    box-shadow: inset 0 0 0 1.5px var(--color-muted);
   }
   .heat td[data-best] {
     box-shadow: inset 0 -3px 0 var(--color-ink);
@@ -1027,6 +1063,17 @@
     opacity: 0.15;
   }
 }
+/* The last tip's in: the round's tiles drop onto the paper one after the other. */
+@keyframes tile-drop {
+  from {
+    transform: translateY(-10px) rotate(-4deg);
+    opacity: 0;
+  }
+}
+.allin .roundtiles > li {
+  animation: tile-drop 320ms var(--ease-snap) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
 .lamp-chase > * {
   animation: lamp-chase 400ms var(--ease-snap) both;
   animation-delay: calc(var(--i) * 70ms + 300ms);
@@ -1077,5 +1124,10 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* A key still goes thick and thin under your finger, but stays where it is. */
+  .key:is(:hover, :active),
+  .side:is(:hover, :active) {
+    translate: none !important;
   }
 }

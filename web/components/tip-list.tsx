@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Minus, Plus, X } from "lucide-react";
+import { Check, ChevronRight, Minus, Plus, X } from "lucide-react";
 import type { GameStatus } from "@/lib/round";
 import { teamVars, type TeamName } from "@/lib/teams";
 import { DEFAULT_MARGIN } from "@/lib/rules";
 import { createTipStore, LockedError } from "@/lib/tip-store";
 import { formatTime, LocalTime } from "./local-time";
+import { RoundTiles } from "./round-tiles";
 
 export type TipGame = {
   matchId: string;
@@ -28,18 +30,21 @@ export type TipGame = {
   autoTeam?: TeamName;
   /** It kicked off before the viewer joined, so it counts as an away-team tip. */
   autoLate?: boolean;
-  /** The team higher on the NRL ladder going into the round (Auto Pick's "Ladder"). */
+  /** The team higher on the NRL ladder going into the round (Auto Pick's "NRL ladder"). */
   ladderTip?: TeamName;
 };
 
 /** Auto Pick: fills every open game the viewer hasn't tipped, in one go, as the official game's button does. */
 const AUTO_PICKS = [
-  { value: "model", label: "The Model", pick: (g: TipGame) => g.modelTip },
-  { value: "home", label: "Home teams", pick: (g: TipGame) => g.home },
-  { value: "ladder", label: "Ladder", pick: (g: TipGame) => g.ladderTip ?? g.home },
+  { value: "model", label: "The Model", by: "the Model", pick: (g: TipGame) => g.modelTip },
+  { value: "home", label: "Home teams", by: "home teams", pick: (g: TipGame) => g.home },
+  { value: "ladder", label: "NRL ladder", by: "the NRL ladder", pick: (g: TipGame) => g.ladderTip ?? g.home },
 ] as const;
 
 type Save = "saving" | "saved" | "error" | "locked";
+
+/** A typed margin waits this long for another digit before it saves. */
+const MARGIN_PAUSE = 800;
 
 const HINT_KEY = "rlt:showModelHint";
 
@@ -67,6 +72,15 @@ export function TipList({
   const [saves, setSaves] = useState<Record<string, Save>>({});
   const [showHint, setShowHint] = useState(true);
   const timers = useRef<Record<string, number>>({});
+  // The margin as last saved, to put back if a save fails, and which save is the latest.
+  const savedMargin = useRef(initialMargin);
+  const marginSave = useRef(0);
+  /** The tips Auto Pick just filled in, until something else changes: they can be taken back. */
+  const [picked, setPicked] = useState<{ ids: string[]; by: string } | null>(null);
+  /** The game tipped last: its note says when that was the lot. */
+  const [last, setLast] = useState<string | null>(null);
+  const pickedNote = useRef<HTMLParagraphElement>(null);
+  const autoGroup = useRef<HTMLDivElement>(null);
   // Days as LocalTime shows its times: Sydney's on the server, the viewer's own once mounted.
   const [zone, setZone] = useState<string | undefined>("Australia/Sydney");
   useEffect(() => setZone(undefined), []);
@@ -86,11 +100,18 @@ export function TipList({
       // Saved tips win for open games; locked games keep what was in at lockout.
       setTips((t) => ({ ...t, ...Object.fromEntries(Object.entries(saved.tips).filter(([id]) => !locked.has(id))) }));
       setMargin(saved.margin);
+      savedMargin.current = saved.margin;
     });
     try {
       setShowHint(window.localStorage.getItem(HINT_KEY) !== "0");
     } catch {}
   }, [store, season, round, locked]);
+
+  // "Tip 4 games" links to the first game without a tip. The browser looks for it before the games are on
+  // the page (the loading skeleton is), so go there once they are.
+  useEffect(() => {
+    if (window.location.hash.startsWith("#game-")) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
 
   const flash = (key: string, state: Save) => {
     setSaves((s) => ({ ...s, [key]: state }));
@@ -101,6 +122,8 @@ export function TipList({
   async function pick(g: TipGame, t: TeamName) {
     if (locked.has(g.matchId) || tips[g.matchId] === t) return;
     const before = tips[g.matchId];
+    setPicked(null);
+    setLast(g.matchId);
     setTips((x) => ({ ...x, [g.matchId]: t }));
     flash(g.matchId, "saving");
     try {
@@ -113,17 +136,23 @@ export function TipList({
   }
 
   async function changeMargin(next: number | null) {
+    const call = ++marginSave.current;
+    setPicked(null);
     setMargin(next);
     flash("margin", "saving");
     try {
       await store.setMargin(season, round, next);
-      flash("margin", "saved");
-    } catch {
-      flash("margin", "error");
+      savedMargin.current = next;
+      if (call === marginSave.current) flash("margin", "saved");
+    } catch (e) {
+      if (call !== marginSave.current) return;
+      // Never leave a margin on show that isn't the one that counts.
+      setMargin(savedMargin.current);
+      flash("margin", e instanceof LockedError ? "locked" : "error");
     }
   }
 
-  async function autoPick(choose: (g: TipGame) => TeamName) {
+  async function autoPick(choose: (g: TipGame) => TeamName, by: string) {
     const picks = Object.fromEntries(untipped.map((g) => [g.matchId, choose(g)])) as Record<string, TeamName>;
     if (!untipped.length) return;
     setTips((x) => ({ ...x, ...picks }));
@@ -131,8 +160,31 @@ export function TipList({
     try {
       await store.setTips(season, round, picks);
       flash("autoPick", "saved");
+      setPicked({ ids: Object.keys(picks), by });
+      // The keys have gone: keep the keyboard where they were.
+      requestAnimationFrame(() => pickedNote.current?.focus());
     } catch (e) {
       setTips((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !(id in picks))));
+      flash("autoPick", e instanceof LockedError ? "locked" : "error");
+    }
+  }
+
+  async function undoAutoPick(ids: string[]) {
+    const before = tips;
+    setPicked(null);
+    setTips((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !ids.includes(id))));
+    flash("autoPick", "saving");
+    try {
+      await store.clearTips(season, round, ids);
+      // A margin lives on its game's tip, so it went too.
+      if (games.some((g) => g.featured && ids.includes(g.matchId))) {
+        setMargin(null);
+        savedMargin.current = null;
+      }
+      setSaves((s) => ({ ...s, autoPick: undefined as never }));
+      requestAnimationFrame(() => autoGroup.current?.querySelector("button")?.focus());
+    } catch (e) {
+      setTips(before);
       flash("autoPick", e instanceof LockedError ? "locked" : "error");
     }
   }
@@ -150,6 +202,9 @@ export function TipList({
   const untipped = open.filter((g) => !tips[g.matchId]);
   const tipped = games.filter((g) => tips[g.matchId]).length;
   const nextLock = open[0];
+  const total = games.length;
+  const allIn = open.length > 0 && untipped.length === 0;
+  const featured = games.find((g) => g.featured);
 
   return (
     <>
@@ -177,28 +232,47 @@ export function TipList({
                 <span />
               </button>
             </div>
-            {(untipped.length > 0 || saves.autoPick) && (
+            {picked ? (
               <div className="border-t border-rule pt-3 pb-2">
-                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  {untipped.length > 0 && (
-                    <span id="auto-pick-label">
-                      Tip the {untipped.length} untipped {untipped.length === 1 ? "game" : "games"} with
-                    </span>
-                  )}
+                <p ref={pickedNote} tabIndex={-1} className="flex flex-wrap items-baseline justify-between gap-x-3 outline-none">
+                  <span>
+                    {picked.ids.length} {picked.ids.length === 1 ? "game" : "games"} tipped with {picked.by}
+                  </span>
                   <SaveNote save={saves.autoPick} />
                 </p>
-                {untipped.length > 0 && (
-                  <div role="group" aria-labelledby="auto-pick-label" className="mt-2 flex flex-wrap gap-2">
-                    {AUTO_PICKS.map((o) => (
-                      <button key={o.value} type="button" onClick={() => autoPick(o.pick)} className="key key-small grow">
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="mt-2 flex">
+                  <button type="button" onClick={() => undoAutoPick(picked.ids)} className="key key-small grow">
+                    Undo
+                  </button>
+                </div>
               </div>
+            ) : (
+              (untipped.length > 0 || saves.autoPick) && (
+                <div className="border-t border-rule pt-3 pb-2">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    {untipped.length > 0 && (
+                      <span id="auto-pick-label">
+                        Tip the {untipped.length} untipped {untipped.length === 1 ? "game" : "games"} with
+                      </span>
+                    )}
+                    <SaveNote save={saves.autoPick} />
+                  </p>
+                  {untipped.length > 0 && (
+                    <div ref={autoGroup} role="group" aria-labelledby="auto-pick-label" className="mt-2 flex flex-wrap gap-2">
+                      {AUTO_PICKS.map((o) => (
+                        <button key={o.value} type="button" onClick={() => autoPick(o.pick, o.by)} className="key key-small grow">
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
             )}
           </div>
+          <Link href="/tipping/ladder#points" className="link link-row mt-1">
+            How the points work
+          </Link>
         </div>
         <div className="lg:col-start-1 lg:row-start-1">
           {days.map(({ day, games }) => (
@@ -213,6 +287,7 @@ export function TipList({
                     save={saves[g.matchId]}
                     locked={locked.has(g.matchId)}
                     showHint={showHint}
+                    allIn={allIn && last === g.matchId ? total : undefined}
                     onPick={(t) => pick(g, t)}
                   >
                     {g.featured && (
@@ -230,14 +305,37 @@ export function TipList({
               </ul>
             </section>
           ))}
+          {allIn && (
+            <section aria-labelledby="all-in" className="allin mt-10">
+              <h2 id="all-in" className="title-s">
+                All {games.length} tipped
+              </h2>
+              <div className="mt-3">
+                <RoundTiles
+                  tiles={games.map((g) => ({
+                    id: g.matchId,
+                    name: `${g.home} v ${g.away}`,
+                    tip: tips[g.matchId] ?? (locked.has(g.matchId) ? g.autoTeam : undefined),
+                    right: g.status === "final" ? g.winners!.includes(tips[g.matchId] ?? g.autoTeam!) : undefined,
+                    live: g.status === "live",
+                  }))}
+                />
+              </div>
+              <p className="support mt-3">
+                {featured && !locked.has(featured.matchId) && `${tips[featured.matchId]} by ${margin ?? DEFAULT_MARGIN} in the margin game. `}
+                You can change any of them until it kicks off.
+              </p>
+            </section>
+          )}
         </div>
       </div>
     </>
   );
 }
 
-function SaveNote({ save }: { save?: Save }) {
-  const text = { saving: "Saving…", saved: "Saved", error: "Couldn’t save. Tap again.", locked: "Locked at kickoff" };
+/** `allIn`: the round's games, once every one is tipped: the last tip's note says so, where your thumb is. */
+function SaveNote({ save, allIn }: { save?: Save; allIn?: number }) {
+  const text = { saving: "Saving…", saved: allIn ? `Saved, all ${allIn} in` : "Saved", error: "Couldn’t save. Try again.", locked: "Locked at kickoff" };
   const tone = save === "error" || save === "locked" ? "text-miss" : save === "saved" ? "text-mint-deep" : "text-muted";
   return (
     <span aria-live="polite" className={`shrink-0 text-[0.9375rem] font-semibold ${tone}`}>
@@ -257,6 +355,7 @@ function TipRow({
   save,
   locked,
   showHint,
+  allIn,
   onPick,
   children,
 }: {
@@ -265,17 +364,20 @@ function TipRow({
   save?: Save;
   locked: boolean;
   showHint: boolean;
+  allIn?: number;
   onPick: (t: TeamName) => void;
   children?: React.ReactNode;
 }) {
   const final = g.status === "final";
-  const right = final && tip ? g.winners!.includes(tip) : undefined;
+  // A forgotten game is scored on its auto-tip, so that's what was right or wrong.
+  const counted = tip ?? (locked ? g.autoTeam : undefined);
+  const right = final && counted ? g.winners!.includes(counted) : undefined;
   const tally = g.tally?.filter((x) => x.count > 0) ?? [];
 
   return (
-    <li className="mt-4 pb-2">
-      <div className="flex min-h-[30px] items-center justify-between gap-3 text-[0.9375rem] text-ink-2">
-        <span className="flex min-w-0 items-center gap-2">
+    <li id={`game-${g.matchId}`} className="mt-2 scroll-mt-4 pb-2 lg:scroll-mt-28">
+      <div className="flex items-center justify-between gap-3 text-[0.9375rem] text-ink-2">
+        <Link href={`/match/${g.matchId}`} aria-label={`${g.home} v ${g.away}: match page`} className="flex min-h-11 min-w-0 items-center gap-2 hover:underline">
           {g.status === "live" ? (
             <span className="tile tile-live">Live</span>
           ) : (
@@ -284,9 +386,10 @@ function TipRow({
             </span>
           )}
           <span className="truncate">{g.venue}</span>
-        </span>
+          <ChevronRight className="-ml-1 size-4 shrink-0" aria-hidden />
+        </Link>
         {right === undefined ? (
-          <SaveNote save={save} />
+          <SaveNote save={save} allIn={allIn} />
         ) : (
           <span className={`flex shrink-0 items-center gap-1 font-semibold ${right ? "text-mint-deep" : "text-miss"}`}>
             {right ? <Check className="size-4" strokeWidth={3} aria-hidden /> : <X className="size-4" strokeWidth={3} aria-hidden />}
@@ -296,7 +399,7 @@ function TipRow({
       </div>
       {g.featured && <p className="text-[0.9375rem] font-semibold">Margin game</p>}
 
-      <div role="group" aria-label={`${g.home} v ${g.away}`} className="duel mt-2 mb-3">
+      <div role="group" aria-label={`${g.home} v ${g.away}`} className="duel mt-1 mb-3">
         {([g.home, g.away] as const).map((t, i) => {
           const chosen = tip === t;
           const won = final && g.winners!.includes(t);
@@ -367,6 +470,23 @@ function MarginInput({
   onChange: (m: number | null) => void;
 }) {
   const value = margin ?? DEFAULT_MARGIN;
+  // What's being typed, which may be empty or half a number; null when it's just showing the margin.
+  const [typed, setTyped] = useState<string | null>(null);
+  const pause = useRef(0);
+  useEffect(() => () => window.clearTimeout(pause.current), []);
+  const commit = (text: string) => {
+    window.clearTimeout(pause.current);
+    const n = Number(text);
+    if (!text || n < 1) return;
+    setTyped(null);
+    if (n !== margin) onChange(n);
+  };
+  const type = (text: string) => {
+    const digits = text.replace(/\D/g, "").slice(0, 2);
+    setTyped(digits);
+    window.clearTimeout(pause.current);
+    pause.current = window.setTimeout(() => commit(digits), MARGIN_PAUSE);
+  };
   const step = (d: number) => onChange(Math.min(99, Math.max(1, value + d)));
   const disabled = locked || !tip;
 
@@ -393,10 +513,16 @@ function MarginInput({
             min={1}
             max={99}
             disabled={disabled}
-            value={value}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (Number.isInteger(n) && n >= 1 && n <= 99) onChange(n);
+            value={typed ?? value}
+            // Select what's there, so typing replaces it, on a second tap too.
+            onFocus={(e) => e.target.select()}
+            onClick={(e) => e.currentTarget.select()}
+            onChange={(e) => type(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            onBlur={() => {
+              // Left empty, it goes back to the margin that's saved.
+              if (typed != null) commit(typed);
+              setTyped(null);
             }}
             className="field w-[60px] text-center text-[1.44rem] font-semibold"
           />

@@ -41,6 +41,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {SPEED_INSIGHTS && <script defer src="/_vercel/speed-insights/script.js" />}
       </head>
       <body className="min-h-dvh">
+        <a href="#content" className="skip">
+          Skip to the page
+        </a>
         <AppNav />
         {TRIAL && (
           <p className="caption mx-auto mt-3 w-full max-w-(--col) px-(--gutter)">
@@ -49,7 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </p>
         )}
         {/* .page is what a full-width band inside a page's column measures itself against. */}
-        <div className="page">
+        <div id="content" tabIndex={-1} className="page outline-none">
           <div className="mx-auto w-full max-w-(--col) px-(--gutter) pb-28 md:pb-12">
             {children}
             <footer className="support mt-10">

@@ -22,17 +22,27 @@ export function vsModelLine(diff: number, seed: number): string {
   ], seed);
 }
 
-/** Recap headline for the Model's round. */
+const names = (list: string[]) => (list.length < 2 ? list[0] : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
+
+/** Recap headline: who won the round among the tippers. Level on points is a shared round. */
+export function roundWinnerLine(winners: string[], score: number, games: number): string {
+  const how = score === games ? `Perfect, ${games} from ${games}.` : `${score} from ${games}.`;
+  return winners.length === 1 ? `${winners[0]} won the round. ${how}` : `${names(winners)} shared the round. ${how}`;
+}
+
+/** The season's, once it's over: the same, over the ladder's top place. */
+export function seasonWinnerLine(winners: string[], season: number, points: number): string {
+  return `${names(winners)} ${winners.length === 1 ? "won" : "shared"} ${season} on ${points} points.`;
+}
+
+/** The Model's round. */
 export function modelRoundLine(modelScore: number, games: number, lowest: { name: string; score: number }): string {
   if (lowest.score < modelScore) return `Model went ${modelScore}/${games}. ${lowest.name} went ${lowest.score}.`;
   return `Model went ${modelScore}/${games}. Nobody did worse. Small mercies.`;
 }
 
-export function perfectLine(names: string[], games: number, seed: number): string {
-  if (names.length === 0) return pick(["Perfect round: nobody. Again.", "Perfect round: nobody. As usual."], seed);
-  if (names.length === 1) return `Perfect round: ${names[0]}. ${games} from ${games}.`;
-  return `Perfect round: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.`;
-}
+/** When nobody tipped the lot. A perfect round is in the headline already. */
+export const noPerfectLine = (seed: number) => pick(["Perfect round: nobody. Again.", "Perfect round: nobody. As usual."], seed);
 
 /** A dig at the round's lowest scorer. The subline already gives their score, so
  *  this doesn't repeat it, and the auto-tip jab only runs when it's true. */
@@ -55,7 +65,7 @@ export const emptyCopy = {
     body: "Team lists come out about 4pm Sydney time and the Model has its say by about 5:15pm. Plenty of time to overthink it.",
   },
   error: {
-    title: "Couldn't load the round.",
+    title: "Couldn't load the page.",
     body: "Probably the scraper having a lie-down. Try again in a minute.",
   },
 };

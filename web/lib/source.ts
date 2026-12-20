@@ -13,13 +13,14 @@ import { tallyVotes, type DallyMRound, type RoundPlayer, type Tally } from "./da
 import { forGroup, readVotes, type DallyMVotes } from "./dally-m-store";
 import type { LmsMatch, LmsPick } from "./lms";
 import { readPicks, type LmsTipper } from "./lms-store";
-import { COMP_FIRST_SEASON, readRoundComp, type RoundComp } from "./comp";
+import { COMP_FIRST_SEASON, compSeason, readLadder, readRoundComp, type RoundComp } from "./comp";
 import { choiceOf, sampleGroups, viewerGroups } from "./groups-server";
 import type { GroupChoice } from "./groups";
 import { siteDb } from "./db";
 import { LATEST, matchEloFrom, SEASONS, seasonOf, teamView, type MatchElo } from "./elo";
 import { buildRecord, type SeasonRecord } from "./model-record";
 import { timed } from "./perf";
+import type { LadderEntry } from "./scoring";
 import type { PlayerSeason } from "./players";
 import { SAMPLE_NOW, tippers as sampleTippers, YOU_ID } from "./sample";
 import {
@@ -272,6 +273,34 @@ async function readViewerRoundComp(round: RoundData): Promise<RoundComp | null> 
     ...(await readRoundComp(sb, data.user.id, round, g.memberIds)),
     groups: choiceOf(g),
   };
+}
+
+/** Whether the person looking is in the comp: "in", "new" (signed in, not joined) or "out". Null when the
+ * comp isn't set up, so there's nothing to join. */
+export async function viewerStatus(): Promise<"in" | "new" | "out" | null> {
+  const sb = await serverClient();
+  if (!sb) return null;
+  const { data } = await sb.auth.getUser();
+  if (!data.user) return "out";
+  const { data: me } = await sb.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  return me ? "in" : "new";
+}
+
+/** The last season's final ladder as a tipper sees it: null before the comp's first, or if it can't be read. */
+export async function finalLadder(): Promise<{ season: number; ladder: LadderEntry[]; youId: string } | null> {
+  const sb = await serverClient();
+  if (!sb) return null;
+  const { data } = await sb.auth.getUser();
+  if (!data.user) return null;
+  try {
+    const season = await compSeason(sb);
+    if (season == null) return null;
+    const groups = await viewerGroups(sb, data.user.id);
+    const view = await readLadder(sb, season, groups.current?.id);
+    return view && { season, ladder: view.ladder, youId: data.user.id };
+  } catch {
+    return null; // the off-season page still works without it
+  }
 }
 
 export type PlayersSource = {

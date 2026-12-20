@@ -119,9 +119,9 @@ describe("the live ladder", () => {
     expect(stats.perfectRounds.map((p) => [p.tipper.name, p.rounds])).toEqual([["Amy", [1, 2]]]);
     expect(stats.longestStreak[0]).toMatchObject({ tipper: { name: "Amy" }, length: 4, endedRound: null });
     expect(stats.biggestUpset).toMatchObject({ tipper: { name: "Amy" }, team: "Broncos", opponent: "Storm", round: 2, modelChance: 0.3 });
+    // Cal is second of three: no "Wooden spoon watch" in a field that small.
     expect(Object.fromEntries([...view.tags].map(([id, tag]) => [id, tag]))).toEqual({
       [AMY]: "Top dog",
-      [CAL]: "Wooden spoon watch",
       [BEN]: "Wooden spoon",
     });
   });

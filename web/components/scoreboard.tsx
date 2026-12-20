@@ -33,7 +33,7 @@ export function Scoreboard({ game }: { game: Game }) {
             <span className="h-1 w-3 rounded-full bg-muted" />
             <span className={away >= home ? "" : "text-muted"}>{away}</span>
           </p>
-          {upcoming && <span className="caption mt-1">The Model&rsquo;s score</span>}
+          {upcoming && <span className="caption mt-1 text-center max-[23rem]:w-0 max-[23rem]:min-w-full">The Model&rsquo;s score</span>}
         </div>
       ) : (
         <p className="caption text-center">{game.status === "postponed" ? "Postponed" : "Score not in yet"}</p>

@@ -242,7 +242,7 @@ The same pages in two layouts, switching at 64rem (1024px). A wide grid scrolls 
 | Page | Main | Side |
 |---|---|---|
 | Home | the to-do sheet, your tips, this round's games | ladder, last man standing, Dally M |
-| Home, signed out | the other games | the margin game |
+| Home, signed out (equal) | the way into the comp | the margin game; the other games run across both below |
 | Tips | the games | the Model's pick switch and Auto Pick, which stay in view |
 | Ladder | the table, then the rounds grid across both | bragging rights |
 | Round | the games | how everyone went |
@@ -253,6 +253,8 @@ The same pages in two layouts, switching at 64rem (1024px). A wide grid scrolls 
 | Players | the rankings | what the numbers mean |
 
 Teams, Model vs market, News, Groups, Admin and a player's stats use the full width in two or three columns. How the Model works has each heading in a left column beside its text. Sign in and join keep the pear sheet at 34rem in the middle.
+
+Home leads with what people opened it for. Before the round that is the pear sheet with what's left to tip. Once every tip is in and the round has started, it is how many they have right, with the to-dos below. After the round it is who won, then their own score, everyone's, and only then the to-dos. In the off-season it is who won the comp.
 
 Games go two abreast in a main column only from 80rem, where the team names fit. Sheets stay inside a column and never run the full 76rem. On a phone the side column follows the main one, except where it has to come first (the Auto Pick panel, a match's win chances).
 
@@ -300,10 +302,12 @@ Thick card that goes down when you press it.
 ### Team key (signature)
 Two keys side by side, home on the left and away on the right, mirrored around the middle. Untipped, each is plain card with the club's two colours on a small stub at its outer edge. Tipped, the key fills with the club's main colour, its edge becomes the second colour, and the stub becomes a round tick. Only one of the two can be tipped. The state is a pressed button for screen readers. Nothing else on the site may look like this.
 
-After lockout the pair lies flat, because it can no longer be pressed: no thick edge, a one-pixel rule, and the tipped team keeps its colours with a strip of the second one inside. Once the game is over the scores sit under the names, the tick becomes a cross if the tip was wrong, and the line above says "Right" or "Wrong".
+After lockout the pair lies flat, because it can no longer be pressed: no thick edge, a one-pixel rule, and the tipped team keeps its colours with a strip of the second one inside. Once the game is over the scores sit under the names, the tick becomes a cross if the tip was wrong, and the line above says "Right" or "Wrong". A forgotten game says how its auto-tip went.
+
+The line above a pair, with the time and the ground, is a link to the game's own page.
 
 ### Tiles
-A club's three-letter code on its main colour, with a strip of its second colour along the bottom. Used where a logo would go, since the site has none. The Model has its own tile, MDL: ink with a mint strip. On the pear sheet the round shows as a row of tiles, one a game, with a dashed outline for each game still to tip. Off the sheet, a tick or a cross sits under each tile once its game is over. Tiles on pear have a thin Press Edge outline, since several clubs have a gold second colour.
+A club's three-letter code on its main colour, with a strip of its second colour along the bottom. Used where a logo would go, since the site has none. The Model has its own tile, MDL: ink with a mint strip. On the pear sheet the round shows as a row of tiles, one a game, with a dashed outline for each game still to tip. A tick or a cross sits under each tile once its game is over, and the word Live while it is being played. Tiles on pear have a thin Press Edge outline, since several clubs have a gold second colour.
 
 ### Pills
 Fully round, 44px tall, for choosing a view: which group, which filter. The chosen one is ink with paper text. Pills change what you see. Keys do something.
@@ -318,23 +322,23 @@ Plain rows on paper, split by a Pencil Rule: rank, tile or headshot, name, then 
 The one full table: place, tipper, margin, gap and points, with points last and biggest. The Model is a line of ink across it, placed by its points, so you can see who is above and who is below. On phones narrower than 360px the club tiles go, to leave room for names.
 
 ### Scores by round
-A grid of rounded cells, each with its score written in it. The fill is one green (`heat`), stronger for a better round, and an ink strip along the bottom marks the best of the tippers. Names stay put while the rounds scroll, and the grid opens at the latest round.
+A grid of rounded cells, each with its score written in it. The fill is one green (`heat`), stronger for a better round, and an ink strip along the bottom marks the best of the tippers. A round still being played has no fill, only an outline, because two from two isn't a perfect round. Names stay put while the rounds scroll, and the grid opens at the latest round.
 
 ### Inputs / Fields
 - **Text and number:** card fill, a one-pixel Faded Ink outline, 14px corners, at least 48px tall, text at 16px or more.
-- **Stepper:** the number with a 44px minus and plus either side, on Sugar Paper.
+- **Stepper:** the number with a 44px minus and plus either side, on Sugar Paper. Tapping the number selects it. It can be empty while someone types, and saves when they pause or leave it. If a save fails, the number that counts comes back.
 - **Switch:** 56 by 30px in a 44px target. Faded Ink when off, Deep Mint when on.
 - **Choice:** a list of radio rows, each a name with a line under it. The whole row can be tapped.
 - **Error:** a Miss Red outline with the reason in words under the field.
 
 ### Navigation
-Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. From 64rem the tabs are names only, beside the logo in one torn bar that stays at the top, with room for more of them: Last man standing, Teams and Players too, then Groups and News from 80rem. A page with a tab of its own leaves More. Icons are Lucide, 22px, drawn in the text colour. More opens a card menu with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
+Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. From 64rem the tabs are names only, beside the logo in one torn bar that stays at the top, with room for more of them: Last man standing, Teams and Players too, then Groups and News from 80rem. A page with a tab of its own leaves More. Icons are Lucide, 22px, drawn in the text colour. More opens a card menu of plain links in three groups, the comp, the footy and you, split by a Pencil Rule, with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
 
 ### Notices
-A short ink bar above the tab bar for something that just happened. A saved tip says "Saved" beside its own game instead, in Deep Mint.
+A short ink bar above the tab bar for something that just happened. A saved tip says "Saved" beside its own game instead, in Deep Mint, and the last one adds "all 7 in". Auto Pick says what it filled in and offers Undo.
 
 ### Messages
-A page that is only a message, such as "Sign in to tip.", is the pear sheet when there is something to do. When there is nothing to do, it is a headline on the paper under a small line drawing of posts, a ball or a team sheet.
+A page that is only a message, such as "Sign in to tip.", is the pear sheet when there is something to do. When there is nothing to do, it is a headline on the paper under a small line drawing of posts, a ball or a team sheet. A page that fails to load is one of these, with a "Try again" key that asks for the page again.
 
 ### Scoreboard
 The top of a match page: the two clubs' tiles at either side with their names below, and the score between them, labelled as the Model's until the game is played. The same shape holds the margin game on the signed-out home page.
@@ -346,7 +350,7 @@ Lines on paper with faint rules and no frame. The Model is blue, the bookies' fa
 A rounded bar filled from each end in the two clubs' colours, with the underdog's side faded and an ink mark at halfway. The figure is always written beside or below it.
 
 ### Motion
-Keys press, switches slide and colours change, all within 220ms. The logo's kick may play once. Nothing moves with "reduce motion" on. The one other moment is a perfect round, when the row of marks beside the name fills in once.
+Keys press, switches slide and colours change, all within 220ms. The logo's kick may play once. Nothing moves with "reduce motion" on. Two other moments play once: a perfect round, when the row of marks beside the name fills in, and the last tip going in, when the round's tiles drop onto the paper one after another.
 
 ## Do's and Don'ts
 

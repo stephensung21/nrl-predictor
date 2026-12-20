@@ -17,18 +17,27 @@ const ITEMS: Item[] = [
 // Teams (the Elo ratings, until November 2026 at /elo) moved here to make room for the Dally M (a layout
 // with room for more tabs: PLAN_WEB.md §3.1a). `tab`: the screen width from which it has a tab of its own
 // (lg is 64rem, xl is 80rem) and leaves this menu.
-const MORE: { href: string; label: string; tab?: "lg" | "xl"; adminOnly?: boolean }[] = [
-  { href: "/last-man-standing", label: "Last man standing", tab: "lg" },
-  { href: "/teams", label: "Teams", tab: "lg" },
-  { href: "/players", label: "Players", tab: "lg" },
-  { href: "/groups", label: "Groups", tab: "xl" },
-  { href: "/news", label: "News", tab: "xl" },
-  { href: "/odds", label: "Model vs market" },
-  { href: "/model", label: "The Model" },
-  { href: "/about", label: "How the Model works" },
-  { href: "/account", label: "Your account" },
-  { href: "/tipping/admin", label: "Admin", adminOnly: true },
+type MoreItem = { href: string; label: string; tab?: "lg" | "xl"; adminOnly?: boolean };
+// In the menu's three groups: the comp, the footy, and you.
+const MORE_GROUPS: MoreItem[][] = [
+  [
+    { href: "/last-man-standing", label: "Last man standing", tab: "lg" },
+    { href: "/groups", label: "Groups", tab: "xl" },
+  ],
+  [
+    { href: "/teams", label: "Teams", tab: "lg" },
+    { href: "/players", label: "Players", tab: "lg" },
+    { href: "/news", label: "News", tab: "xl" },
+    { href: "/odds", label: "Model vs market" },
+    { href: "/model", label: "The Model" },
+    { href: "/about", label: "How the Model works" },
+  ],
+  [
+    { href: "/account", label: "Your account" },
+    { href: "/tipping/admin", label: "Admin", adminOnly: true },
+  ],
 ];
+const MORE = MORE_GROUPS.flat();
 
 // The admin item shows only for whoever runs the comp. Asked only when the More menu opens, with the auth
 // code loaded then: Supabase's client is a big download, and every page has this nav (docs/PLAN_PERF.md,
@@ -62,7 +71,6 @@ function MoreMenu() {
     }
     setOpen((o) => !o);
   };
-  const items = MORE.filter((m) => !m.adminOnly || admin);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -83,12 +91,19 @@ function MoreMenu() {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onBlur={(e) => {
+        // Tabbing on past the last link closes the menu; a click outside is handled above.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         ref={button}
         type="button"
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-controls="more-menu"
         onClick={toggle}
         data-on={active ? (active.tab ?? "") : undefined}
         className="tab"
@@ -97,17 +112,19 @@ function MoreMenu() {
         More
       </button>
       {open && (
-        <div role="menu" className="menu">
-          {items.map((m) => (
-            <Link
-              key={m.href}
-              href={m.href}
-              role="menuitem"
-              aria-current={pathname.startsWith(m.href) ? "page" : undefined}
-              className={m.tab === "lg" ? "lg:hidden" : m.tab === "xl" ? "xl:hidden" : undefined}
-            >
-              {m.label}
-            </Link>
+        <div id="more-menu" className="menu">
+          {MORE_GROUPS.map((group) => (
+            <ul key={group[0].href} className={group.every((m) => m.tab) ? "xl:hidden" : undefined}>
+              {group
+                .filter((m) => !m.adminOnly || admin)
+                .map((m) => (
+                  <li key={m.href} className={m.tab === "lg" ? "lg:hidden" : m.tab === "xl" ? "xl:hidden" : undefined}>
+                    <Link href={m.href} aria-current={pathname.startsWith(m.href) ? "page" : undefined}>
+                      {m.label}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
           ))}
         </div>
       )}
