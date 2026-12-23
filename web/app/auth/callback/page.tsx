@@ -4,7 +4,7 @@ import { AuthCallback } from "@/components/auth-forms";
 
 export const metadata: Metadata = { title: "Signing in · Full Credit" };
 
-/** Where Google and the email link return to. With Supabase this exchanges the code for a session. */
+/** Where Google and the email link return to. With Supabase this turns Google's token, or the link's code, into a session. */
 export default function Page() {
   return (
     <main>

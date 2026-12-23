@@ -61,8 +61,8 @@ October for the 20 October start) so friends have the invite before the round's 
    the hourly job uses the same dates. Before Round 1 opens, publish writes only the history.
 5. **Google sign-in.** Trial project → Authentication → Sign In / Providers → Google: paste the
    *same* client id and secret as the real project, then in Google Cloud (APIs & Services →
-   Credentials → the OAuth client) add the trial project's callback URL
-   (`https://<trial ref>.supabase.co/auth/v1/callback`) to the authorised redirect URIs.
+   Credentials → the OAuth client) add the trial site's own callback
+   (`https://nrl-predictor-trial.vercel.app/auth/callback`) to the authorised redirect URIs.
 6. **Vercel project.** vercel.com → *Add New → Project* → import the same repo again, name
    `nrl-predictor-trial`, Root Directory `web`. Environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the trial project's (Project Settings → API Keys)

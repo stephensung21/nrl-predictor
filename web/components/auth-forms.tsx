@@ -439,7 +439,9 @@ export function AuthCallback() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    store.completeSignIn(new URLSearchParams(params.toString())).then(({ next }) => router.replace(next));
+    // An email link answers in the query, Google after the # (which never reaches a server).
+    const answer = new URLSearchParams([...params, ...new URLSearchParams(window.location.hash.slice(1))]);
+    store.completeSignIn(answer).then(({ next }) => router.replace(next));
   }, [store, params, router]);
   return <p className="pt-10 text-muted">Signing you in…</p>;
 }
