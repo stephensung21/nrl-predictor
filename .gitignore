@@ -44,6 +44,7 @@ supabase/.temp/
 
 # Agent skills installed locally (third-party tooling, reinstallable; not part of the project)
 .agents/
+.taste-skill/
 .claude/skills/
 skills-lock.json
 

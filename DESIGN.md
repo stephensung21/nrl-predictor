@@ -262,7 +262,7 @@ Spacing uses the 4px scale above. Sections sit 40px apart with no line between t
 
 At 48rem the bottom tab bar moves under the header and its icons sit beside their names. At 64rem the name and the tabs share one bar.
 
-A page opens with its title and one line of facts, then the next thing to do, then the rest in order of how often people check it. The full-width band comes last, before the footer.
+A page opens with its title (under its section's row of names, if it has one) and one line of facts, then the next thing to do, then the rest in order of how often people check it. The full-width band comes last, before the footer.
 
 ## Elevation & Depth
 
@@ -332,7 +332,11 @@ A grid of rounded cells, each with its score written in it. The fill is one gree
 - **Error:** a Miss Red outline with the reason in words under the field.
 
 ### Navigation
-Five tabs with an icon and a name: Home, Tips, Ladder, Dally M, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. From 64rem the tabs are names only, beside the logo in one torn bar that stays at the top, with room for more of them: Last man standing, Teams and Players too, then Groups and News from 80rem. A page with a tab of its own leaves More. Icons are Lucide, 22px, drawn in the text colour. More opens a card menu of plain links in three groups, the comp, the footy and you, split by a Pencil Rule, with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
+Five tabs with an icon and a name, the same on every screen: Home, Tips, Ladder, Footy, More. The current tab is a solid ink key. Card-coloured and fixed to the bottom on a phone, and a row under the header from 48rem. From 64rem the tabs are names only, beside the logo in one torn bar that stays at the top. Icons are Lucide, 22px, drawn in the text colour; Footy's ball is our own in the same line, as Lucide has none.
+
+Three tabs hold more than one page: Tips (Match tips, Last man standing, Dally M), Ladder (Ladder, Groups) and Footy (Teams, Players, News). Those pages are named in a row above the title, on a Pencil Rule, with a 3px ink line under the current one. They are underlined names and not pills, because a page's own pills (whose results, which view) often sit just below its title. `web/lib/nav.ts` says what goes where.
+
+More opens a card menu of plain links in two groups, the Model and you, split by a Pencil Rule, with a one-pixel rule and 24px corners, above the tab bar on a phone and below the row on a wide screen. While it is open its tab is a pressed step of paper, not ink, so only one tab ever reads as current.
 
 ### Notices
 A short ink bar above the tab bar for something that just happened. A saved tip says "Saved" beside its own game instead, in Deep Mint, and the last one adds "all 7 in". Auto Pick says what it filled in and offers Undo.

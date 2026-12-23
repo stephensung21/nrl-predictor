@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AppNav } from "@/components/app-nav";
+import { SectionTabs } from "@/components/section-tabs";
 import { THEME_COLOURS, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             weeks, on their real days and kickoff times, with the real predictions and results. Tips here don&rsquo;t carry over to the real comp.
           </p>
         )}
+        <SectionTabs />
         {/* .page is what a full-width band inside a page's column measures itself against. */}
         <div id="content" tabIndex={-1} className="page outline-none">
           <div className="mx-auto w-full max-w-(--col) px-(--gutter) pb-28 md:pb-12">

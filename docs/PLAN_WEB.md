@@ -574,13 +574,16 @@ Built pages are listed in [Website status](#website-status-october-2026) above.
 | `/model` | The Model's own page: its record this season as a tipper (tips right against the bookies' favourite and Elo, its place among the tippers, round by round, best calls and worst misses) and a short tested record |
 | `/about` | How the model works, in plain words, and its limits, with a technical section and a link to `/model` |
 
-### 3.1a Menu layout: room for more tabs ⬜
+### 3.1a Menu layout: five tabs, grouped ✅
 
-The main menu holds four tabs and More, the most that fits across a phone's bottom bar. When the
-Dally M page took a tab (November 2026, `docs/superpowers/specs/2026-11-21-dally-m-design.md`),
-Elo moved into More to make room, as a stopgap. A later redesign of the layout should fit more
-tabs, or group them (the comp: Round, Tips, Ladder, Dally M; the Model: Elo, Model vs market, The
-Model, Players), so pages don't have to be pushed into More each time one is added.
+Done December 2026. The menu had grown to ten buttons on a wide laptop, eight on a smaller one and
+five on a phone. It is now the same five everywhere: Home, Tips, Ladder, Footy, More. Tips holds
+Match tips, Last man standing and Dally M; Ladder holds the ladder and Groups; Footy holds Teams,
+Players and News. A row above each of those pages' titles moves between them. More keeps Model vs
+market, The Model, How the Model works, Your account and Admin. No address changed.
+
+A new page goes into a section or More in `web/lib/nav.ts`, not onto the bar. The cost: Dally M is two
+taps from another section on a phone, where it was one.
 
 ### 3.2 Predictions
 

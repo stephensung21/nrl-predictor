@@ -2,42 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Ellipsis, House, ListChecks, Medal, Trophy, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type SVGProps } from "react";
+import { Ellipsis, House, ListChecks, Trophy } from "lucide-react";
+import { MORE_GROUPS, tabFor } from "@/lib/nav";
 
-type Item = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
+/** A rugby league ball, in Lucide's line style: Lucide has none. */
+function Ball(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-45 12 12)" />
+      <path d="m9 15 6-6M10 11.5l2.5 2.5M12 9.5l2.5 2.5" />
+    </svg>
+  );
+}
 
-const ITEMS: Item[] = [
-  { href: "/", label: "Home", icon: House, match: (p) => p === "/" || p.startsWith("/round") || p.startsWith("/match") },
-  { href: "/tipping", label: "Tips", icon: ListChecks, match: (p) => p === "/tipping" },
-  { href: "/tipping/ladder", label: "Ladder", icon: Trophy, match: (p) => p.startsWith("/tipping/ladder") },
-  { href: "/dally-m", label: "Dally M", icon: Medal, match: (p) => p.startsWith("/dally-m") },
-];
-
-// Teams (the Elo ratings, until November 2026 at /elo) moved here to make room for the Dally M (a layout
-// with room for more tabs: PLAN_WEB.md §3.1a). `tab`: the screen width from which it has a tab of its own
-// (lg is 64rem, xl is 80rem) and leaves this menu.
-type MoreItem = { href: string; label: string; tab?: "lg" | "xl"; adminOnly?: boolean };
-// In the menu's three groups: the comp, the footy, and you.
-const MORE_GROUPS: MoreItem[][] = [
-  [
-    { href: "/last-man-standing", label: "Last man standing", tab: "lg" },
-    { href: "/groups", label: "Groups", tab: "xl" },
-  ],
-  [
-    { href: "/teams", label: "Teams", tab: "lg" },
-    { href: "/players", label: "Players", tab: "lg" },
-    { href: "/news", label: "News", tab: "xl" },
-    { href: "/odds", label: "Model vs market" },
-    { href: "/model", label: "The Model" },
-    { href: "/about", label: "How the Model works" },
-  ],
-  [
-    { href: "/account", label: "Your account" },
-    { href: "/tipping/admin", label: "Admin", adminOnly: true },
-  ],
-];
-const MORE = MORE_GROUPS.flat();
+// Each tab but Home opens the first page of its section (lib/nav.ts).
+const ITEMS = [
+  { tab: "home", href: "/", label: "Home", icon: House },
+  { tab: "tips", href: "/tipping", label: "Tips", icon: ListChecks },
+  { tab: "ladder", href: "/tipping/ladder", label: "Ladder", icon: Trophy },
+  { tab: "footy", href: "/teams", label: "Footy", icon: Ball },
+] as const;
 
 // The admin item shows only for whoever runs the comp. Asked only when the More menu opens, with the auth
 // code loaded then: Supabase's client is a big download, and every page has this nav (docs/PLAN_PERF.md,
@@ -61,7 +46,6 @@ function MoreMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
-  const active = MORE.find((m) => pathname.startsWith(m.href));
   // The last answer shows straight away; a fresh one replaces it (signing in or out changes it).
   const [admin, setAdmin] = useState(false);
   const toggle = () => {
@@ -105,7 +89,7 @@ function MoreMenu() {
         aria-expanded={open}
         aria-controls="more-menu"
         onClick={toggle}
-        data-on={active ? (active.tab ?? "") : undefined}
+        data-on={tabFor(pathname) === "more" ? "" : undefined}
         className="tab"
       >
         <Ellipsis strokeWidth={2} aria-hidden />
@@ -114,11 +98,11 @@ function MoreMenu() {
       {open && (
         <div id="more-menu" className="menu">
           {MORE_GROUPS.map((group) => (
-            <ul key={group[0].href} className={group.every((m) => m.tab) ? "xl:hidden" : undefined}>
+            <ul key={group[0].href}>
               {group
                 .filter((m) => !m.adminOnly || admin)
                 .map((m) => (
-                  <li key={m.href} className={m.tab === "lg" ? "lg:hidden" : m.tab === "xl" ? "xl:hidden" : undefined}>
+                  <li key={m.href}>
                     <Link href={m.href} aria-current={pathname.startsWith(m.href) ? "page" : undefined}>
                       {m.label}
                     </Link>
@@ -150,9 +134,10 @@ function FullCreditMark() {
 }
 
 /** The header, and the tabs: fixed to the bottom on a phone, a row under the header from 48rem, and beside the
- *  name in one bar from 64rem, where there's room for more of them. */
+ *  name in one bar from 64rem. The same five on every screen. */
 export function AppNav() {
   const pathname = usePathname();
+  const current = tabFor(pathname);
   return (
     <div className="bar">
       <header className="top">
@@ -170,22 +155,17 @@ export function AppNav() {
         {ITEMS.map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.href} href={item.href} aria-current={item.match(pathname) ? "page" : undefined} className="tab">
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : current === item.tab ? "true" : undefined}
+              className="tab"
+            >
               <Icon strokeWidth={2} aria-hidden />
               {item.label}
             </Link>
           );
         })}
-        {MORE.filter((m) => m.tab).map((m) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            aria-current={pathname.startsWith(m.href) ? "page" : undefined}
-            className={`tab hidden ${m.tab === "lg" ? "lg:flex" : "xl:flex"}`}
-          >
-            {m.label}
-          </Link>
-        ))}
         <MoreMenu />
       </nav>
     </div>
