@@ -13,10 +13,10 @@
     "games": 1246,
     "last_game_utc": "2026-10-04 08:30:00+00:00"
   },
-  "run_at": "2026-10-10 00:46",
-  "commit": "5f02c2ed427a226ceb39cefce6e27bac07be8a1e",
+  "run_at": "2026-12-23 16:03",
+  "commit": "df683571cb6b39fc51d041335fcd4170a60ed927",
   "uncommitted_changes": [],
-  "features_sha256": "3e93f126f6d0dd9572e9af4e88af55c725da1ffea9e7018ad0154d698e5e11a8",
+  "features_sha256": "291eba2f047606ee8b483467fb31c256a6add5b60e4c3034ba6d33db3b00d067",
   "settings": {
     "FEATURE_GROUPS": {
       "elo": [
@@ -193,14 +193,12 @@
     "LGB_SEEDS": 5,
     "LGB_COMPACT": true,
     "LGB_COMPACT_EXTRA": [
-      "diff_rapm_attack",
       "diff_rapm_missing",
       "diff_rookies",
       "diff_rest_days",
       "home_travel",
       "away_travel",
-      "neutral",
-      "is_final"
+      "neutral"
     ]
   },
   "cfg": {
@@ -254,14 +252,12 @@
           "rapm_points",
           "team_margin",
           "wet_conditions",
-          "diff_rapm_attack",
           "diff_rapm_missing",
           "diff_rookies",
           "diff_rest_days",
           "home_travel",
           "away_travel",
           "neutral",
-          "is_final",
           "open_logit",
           "open_line",
           "open_total",
@@ -305,14 +301,12 @@
           "rapm_points",
           "team_margin",
           "wet_conditions",
-          "diff_rapm_attack",
           "diff_rapm_missing",
           "diff_rookies",
           "diff_rest_days",
           "home_travel",
           "away_travel",
-          "neutral",
-          "is_final"
+          "neutral"
         ]
       }
     },
@@ -336,7 +330,7 @@
             "feature_fraction": 0.7,
             "bagging_fraction": 0.8
           },
-          "lgb_rounds": 146,
+          "lgb_rounds": 136,
           "lgb_seeds": 5
         },
         "margin": {
@@ -357,7 +351,7 @@
             "feature_fraction": 0.7,
             "bagging_fraction": 0.8
           },
-          "lgb_rounds": 141,
+          "lgb_rounds": 140,
           "lgb_seeds": 5
         },
         "total": {
@@ -378,7 +372,7 @@
             "feature_fraction": 0.7,
             "bagging_fraction": 0.8
           },
-          "lgb_rounds": 83,
+          "lgb_rounds": 97,
           "lgb_seeds": 5
         }
       },
@@ -401,7 +395,7 @@
             "feature_fraction": 0.7,
             "bagging_fraction": 0.8
           },
-          "lgb_rounds": 139,
+          "lgb_rounds": 122,
           "lgb_seeds": 5
         },
         "margin": {
@@ -422,7 +416,7 @@
             "feature_fraction": 0.7,
             "bagging_fraction": 0.8
           },
-          "lgb_rounds": 143,
+          "lgb_rounds": 137,
           "lgb_seeds": 5
         },
         "total": {
@@ -443,7 +437,7 @@
             "feature_fraction": 0.7,
             "bagging_fraction": 0.8
           },
-          "lgb_rounds": 71,
+          "lgb_rounds": 69,
           "lgb_seeds": 5
         }
       }

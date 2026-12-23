@@ -41,7 +41,7 @@ So the Elo-only stage in the milestones below is no longer needed: the website c
 
 | Step | Status | Where / notes |
 |---|---|---|
-| Pre-season model freeze | 🔶 | `python src/train.py --freeze` → `models/2027/` (version `2027.1`, trained on 2021–2026). **Needs refreezing before Round 1:** item 47 (12 October 2026) dropped two LightGBM inputs, and the frozen models still use the old set. Rerun again if more 2026 data arrives. |
+| Pre-season model freeze | 🔶 | `python src/train.py --freeze` → `models/2027/` (version `2027.1`, trained on 2021–2026). Refrozen on 23 December 2026 with item 47's LightGBM inputs. Rerun only if more 2026 data arrives. |
 | Predict a round from current team lists | ✅ | `python src/predict.py --round N` (live) |
 | Validation before publishing | ✅ | `predict.validate`: missing inputs, probabilities, 17 named per team, duplicate teams; margin/probability disagreement is a warning |
 | Replay a past round as a test | ✅ | `predict.py --replay --season 2026 --round N`; reproduces the backtest exactly; slow test in `tests/test_predict.py` |
@@ -249,7 +249,8 @@ Lessons from doing them:
 
 *You:*
 - The trial (step 12b): the set-up steps in [TRIAL.md](TRIAL.md), once both trial branches are merged.
-- Push migration `20261019000000_star_names.sql` to the live project (`npx supabase db push`) before the first 2027 predictions: until then publishing drivers with names would fail there. The trial project gets it with its own `db push`.
+- ✅ Migration `20261019000000_star_names.sql` is on the live project (checked 23 December 2026).
+- Push migration `20261223000000_scoring_speed.sql` to the live project (`npx supabase db push`) before Round 1 (PLAN_PERF.md, Phase 4). The site works the same with or without it, only slower as the season fills up.
 - ✅ Checked `/tipping` and made an invite on the admin page (October 2026).
 - Optional: `SUPABASE_SERVICE_ROLE_KEY` in `web/.env.local`, to try deleting an account.
 - ✅ The odds sheet decision (October 2026): it stays in the repo, and its prices stay on the site.
@@ -264,7 +265,7 @@ Lessons from doing them:
 - ✅ Step 4c: the sheet is downloaded once a year by hand, and nothing weekly depends on it (October 2026).
 - Step 11b: the Reddit API, once there's an app.
 - Step 13 when the 2027 draw is out, and step 14 in February.
-- Refreeze the 2027 models with item 47's LightGBM inputs (`python src/train.py --freeze --force`, version `2027.1` kept), on a backend branch: `models/2027/` still has `diff_rapm_attack` and `is_final`. Then replay a few 2026 rounds with them as a check. Repeat at step 13 if more 2026 data arrives.
+- ✅ Refroze the 2027 models with item 47's LightGBM inputs (23 December 2026, version `2027.1` kept). On 2026's games the with-odds win chance moved by 0.2 points on average (0.7 at most) and the margin by 0.08 (0.35 at most). Repeat at step 13 if more 2026 data arrives.
 
 **Open questions**
 

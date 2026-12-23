@@ -29,7 +29,7 @@ So **16 features** feed the no-odds models and **21** feed the with-odds models,
 
 Why so few? Per-season forward selection over all the features was unstable and overfit (item 1), and LightGBM on the full ~50 features overfit and moved by ~3 percentage points between random seeds (item 4). The fixed sets are the features the backtest's selection kept choosing.
 
-> **Note:** the frozen 2027 bundle (`models/2027/meta.json`, frozen 10 October) still has the older LightGBM set with `diff_rapm_attack` and `is_final`. Item 47 dropped both on 12 October; the bundle needs refreezing (`python src/train.py --freeze --force`) before Round 1.
+> **Note:** the frozen 2027 bundle (`models/2027/meta.json`) was refrozen on 23 December 2026 with item 47's LightGBM set, so it no longer uses `diff_rapm_attack` or `is_final`.
 
 ## Team strength (Elo and team ratings)
 

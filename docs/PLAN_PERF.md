@@ -1,6 +1,6 @@
 # Site performance plan
 
-Why the site is slow and hangs on a phone, and what to change, in order. Written 25 November 2026 from a code review and measurements of a local production build. **Phases 0–2 are built** (25 November 2026; see [Progress](#progress)); Phases 3–6 are still to do.
+Why the site is slow and hangs on a phone, and what to change, in order. Written 25 November 2026 from a code review and measurements of a local production build. **Phases 0–2 are built** (25 November 2026), and so is the part of Phase 4 that mattered (23 December 2026); see [Progress](#progress). Phases 3, 5 and 6 are still to do.
 
 ## Progress
 
@@ -55,6 +55,26 @@ Checks: web tests 180 passed (new: the revalidate route, the middleware's fast p
 - 2.4: `/players` keeps its favourite-team lookup on the server, run in parallel. Moving it to the browser would bring Supabase's client back to that page.
 - 2.5, streaming the viewer's comp separately, isn't done. With the round cached, the comp read is the only wait left, and the skeleton covers it. Splitting the home page would show the games first and then shift them as tips and the ladder arrive, and the signed-in dashboard is a different layout altogether. Better judged in Phase 3, with Phase 0's real numbers.
 - A side effect of the skeletons: an unknown `/match/<id>` now answers HTTP 200 instead of 404. It still shows the "Knocked on." not-found page, marked noindex, because the page decides "not found" after the response has started streaming.
+
+### Phase 4: the scoring SQL, 23 December 2026
+
+`20261223000000_scoring_speed.sql` rebuilds `effective_tips` so the crowd's tip is worked out once a game and the NRL ladder once a round, not once per tipper and game. The rules, the columns and every result are the same, so the site needs no change and the migration can go in before or after a deploy. It also adds an index on `tips (match_id)`.
+
+Measured in PGlite as a signed-in tipper: 30 tippers, 27 rounds of 8 games, 30% of tips missed, plus five earlier seasons of games.
+
+| Query | Before | After |
+|---|---|---|
+| `ladder()` | 767 ms | 93 ms |
+| `round_scores`, a season | 769 ms | 72 ms |
+| `tip_results`, first 1,000 rows of a season | 70 ms | 12 ms |
+| `tip_results`, one round | 17 ms | 7 ms |
+
+`web/tests/scoring-speed.test.ts` checks the view against `auto_tip()` for every tipper and game of a simulated season, and that it is at least twice as quick.
+
+**Changed from the plan:**
+
+- Item 2, one RPC per page instead of paging over the views, isn't done: the views are now quick enough to read several times. Look again if the comp passes about 100 tippers, or if the `perf` lines show the ladder slow in-season.
+- Item 3 used PGlite rather than the trial database, which is switched off.
 
 ## What was measured
 
