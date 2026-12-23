@@ -46,7 +46,8 @@ export interface AuthStore {
    */
   startSignIn(method: SignInMethod, opts: { intent: Intent; returnTo: string }): Promise<"redirecting" | "sent">;
   /**
-   * Completes a sign-in on /auth/callback. Returns where to go next: a sign-in (not a join)
+   * Completes a sign-in on /auth/callback, given what came back in the address (its query and its
+   * #fragment, where Google puts the token). Returns where to go next: a sign-in (not a join)
    * for someone with no profile yet goes to /join to make one.
    */
   completeSignIn(params: URLSearchParams): Promise<{ next: string }>;
@@ -188,6 +189,31 @@ function joinProblem(message: string): string {
   return "Couldn’t save. Try again.";
 }
 
+/** The site's Google OAuth client (public: it's in the address of every sign-in). Supabase has the same one set. */
+const GOOGLE_CLIENT = "877324131516-f2ojpis87u876n60q4lm28ls6kpbhgba.apps.googleusercontent.com";
+
+/** A Google sign-in under way in this tab: the nonce its token must carry, and where to go afterwards. */
+const PENDING = "rlt:google";
+type Pending = { nonce: string; intent: Intent; next: string };
+
+/**
+ * Google's sign-in page, set to come straight back to this site. Google names the address it returns
+ * to, so going through Supabase's own callback showed its project address instead. Each origin must
+ * be an authorised redirect URI in Google Cloud (docs/PLAN_WEB.md). Google gets only the nonce's hash.
+ */
+export async function googleSignInUrl(origin: string, nonce: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
+  return `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+    client_id: GOOGLE_CLIENT,
+    redirect_uri: `${origin}/auth/callback`,
+    response_type: "id_token",
+    scope: "openid email", // no name or photo: the comp doesn't keep them
+    nonce: Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join(""),
+    // Always ask which Google account, so nobody joins with the wrong one by accident.
+    prompt: "select_account",
+  })}`;
+}
+
 const callbackUrl = (intent: Intent, returnTo: string) =>
   `${window.location.origin}/auth/callback?${new URLSearchParams({ intent, next: safeNext(returnTo) })}`;
 
@@ -211,14 +237,10 @@ export class SupabaseAuthStore implements AuthStore {
   }
 
   async startSignIn(method: SignInMethod, opts: { intent: Intent; returnTo: string }) {
-    const redirectTo = callbackUrl(opts.intent, opts.returnTo);
     if (method.provider === "google") {
-      // Always ask which Google account, so nobody joins with the wrong one by accident.
-      const { error } = await this.sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo, queryParams: { prompt: "select_account" } },
-      });
-      if (error) throw new Error("Couldn’t reach Google. Try again.");
+      const pending: Pending = { nonce: crypto.randomUUID(), intent: opts.intent, next: safeNext(opts.returnTo) };
+      window.sessionStorage.setItem(PENDING, JSON.stringify(pending));
+      window.location.assign(await googleSignInUrl(window.location.origin, pending.nonce));
       return "redirecting" as const;
     }
     const problem = emailProblem(method.email);
@@ -226,7 +248,7 @@ export class SupabaseAuthStore implements AuthStore {
     const { error } = await this.sb.auth.signInWithOtp({
       email: method.email.trim(),
       // Anyone can join, so a sign-in may make the account too; /join then makes the profile.
-      options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
+      options: { shouldCreateUser: true, emailRedirectTo: callbackUrl(opts.intent, opts.returnTo) },
     });
     if (error) {
       if (error.status === 429) throw new Error("Too many emails just now. Wait a minute and try again.");
@@ -236,8 +258,10 @@ export class SupabaseAuthStore implements AuthStore {
   }
 
   async completeSignIn(params: URLSearchParams) {
+    const token = params.get("id_token");
+    if (token) return this.completeGoogle(token);
     const next = safeNext(params.get("next"));
-    // The client exchanges the one-time code in the address by itself as it starts, and getSession
+    // An email link. The client exchanges the one-time code in the address by itself as it starts, and getSession
     // waits for that. Exchanging it again would fail (each code works once), so only do it when
     // there's still no session.
     if (!(await this.session())) {
@@ -246,8 +270,21 @@ export class SupabaseAuthStore implements AuthStore {
       const { error } = await this.sb.auth.exchangeCodeForSession(code);
       if (error && !(await this.session())) return { next: "/sign-in?link-failed=1" };
     }
-    if (params.get("intent") === "sign-in" && !(await this.profile())) return { next: "/join" };
-    return { next };
+    return this.afterSignIn(params.get("intent"), next);
+  }
+
+  /** Supabase checks Google's token, and that its nonce is the one this tab made: a token from anywhere else is refused. */
+  private async completeGoogle(token: string) {
+    const raw = window.sessionStorage.getItem(PENDING);
+    window.sessionStorage.removeItem(PENDING);
+    if (!raw) return { next: "/sign-in?link-failed=1" };
+    const { nonce, intent, next } = JSON.parse(raw) as Pending;
+    const { error } = await this.sb.auth.signInWithIdToken({ provider: "google", token, nonce });
+    return error ? { next: "/sign-in?link-failed=1" } : this.afterSignIn(intent, next);
+  }
+
+  private async afterSignIn(intent: string | null, next: string) {
+    return { next: intent === "sign-in" && !(await this.profile()) ? "/join" : next };
   }
 
   async signOut() {
