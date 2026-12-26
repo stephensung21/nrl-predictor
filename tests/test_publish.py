@@ -394,7 +394,7 @@ def test_the_players_page_tables_publish_and_rerun(db_url, monkeypatch):
     small = {s: {t: rows.head(30) for t, rows in players.tables(s).items()} for s in (2025, 2026)}
     small = {s: {"player_seasons": t["player_seasons"],
                  "player_ratings": t["player_ratings"][t["player_ratings"]["player_id"].isin(t["player_seasons"]["player_id"])],
-                 "round_players": t["round_players"]}
+                 "round_players": t["round_players"], "player_games": t["player_games"]}
              for s, t in small.items()}
     monkeypatch.setattr(players, "tables", lambda season: small[season])
     conn = connection(db_url)
@@ -408,8 +408,26 @@ def test_the_players_page_tables_publish_and_rerun(db_url, monkeypatch):
     assert counts["player_seasons"] == 60 and counts["round_players"] == 60
     assert query(db_url, "select count(*) from player_seasons")[0][0] == 60
     assert query(db_url, "select count(*) from round_players")[0][0] == 60
+    assert counts["player_games"] == 60 and query(db_url, "select count(*) from player_games")[0][0] == 60
     n = query(db_url, "select count(*) from player_ratings r join player_seasons s using (season, player_id)")[0][0]
     assert n == sum(len(t["player_ratings"]) for t in small.values())
+
+
+def test_game_logs_and_the_other_player_tables_publish_apart(db_url, monkeypatch):
+    """Before its migration is applied, the game log is skipped and the rest still goes in; and the reverse."""
+    import players
+    t = players.tables(2026)
+    season, log = t["player_seasons"].head(5), t["player_games"].head(5)
+    monkeypatch.setattr(players, "tables", lambda season_: {"player_seasons": season, "player_games": log})
+    conn = connection(db_url)
+    conn.execute("alter table player_games rename to away")
+    counts = publish.publish_players(db_url, [2026], conn=conn)
+    assert counts["player_seasons"] == 5 and counts["player_games"].startswith("skipped: UndefinedTable")
+    conn.execute("alter table away rename to player_games; alter table player_seasons rename to away")
+    out = publish.publish_players(db_url, [2026], conn=conn)
+    assert out.startswith("players skipped") and out.endswith("game logs: 5")
+    assert query(db_url, "select count(*) from player_games")[0][0] == 5
+    conn.execute("alter table away rename to player_seasons")
 
 
 def test_players_publishing_without_the_tables_is_a_warning(db_url, monkeypatch):

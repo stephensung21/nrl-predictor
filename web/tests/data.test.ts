@@ -11,7 +11,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   currentRound, eloSeason, eloTeamView, gradedGames, latestGradedSeason, matchDetail, matchDrivers, modelRecord, oddsHistory,
-  oddsRounds, playerSeasonList, playerSeasons, roundData, roundParts, withBets, dallyMSeasons, dallyMRounds, roundPlayers, lmsMatches, lmsSeason, seasonGames, summary, upcomingEdges,
+  oddsRounds, playerGames, playerSeasonList, playerSeasons, roundData, roundParts, withBets, dallyMSeasons, dallyMRounds, roundPlayers, lmsMatches, lmsSeason, seasonGames, summary, upcomingEdges,
 } from "../lib/data";
 import { buildRecord } from "../lib/model-record";
 import type { Sql } from "../lib/db";
@@ -78,6 +78,9 @@ const SEED = `
     (2026, 11, 'Ava Cole', 'Storm', 'Halfback', 20, 6, 300, 30, 1000.5, 48.2),
     (2026, 12, 'Ben Dane', 'Broncos', 'Interchange', 3, 0, 40, 4, 80, null);
   insert into player_ratings (season, player_id, rating, attack, defence, as_of) values (2026, 11, 0.31, 0.2, -0.11, '2026-10-04');
+  insert into player_games (player_id, match_id, season, round, round_title, kickoff, team, opponent, is_home, position, minutes, attack, base, kicking, fantasy_points) values
+    (11, 901, 2025, 27, null, '2025-09-06 08:00+00', 'Storm', 'Eels', true, 'Interchange', 20, 0, -3, 0, -3),
+    (11, 902, 2026, 28, 'Finals Week 1', '2026-09-12 08:00+00', 'Storm', 'Broncos', false, 'Halfback', 80, 14, 19, 20, 53);
   insert into round_players (season, round, player_id, match_id, player_name, team, position, head_image) values
     (2027, 1, 11, 1, 'Ava Cole', 'Storm', 'Halfback', 'https://www.nrl.com/a'), (2027, 1, 13, 2, 'Cy Bell', 'Eels', 'Prop', null),
     (2026, 9, 11, 5, 'Ava Cole', 'Storm', 'Halfback', null);
@@ -336,6 +339,14 @@ describe("players (/players)", () => {
     expect(ben.impact).toBeNull();
     expect(ben.fantasyRating).toBeCloseTo(80 / 3);
     expect(await playerSeasons(sql, 2027)).toEqual([]);
+  });
+
+  it("reads a player's games over every season, newest first", async () => {
+    expect(await playerGames(sql, 11)).toEqual([
+      { season: 2026, title: "Finals Week 1", opponent: "Broncos", home: false, position: "Halfback", minutes: 80, attack: 14, base: 19, kicking: 20, points: 53 },
+      { season: 2025, title: "Round 27", opponent: "Eels", home: true, position: "Interchange", minutes: 20, attack: 0, base: -3, kicking: 0, points: -3 },
+    ]);
+    expect(await playerGames(sql, 999)).toEqual([]);
   });
 });
 

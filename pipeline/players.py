@@ -16,6 +16,11 @@ tables. publish.py writes them to the database.
   the team (about three quarters of the spread in 2026) and can't rank teammates fairly.
 - round_players: everyone who took the field in each regular-season round, the community Dally M's
   candidates (a round opens for votes once its players are published).
+- player_games: one row per player per game he took the field in, his game log. His fantasy points are
+  split three ways: attack and kicking from the stats that earn them, at NRL Fantasy's weights, and base
+  as everything left (tackles, run metres, defence, less errors and missed tackles), so the three always
+  add up. nrl.com doesn't say which offloads went to ground (worth 2, not 4), so attack counts them all
+  as 4 and base is that much lower.
 
 Usage:
     python pipeline/players.py --season 2026     # print the season's top 10 by fantasy rating
@@ -48,6 +53,13 @@ TOTALS = {
 SEASON_COLS = ["season", "player_id", "player_name", "team", "position", "games", "head_image", *TOTALS, "fantasy_rating"]
 FANTASY_PRIOR_GAMES = 4  # fantasy_rating's pull towards the position average, in games
 RATING_COLS = ["season", "player_id", "rating", "attack", "defence", "as_of"]
+GAME_COLS = ["player_id", "match_id", "season", "round", "round_title", "kickoff", "team", "opponent", "is_home",
+             "position", "minutes", "attack", "base", "kicking", "fantasy_points"]
+# NRL Fantasy's points for each attacking and kicking stat; kick metres earn 1 for every full 30.
+ATTACK_POINTS = {"tries": 8, "tryAssists": 5, "lineBreaks": 4, "offloads": 4, "lineBreakAssists": 2, "tackleBreaks": 2}
+KICK_POINTS = {"conversions": 2, "penaltyGoals": 2, "forcedDropOutKicks": 2, "fortyTwentyKicks": 4, "twentyFortyKicks": 4,
+               "onePointFieldGoals": 5, "twoPointFieldGoals": 5}
+KICK_METRES_PER_POINT = 30
 ROUND_PLAYER_COLS = ["season", "round", "player_id", "match_id", "player_name", "team", "position", "head_image"]
 
 
@@ -137,6 +149,27 @@ def round_rows(players, matches, season, images=None):
     return out[ROUND_PLAYER_COLS].reset_index(drop=True)
 
 
+def game_rows(players, matches, season):
+    """player_games rows for one season: every game each player took the field in, finals included."""
+    p = appearances(players[players["season"] == season], matches)
+    if p.empty:
+        return pd.DataFrame(columns=GAME_COLS)
+    m = matches.set_index("match_id")
+    stat = lambda col: p[col].fillna(0)  # noqa: E731
+    out = p[["player_id", "match_id", "season", "kickoff", "team", "opponent"]].copy()
+    out["round"] = p["match_id"].map(m["round"]).astype(int)
+    out["round_title"] = p["match_id"].map(m["round_title"])
+    out["is_home"] = p["is_home"].astype(bool)
+    out["position"] = p["position"].where(p["position"].isin(POSITIONS), "Interchange")
+    out["minutes"] = stat("minutesPlayed").astype(int)
+    out["attack"] = sum(points * stat(col) for col, points in ATTACK_POINTS.items()).astype(int)
+    out["kicking"] = (sum(points * stat(col) for col, points in KICK_POINTS.items())
+                      + stat("kickMetres") // KICK_METRES_PER_POINT).astype(int)
+    out["fantasy_points"] = stat("fantasyPointsTotal").round().astype(int)
+    out["base"] = out["fantasy_points"] - out["attack"] - out["kicking"]
+    return out[GAME_COLS].reset_index(drop=True)
+
+
 def rating_rows(players, matches, season):
     """player_ratings rows for everyone who played that season, as of its last decided game."""
     m = matches.copy()
@@ -155,13 +188,14 @@ def rating_rows(players, matches, season):
 
 
 def tables(season, players=None, matches=None):
-    """Both tables' rows for a season, as publish.py writes them."""
+    """Every table's rows for a season, as publish.py writes them."""
     players = load_players() if players is None else players
     matches = load_matches() if matches is None else matches
     players = players[~players["position"].isin(NOT_NAMED) | (players["minutesPlayed"].fillna(0) > 0)]
     return {"player_seasons": season_rows(players, matches, season),
             "player_ratings": rating_rows(players, matches, season),
-            "round_players": round_rows(players, matches, season)}
+            "round_players": round_rows(players, matches, season),
+            "player_games": game_rows(players, matches, season)}
 
 
 def main():

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GameLog } from "@/components/game-log";
 import { PageMessage } from "@/components/page-message";
 import { PlayerPhoto } from "@/components/player-photo";
 import { PlayerSearch, QuerySelect } from "@/components/player-pickers";
 import { SampleNote } from "@/components/sample-note";
 import {
-  formatFantasy, formatImpact, MIN_GAMES, POSITION_CODE, POSITIONS, powerRankings, statGroups, type PlayerSeason, type Position,
+  formatFantasy, formatImpact, MIN_GAMES, POSITION_CODE, POSITIONS, powerRankings, statGroups,
+  type PlayerGame, type PlayerSeason, type Position,
 } from "@/lib/players";
 import { tippers, YOU_ID } from "@/lib/sample";
 import { playersSource } from "@/lib/source";
@@ -45,6 +47,7 @@ export default async function PlayersPage({ searchParams }: Props) {
   const query: Record<string, string> = { season: String(season), tab, ...(position ? { pos: position } : {}) };
   const ranked = powerRankings(players, null);
   const picked = players.find((p) => p.id === Number(q.player)) ?? ranked[0]?.player ?? players[0];
+  const games = tab === "stats" && picked ? await src.games(picked.id) : [];
 
   return (
     <main>
@@ -82,7 +85,7 @@ export default async function PlayersPage({ searchParams }: Props) {
       ) : tab === "rankings" ? (
         <Rankings players={players} position={position} season={season} query={query} fav={fav} />
       ) : (
-        picked && <Stats player={picked} players={players} query={query} />
+        picked && <Stats player={picked} players={players} games={games} query={query} />
       )}
 
       {!src.live && (
@@ -183,7 +186,9 @@ function Rankings({
   );
 }
 
-function Stats({ player, players, query }: { player: PlayerSeason; players: PlayerSeason[]; query: Record<string, string> }) {
+function Stats({
+  player, players, games, query,
+}: { player: PlayerSeason; players: PlayerSeason[]; games: PlayerGame[]; query: Record<string, string> }) {
   const options = [...players]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((p) => ({ id: p.id, label: `${p.name} (${p.team})` }));
@@ -220,6 +225,8 @@ function Stats({ player, players, query }: { player: PlayerSeason; players: Play
         <Figure label="Impact" value={player.impact == null ? "None" : formatImpact(player.impact)} />
       </dl>
       </div>
+
+      <GameLog key={`${player.id}-${player.season}`} games={games} season={player.season} position={player.position} />
 
       <div className="lg:columns-3 lg:gap-x-16">
 

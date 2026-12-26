@@ -6,7 +6,7 @@ import { cache } from "react";
 import { cachedRead } from "./cache";
 import {
   currentRound, eloSeason, eloTeamView, gradedGames, latestGradedSeason, matchDetail, matchDrivers, modelRecord, oddsHistory,
-  oddsRounds, playerSeasonList, playerSeasons, roundParts, seasonBets, seasonGames, summary, upcomingEdges, withBets,
+  oddsRounds, playerGames, playerSeasonList, playerSeasons, roundParts, seasonBets, seasonGames, summary, upcomingEdges, withBets,
   dallyMRounds, dallyMSeasons, lmsMatches, lmsSeason, roundPlayers,
 } from "./data";
 import { tallyVotes, type DallyMRound, type RoundPlayer, type Tally } from "./dally-m";
@@ -21,12 +21,13 @@ import { LATEST, matchEloFrom, SEASONS, seasonOf, teamView, type MatchElo } from
 import { buildRecord, type SeasonRecord } from "./model-record";
 import { timed } from "./perf";
 import type { LadderEntry } from "./scoring";
-import type { PlayerSeason } from "./players";
+import type { PlayerGame, PlayerSeason } from "./players";
 import { SAMPLE_NOW, tippers as sampleTippers, YOU_ID } from "./sample";
 import {
   SAMPLE_DALLY_M_OPEN, SAMPLE_DALLY_M_OPEN_VOTERS, SAMPLE_DALLY_M_RAW, SAMPLE_DALLY_M_SEASON,
 } from "./sample-dally-m";
 import { SAMPLE_LMS_MATCHES, SAMPLE_LMS_PICKS, SAMPLE_LMS_SEASON, SAMPLE_LMS_TIPPERS } from "./sample-lms";
+import { samplePlayerGames } from "./sample-player-games";
 import { SAMPLE_PLAYER_SEASONS, SAMPLE_PLAYERS } from "./sample-players";
 import { ODDS_ROUNDS, SEASON_BETS, SEASON_GAMES } from "./sample-odds";
 import { serverClient } from "./supabase-server";
@@ -78,6 +79,7 @@ const read = {
   }),
   playerSeasons: cachedRead("playerSeasons", () => playerSeasonList(db())),
   players: cachedRead("players", (season: number) => playerSeasons(db(), season)),
+  playerGames: cachedRead("playerGames", (id: number) => playerGames(db(), id)),
   dallyMSeasons: cachedRead("dallyMSeasons", () => dallyMSeasons(db())),
   /** Each round's closing time; whether it's open is worked out per request. */
   dallyMRounds: cachedRead("dallyMRounds", (season: number) => dallyMRounds(db(), season)),
@@ -308,6 +310,8 @@ export type PlayersSource = {
   /** Seasons with player data, newest first. */
   seasons: number[];
   season: (n: number) => Promise<PlayerSeason[]>;
+  /** One player's game log over every season, newest first. Empty while the database has none. */
+  games: (id: number) => Promise<PlayerGame[]>;
 };
 
 /** The players page's data: the database when the site has one (and its players tables exist), the
@@ -316,15 +320,18 @@ export async function playersSource(): Promise<PlayersSource & { missing?: boole
   const sql = siteDb();
   const sample: PlayersSource = {
     live: false, seasons: SAMPLE_PLAYER_SEASONS, season: async (n) => SAMPLE_PLAYERS.filter((p) => p.season === n),
+    games: async (id) => samplePlayerGames(id),
   };
   if (!sql) return sample;
   try {
     return {
       live: true, seasons: await timed("playerSeasons", () => read.playerSeasons()),
       season: (n) => timed("players", () => read.players(n)),
+      // The log came after the rest of the page: without its table yet, the page goes without it.
+      games: (id) => timed("playerGames", () => read.playerGames(id)).catch(() => []),
     };
   } catch {
-    return { live: true, seasons: [], season: async () => [], missing: true };
+    return { live: true, seasons: [], season: async () => [], games: async () => [], missing: true };
   }
 }
 

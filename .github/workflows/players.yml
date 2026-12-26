@@ -1,0 +1,41 @@
+# The players page's data for past seasons (pipeline/publish.py --players). The weekly jobs only publish
+# the current season, so run this by hand from the Actions tab when a new players table needs filling.
+name: players
+
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: Seasons to publish, separated by spaces
+        default: "2020 2021 2022 2023 2024 2025 2026"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The same queue as the weekly jobs, which write to the same tables.
+    concurrency:
+      group: pipeline
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Publish the players tables
+        env:
+          SEASONS: ${{ inputs.seasons }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          REVALIDATE_URL: ${{ secrets.REVALIDATE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: python pipeline/publish.py --players $SEASONS
