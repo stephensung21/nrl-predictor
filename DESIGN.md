@@ -250,7 +250,7 @@ The same pages in two layouts, switching at 64rem (1024px). A wide grid scrolls 
 | Last man standing | the picks | this game, games won |
 | Dally M (equal) | your votes, the last round's votes | the leaderboard |
 | The Model (equal) | round by round | best calls, worst misses |
-| Players | the rankings | what the numbers mean |
+| Players | the rankings, or one player's game log with his season's stats across both below | what the numbers mean |
 
 Teams, Model vs market, News, Groups, Admin and a player's stats use the full width in two or three columns. How the Model works has each heading in a left column beside its text. Sign in and join keep the pear sheet at 34rem in the middle.
 

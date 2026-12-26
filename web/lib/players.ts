@@ -153,6 +153,41 @@ export function statGroups(p: PlayerSeason): StatGroup[] {
   ];
 }
 
+/** One game in a player's log (pipeline/players.py → player_games). Attack, base and kicking add up to points. */
+export type PlayerGame = {
+  season: number;
+  /** "Round 5", "Finals Week 1". */
+  title: string;
+  opponent: TeamName;
+  home: boolean;
+  position: Position | "Interchange";
+  minutes: number;
+  attack: number;
+  /** Tackles, run metres and defence, less errors and missed tackles: a bad day goes below zero. */
+  base: number;
+  kicking: number;
+  points: number;
+};
+
+export type GameAverages = { games: number } & Record<"minutes" | "attack" | "base" | "kicking" | "points" | "pointsPerMinute", number>;
+
+/** A game log's averages, or null without a game. Points a minute is over all his minutes, not the average of each game's. */
+export function gameAverages(log: PlayerGame[]): GameAverages | null {
+  if (!log.length) return null;
+  const total = (k: "minutes" | "attack" | "base" | "kicking" | "points") => log.reduce((sum, g) => sum + g[k], 0);
+  const avg = (k: Parameters<typeof total>[0]) => total(k) / log.length;
+  return {
+    games: log.length, minutes: avg("minutes"), attack: avg("attack"), base: avg("base"), kicking: avg("kicking"), points: avg("points"),
+    pointsPerMinute: total("minutes") ? total("points") / total("minutes") : 0,
+  };
+}
+
+/** How strongly to shade a game's points, 0 to 1: nothing up to 20, full from 80. The same for every player, so logs compare. */
+export const pointsHeat = (points: number) => Math.min(1, Math.max(0, (points - 20) / 60));
+
+/** Whole points with a real minus sign. */
+export const formatPoints = (v: number) => (v < 0 ? `−${-v}` : String(v));
+
 /** A fantasy rating as the page shows it: one decimal. */
 export const formatFantasy = (r: number) => r.toFixed(1);
 

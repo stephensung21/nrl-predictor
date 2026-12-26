@@ -83,6 +83,26 @@ def test_season_rows_position_team_and_totals():
     assert out.loc[7, "head_image"].startswith("https://www.nrl.com/x") and pd.isna(out.loc[8, "head_image"])
 
 
+def test_game_rows_split_fantasy_points_as_nrl_fantasy_does():
+    """Nathan Cleary's 2026 Rounds 24 to 27, checked by hand against published game logs (24 December 2026):
+    attack, base, kicking, minutes and points."""
+    from common import load_matches
+    from players import game_rows, load_players
+    g = game_rows(load_players(), load_matches(), 2026)
+    c = g[(g["player_id"] == 504120) & g["round"].between(24, 27)].sort_values("round")
+    assert c[["attack", "base", "kicking", "minutes", "fantasy_points"]].values.tolist() == [
+        [8, 30, 19, 80, 57], [24, 6, 29, 80, 59], [13, 27, 36, 80, 76], [14, 19, 20, 76, 53]]
+    assert c["opponent"].tolist() == ["Roosters", "Storm", "Bulldogs", "Wests Tigers"]
+    assert (g["attack"] + g["base"] + g["kicking"] == g["fantasy_points"]).all()
+    assert (g["minutes"] > 0).all() and not g.duplicated(["player_id", "match_id"]).any()
+
+
+def test_game_rows_empty_season():
+    from players import GAME_COLS, game_rows
+    out = game_rows(pd.DataFrame([_row(1, 7, "Eels", "Centre")]), pd.DataFrame([_game(1, "2026-03-01T08:00:00Z")]), 2027)
+    assert out.empty and list(out.columns) == GAME_COLS
+
+
 def test_fantasy_rating_shrinks_towards_the_position_average():
     """Season fantasy points a game, pulled FANTASY_PRIOR_GAMES games' worth towards the average at his position."""
     from players import FANTASY_PRIOR_GAMES, season_rows

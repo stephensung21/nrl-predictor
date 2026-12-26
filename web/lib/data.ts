@@ -12,7 +12,7 @@ import type {
 } from "./types";
 import type { TeamName } from "./teams";
 import { paperBet } from "./odds";
-import { STAT_KEYS, withFantasyRatings, type PlayerSeason } from "./players";
+import { STAT_KEYS, withFantasyRatings, type PlayerGame, type PlayerSeason } from "./players";
 
 const iso = (d: Date | string) => new Date(d).toISOString();
 const num = (v: unknown) => (v == null ? null : Number(v));
@@ -494,6 +494,17 @@ export async function playerSeasons(sql: Sql, season: number): Promise<PlayerSea
     fantasyRating: num(r.fantasy_rating), impact: num(r.rating), attack: num(r.attack), defence: num(r.defence),
     stats: Object.fromEntries(STAT_KEYS.map((k) => [k, Number(r[k] ?? 0)])) as PlayerSeason["stats"],
   })));
+}
+
+/** Every game a player has a row for, all seasons, newest first. */
+export async function playerGames(sql: Sql, id: number): Promise<PlayerGame[]> {
+  const rows = await sql`select season, round, round_title, opponent, is_home, position, minutes, attack, base, kicking, fantasy_points
+                         from player_games where player_id = ${id} order by kickoff desc, match_id desc`;
+  return rows.map((r) => ({
+    season: r.season as number, title: (r.round_title as string | null) ?? `Round ${r.round}`, opponent: r.opponent as TeamName,
+    home: r.is_home as boolean, position: r.position as PlayerGame["position"], minutes: r.minutes as number,
+    attack: r.attack as number, base: r.base as number, kicking: r.kicking as number, points: r.fantasy_points as number,
+  }));
 }
 
 /* ---------- the community Dally M (/dally-m) ---------- */

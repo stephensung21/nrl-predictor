@@ -2,8 +2,10 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  MIN_GAMES, powerRankings, statGroups, STAT_KEYS, TOP_OVERALL, withFantasyRatings, type PlayerSeason,
+  formatPoints, gameAverages, MIN_GAMES, pointsHeat, powerRankings, statGroups, STAT_KEYS, TOP_OVERALL, withFantasyRatings,
+  type PlayerGame, type PlayerSeason,
 } from "../lib/players";
+import { samplePlayerGames } from "../lib/sample-player-games";
 import { SAMPLE_PLAYERS } from "../lib/sample-players";
 
 const zero = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) as PlayerSeason["stats"];
@@ -54,5 +56,30 @@ describe("statGroups", () => {
     expect(line("Conversions").value).toBe("0/0");
     expect(line("Tackle efficiency").value).toBe("–");
     expect(line("Points").perGame).toBe("0");
+  });
+});
+
+describe("the game log", () => {
+  const g = (points: number, minutes: number): PlayerGame => ({
+    season: 2026, title: "Round 1", opponent: "Eels", home: true, position: "Prop", minutes, attack: 0, base: points, kicking: 0, points,
+  });
+
+  it("averages a log, with points a minute over all his minutes", () => {
+    expect(gameAverages([])).toBeNull();
+    expect(gameAverages([g(60, 80), g(0, 20)])).toMatchObject({ games: 2, points: 30, minutes: 50, pointsPerMinute: 0.6 });
+  });
+
+  it("shades from 20 points to 80, and shows a real minus sign", () => {
+    expect([-5, 20, 50, 80, 110].map(pointsHeat)).toEqual([0, 0, 0.5, 1, 1]);
+    expect([formatPoints(-3), formatPoints(0)]).toEqual(["−3", "0"]);
+  });
+
+  it("agrees with the sample's season totals for every player", () => {
+    for (const s of SAMPLE_PLAYERS) {
+      const log = samplePlayerGames(s.id).filter((x) => x.season === s.season);
+      expect(log, s.name).toHaveLength(s.games);
+      expect(log.reduce((sum, x) => sum + x.points, 0), s.name).toBe(s.stats.fantasy_points);
+      expect(log.reduce((sum, x) => sum + x.minutes, 0), s.name).toBe(s.stats.minutes);
+    }
   });
 });

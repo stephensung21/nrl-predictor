@@ -379,7 +379,7 @@ KEYS = {"model_versions": ["version"], "matches": ["id"], "odds_sheet": ["match_
         "prediction_drivers": ["run_id", "match_id", "feature"], "match_briefs": ["run_id", "match_id"],
         "graded_games": ["match_id"], "weather": ["match_id", "kind"],
         "player_seasons": ["season", "player_id"], "player_ratings": ["season", "player_id"],
-        "round_players": ["season", "round", "player_id"]}
+        "round_players": ["season", "round", "player_id"], "player_games": ["player_id", "match_id"]}
 
 
 def plain(v):
@@ -446,19 +446,35 @@ def publish(tables, url, season, backfill=False, conn=None):
 def publish_players(url, seasons, conn=None):
     """The players page's tables (pipeline/players.py) for each season, in their own transaction after
     the main publish: a failure here (say, before the players migration is applied) is a warning that
-    leaves the rest published. Returns rows written per table, or the warning."""
-    try:
-        if conn is None:
+    leaves the rest published. The game logs go in a transaction of their own, so neither they nor the
+    other tables (the Dally M's candidates are one) can hold the other back. Returns rows written per
+    table, or the warning."""
+    def skipped(ex):
+        return f"skipped: {type(ex).__name__}: {str(ex).splitlines()[0] if str(ex) else ''}"
+
+    def write(tables):
+        counts = {}
+        with conn.transaction(), conn.cursor() as cur:
+            for table, rows in tables:
+                counts[table] = counts.get(table, 0) + upsert(cur, table, rows)
+        return counts
+
+    if conn is None:
+        try:
             with psycopg.connect(url, prepare_threshold=None) as conn:
                 return publish_players(url, seasons, conn)
-        counts = {"player_seasons": 0, "player_ratings": 0, "round_players": 0}
-        with conn.transaction(), conn.cursor() as cur:
-            for season in seasons:
-                for table, rows in players.tables(season).items():
-                    counts[table] += upsert(cur, table, rows)
-        return counts
+        except psycopg.Error as ex:
+            return f"players {skipped(ex)}"
+    tables = [item for season in seasons for item in players.tables(season).items()]
+    games = [(table, rows) for table, rows in tables if table == "player_games"]
+    try:
+        logs = write(games)
     except psycopg.Error as ex:
-        return f"players skipped: {type(ex).__name__}: {str(ex).splitlines()[0] if str(ex) else ''}"
+        logs = {"player_games": skipped(ex)}
+    try:
+        return {**write([(table, rows) for table, rows in tables if table != "player_games"]), **logs}
+    except psycopg.Error as ex:
+        return f"players {skipped(ex)}" + (f"; game logs: {logs['player_games']}" if logs else "")
 
 
 def revalidate():

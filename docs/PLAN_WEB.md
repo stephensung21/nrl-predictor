@@ -251,6 +251,7 @@ Lessons from doing them:
 - The trial (step 12b): the set-up steps in [TRIAL.md](TRIAL.md), once both trial branches are merged.
 - ✅ Migration `20261019000000_star_names.sql` is on the live project (checked 23 December 2026).
 - Push migration `20261223000000_scoring_speed.sql` to the live project (`npx supabase db push`) before Round 1 (PLAN_PERF.md, Phase 4). The site works the same with or without it, only slower as the season fills up.
+- Fill the game logs on the players page (24 December 2026): push migration `20261224000000_player_games.sql` the same way, then run the *players* workflow from the Actions tab once, which publishes 2020 to 2026. The weekly jobs keep the current season up to date. Until then the page goes without the log.
 - ✅ Checked `/tipping` and made an invite on the admin page (October 2026).
 - Optional: `SUPABASE_SERVICE_ROLE_KEY` in `web/.env.local`, to try deleting an account.
 - ✅ The odds sheet decision (October 2026): it stays in the repo, and its prices stay on the site.
@@ -566,7 +567,7 @@ Built pages are listed in [Website status](#website-status-october-2026) above.
 | `/tipping/ladder` | The ladder and round-by-round results |
 | `/tipping/admin` | Invites (one use, 7 days), the tippers (remove one), this round's featured game and how it was drawn, and pipeline run status (admin only) |
 | `/news` | r/nrl feed |
-| `/players` | Player stats and power rankings by fantasy rating (season fantasy points a game, shrunk to the position average), overall and by position, with the Model's plus-minus impact alongside |
+| `/players` | Player stats and power rankings by fantasy rating (season fantasy points a game, shrunk to the position average), overall and by position, with the Model's plus-minus impact alongside. One player's view has his game log: each game's fantasy points split into attack, base and kicking (`player_games`) |
 | `/dally-m` | The community Dally M: each tipper's 3-2-1 votes for the round's best players, hidden until the next round kicks off, then revealed, with a season leaderboard. Needs migration `20261122000000_dally_m.sql` (after the players migration); the results job's publish fills `round_players` |
 | `/groups` | Your groups (in More): start one, share its link, see who's in; the owner renames, makes a new link, removes members or deletes it. `/groups/join/<code>` joins one (signing up on the way). Migration `20261124000000_groups.sql` |
 | `/join` | Open sign-up for the global comp |

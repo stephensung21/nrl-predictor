@@ -48,7 +48,7 @@ The opponent in this comp is a real, tested model, not a pundit. It tips every r
 | `/dally-m` | Vote 3, 2 and 1 for a round's best players, the revealed votes of closed rounds, the leaderboard. |
 | `/groups`, `/groups/join/[code]` | Start, share, join, leave and run a friend group. |
 | `/teams` | Elo ratings with records, wins against expectation, hot and cold, season charts, one team's view. |
-| `/players` | Player rankings by fantasy rating with impact, filters, one player's view. |
+| `/players` | Player rankings by fantasy rating with impact, filters, one player's view with his game log. |
 | `/odds` | Model against market: accuracy through the season, rounds, coming games' prices, paper trading. |
 | `/model` | The Model's season record, round by round, and how it did in testing. |
 | `/about` | How the Model works. |
